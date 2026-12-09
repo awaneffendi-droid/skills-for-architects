@@ -51,7 +51,7 @@ tr+tr th,tr+tr td{border-top:1px solid var(--line)}
 </head>
 <body>
 <header>
-  <div><h1>Box 200 x 150 x 300 mm · Plat 2 mm</h1><div class="sub">Wall-mount · SPCC 2,0 mm · bisa digembok · hijau RAL 6005 · PT. Megah Amerta Perkasa · Design Rev.1</div></div>
+  <div><h1>Box 200 x 150 x 300 mm · Plat 2 mm</h1><div class="sub">Wall-mount · SPCC 2,0 mm · bisa digembok · hijau RAL 6005 · PT. Megah Amerta Perkasa · Design Rev.2</div></div>
 </header>
 <main>
 <section id="t3d" class="tab on">
@@ -68,7 +68,7 @@ tr+tr th,tr+tr td{border-top:1px solid var(--line)}
     <table id="spec"></table>
     <h2>Komponen</h2>
     <ul id="comps"></ul>
-    <p class="note">Desain Rev.1. Asumsi: 200 lebar x 300 tinggi x 150 dalam (body 130 + pintu 20). Isi panel & gland indikatif. Gembok hanya ilustrasi (tidak termasuk). Warna layar hanya pendekatan RAL 6005.</p>
+    <p class="note">Desain Rev.2. Asumsi: 200 lebar x 300 tinggi x 150 dalam (body 130 + pintu 20). Isi panel & gland indikatif. Gembok & kabel hanya ilustrasi (tidak termasuk). Warna layar hanya pendekatan RAL 6005.</p>
   </aside>
 </section>
 </main>
@@ -1364,7 +1364,7 @@ class MapControls extends OrbitControls {
 THREE.OrbitControls=OrbitControls;})();
 
 </script>
-<script>window.TB={"W": 200, "H": 300, "D": 150, "DB": 130, "DD": 20, "G": 2, "T": 2, "LOCK": [178, 150], "HZ": 80, "HINGE_Z": [50, 250], "NP": [100, 262, 90, 22], "LUGX": [40, 160], "MP_W": 160, "MP_H": 260, "MP_X": 20, "MP_Z": 20, "STUD": [[30, 30], [30, 270], [170, 30], [170, 270]], "SPACER": 20, "RAIL_Z": [230, 160, 90], "GLANDS": [[-40, 20], [0, 20], [40, 16]]};</script>
+<script>window.TB={"W": 200, "H": 300, "D": 150, "DB": 130, "DD": 20, "G": 2, "T": 2, "LOCK": [178, 150], "HZ": 80, "HINGE_Z": [50, 250], "NP": [100, 262, 90, 22], "LUGX": [40, 160], "MP_W": 160, "MP_H": 260, "MP_X": 20, "MP_Z": 20, "STUD": [[30, 30], [30, 270], [170, 30], [170, 270]], "SPACER": 20, "RAIL_Z": [230, 160, 90], "GLANDS": [[-40, 20], [0, 20], [40, 16]], "GLX": 100, "GLD": 85};</script>
 <script>
 /* Viewer 3D Box 200x150x300 plat 2 mm, hijau RAL 6005. Satuan mm.
    x = lebar dari kiri (tampak depan), y = tinggi dari bawah, z = 0 muka depan pintu, negatif ke belakang. */
@@ -1442,8 +1442,10 @@ const DESC = {
   H5: 'Stud earth M6 di body & pintu + kabel earth 4 mm² hijau-kuning',
   H7: 'Hasp + staple gembok stainless, lubang Ø10 (shackle gembok maks Ø8)',
   GB: 'Gembok 30-40 mm (contoh ilustrasi, tidak termasuk)',
-  GL: 'Cable gland nylon: 2x M20 + 1x M16 di gland plate (indikatif)',
+  GL: 'Cable gland nylon bawah: 2x M20 + 1x M16 (cadangan, indikatif)',
   E1: 'DIN rail TS35 3 baris (indikatif, isi menyesuaikan komponen)',
+  H8: 'Cable gland M63x1,5 di atas (lubang Ø64) + insert multi-seal 10 lubang Ø10,5, kabel OD 9-11 mm',
+  KB: 'Kabel masuk 10x Ø10 mm (ilustrasi, tidak termasuk)',
   NP: 'Nameplate 90 x 22 (teks menyesuaikan customer)'
 };
 const I = k => ({ t: k, d: DESC[k] || k });
@@ -1457,7 +1459,21 @@ function build() {
   const body = part(root, [0, 0, 0]), bi = I('P1');
   sh(box(body, 0, W, 0, H, ZB, ZB + t, C.ral, bi));
   sh(box(body, 0, t, 0, H, ZB, ZF, C.ral, bi)); sh(box(body, W - t, W, 0, H, ZB, ZF, C.ral, bi));
-  sh(box(body, 0, W, H - t, H, ZB, ZF, C.ral, bi));
+  const tx0 = P.GLX - 32, tx1 = P.GLX + 32, tz0 = -P.GLD - 32, tz1 = -P.GLD + 32;
+  sh(box(body, 0, W, H - t, H, ZB, tz0, C.ral, bi)); sh(box(body, 0, W, H - t, H, tz1, ZF, C.ral, bi));
+  sh(box(body, 0, tx0, H - t, H, tz0, tz1, C.ral, bi)); sh(box(body, tx1, W, H - t, H, tz0, tz1, C.ral, bi));
+  /* gland M63 atas + insert 10 lubang + kabel ilustrasi */
+  const ga = part(root, [0, 120, 0]), g8 = I('H8'), gx = P.GLX, gz8 = -P.GLD;
+  cyl(ga, gx, H - t - 4, gz8, 36, 7, C.blk, g8, 'y', 6);
+  cyl(ga, gx, H + 5, gz8, 37, 10, C.blk, g8, 'y', 6);
+  cyl(ga, gx, H + 24, gz8, 31, 28, 0x26282a, g8, 'y', 40);
+  cyl(ga, gx, H + 38.3, gz8, 26, .8, 0x3a3c3e, g8, 'y', 40);
+  const holes = [];
+  for (let i = 0; i < 7; i++) { const a = Math.PI / 2 + i * 2 * Math.PI / 7; holes.push([19 * Math.cos(a), 19 * Math.sin(a)]); }
+  for (let i = 0; i < 3; i++) { const a = Math.PI / 2 + i * 2 * Math.PI / 3; holes.push([7 * Math.cos(a), 7 * Math.sin(a)]); }
+  const cb = part(root, [0, 200, 0]), ci = I('KB');
+  holes.forEach(([dx, dz]) => { cyl(ga, gx + dx, H + 38.8, gz8 + dz, 5.25, .4, 0x0a0a0a, g8, 'y', 20);
+    cyl(cb, gx + dx, H + 38 + 22, gz8 + dz, 5, 44, 0x2b2d30, ci, 'y', 16); cyl(cb, gx + dx, H + 20, gz8 + dz, 5, 70, 0x2b2d30, ci, 'y', 16); });
   // bawah dengan bukaan 110 x 40 untuk gland plate
   const gc = (ZB + ZF) / 2, ox0 = W / 2 - 55, ox1 = W / 2 + 55, oz0 = gc - 20, oz1 = gc + 20;
   sh(box(body, 0, W, 0, t, ZB, oz0, C.ral, bi)); sh(box(body, 0, W, 0, t, oz1, ZF, C.ral, bi));
@@ -1549,12 +1565,12 @@ function setView(k) { const v = VIEWS[k], r = 640; camera.position.set(v[0] * r,
 /* ---------- panel samping ---------- */
 const spec = [['Ukuran', '200 W x 300 H x 150 D mm (body 130 + pintu 20)'], ['Material', 'SPCC 2,0 mm, MP galvanis 2,0 mm'],
   ['Proteksi', 'IP54, gasket EPDM 10x6'], ['Kunci', 'Cam lock Ø22 + hasp gembok stainless (gembok maks shackle Ø8)'],
-  ['Entry kabel', 'Bawah via gland plate 150x80 (2x M20 + 1x M16 indikatif)'], ['Isi', 'Mounting plate 160x260 + DIN rail (indikatif)'],
+  ['Entry kabel', 'Atas: 1x gland M63 + insert 10 lubang (10 kabel Ø10). Bawah: gland plate 150x80 cadangan'], ['Isi', 'Mounting plate 160x260 + DIN rail (indikatif)'],
   ['Pintu', 'Engsel concealed kiri, buka ≥120°'], ['Pemasangan', '4 lug Ø10, pitch 120 x 325'],
-  ['Warna', 'Powder coat HIJAU RAL 6005 (Moss Green) ≥60 µm'], ['Berat', '± 5,5 kg kosong'], ['Gambar', 'MAP-BX2-01..02 Rev.1']];
+  ['Warna', 'Powder coat HIJAU RAL 6005 (Moss Green) ≥60 µm'], ['Berat', '± 5,5 kg kosong'], ['Gambar', 'MAP-BX2-01..02 Rev.2']];
 document.getElementById('spec').innerHTML = spec.map(r => `<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('');
 const ul = document.getElementById('comps');
-[['Box', ['P1', 'P2', 'P5', 'H1', 'H2', 'H7', 'GB', 'H3', 'H5', 'NP']], ['Bawah & dalam', ['P4', 'GL', 'P3', 'E1']]].forEach(([hd, ks]) => {
+[['Box', ['P1', 'P2', 'P5', 'H1', 'H2', 'H7', 'GB', 'H3', 'H5', 'NP']], ['Entry kabel & dalam', ['H8', 'KB', 'P4', 'GL', 'P3', 'E1']]].forEach(([hd, ks]) => {
   const h = document.createElement('li'); h.className = 'hd'; h.textContent = hd; ul.appendChild(h);
   ks.forEach(k => { const li = document.createElement('li'); li.innerHTML = `<b>${k}</b><span>${DESC[k]}</span>`; li.onclick = () => highlight(k, li); ul.appendChild(li); });
 });
