@@ -112,14 +112,14 @@ svg text{font-family:"Segoe UI",Roboto,Arial,sans-serif}
 <section class="scr" id="s-lvl"><div class="row">
  <div class="card" style="flex:1;min-width:360px"><h3>Ground tank (LT-01 / LSL-01)</h3><svg id="tk1" viewBox="0 0 360 300" width="100%"></svg></div>
  <div class="card" style="flex:1;min-width:360px"><h3>Reservoir ±2 km (LT-02 / LSH-02)</h3><svg id="tk2" viewBox="0 0 360 300" width="100%"></svg></div>
- <div class="card" style="width:300px"><h3>Telemetry & RTU reservoir</h3><div class="kv" id="rfKv"></div></div>
+ <div class="card" style="width:300px"><h3>Telemetry reservoir</h3><div class="kv" id="rfKv"></div></div>
 </div></section>
 
 <!-- ============ LISTRIK ============ -->
 <section class="scr" id="s-pwr"><div class="row">
  <div class="card" style="flex:1;min-width:480px"><h3>ATS PLN - Genset</h3><svg id="ats" viewBox="0 0 520 300" width="100%" style="max-width:620px"></svg>
   <div class="row" style="gap:6px"><span class="lock">ATS otomatis (AMF). Simulasi gangguan PLN di menu Simulasi.</span></div></div>
- <div class="card" style="width:330px"><h3>Power meter Power meter (incoming)</h3><div class="kv" id="pmKv"></div></div>
+ <div class="card" style="width:330px"><h3>Energi incoming</h3><div class="kv" id="pmKv"></div></div>
 </div></section>
 
 <!-- ============ TREND ============ -->
@@ -150,11 +150,11 @@ svg text{font-family:"Segoe UI",Roboto,Arial,sans-serif}
 
 <!-- ============ DIAG ============ -->
 <section class="scr" id="s-diag"><div class="card"><h3>Diagnostik komunikasi & perangkat</h3><table id="diagTbl"></table></div>
- <div class="card" style="margin-top:10px"><h3>Status I/O PLC (ringkas)</h3><div id="ioBox" style="font-size:12px"></div></div></section>
+ <div class="card" style="margin-top:10px"><h3>Status I/O (ringkas)</h3><div id="ioBox" style="font-size:12px"></div></div></section>
 
 <!-- ============ IOT ============ -->
 <section class="scr" id="s-iot"><div class="row"><div class="phone" id="phone"></div>
- <div class="card" style="flex:1;min-width:300px"><h3>IoT gateway (MQTT)</h3><div class="kv" id="iotKv"></div>
+ <div class="card" style="flex:1;min-width:300px"><h3>IoT (MQTT)</h3><div class="kv" id="iotKv"></div>
  <p class="lock">Dashboard cloud bersifat read-only. Perintah kontrol hanya dari HMI lokal / SCADA via VPN dengan otorisasi. Notifikasi alarm Critical & High dikirim ke WhatsApp/email.</p>
  <h3 style="margin-top:12px">Notifikasi terkirim</h3><div id="notif" style="font-size:12px;max-height:260px;overflow:auto"></div></div></div></section>
 
@@ -168,7 +168,7 @@ svg text{font-family:"Segoe UI",Roboto,Arial,sans-serif}
 
   </div>
 </div>
-<div id="foot"><span id="fPlc">PLC ● RUN</span><span id="fCom">Modbus TCP OK</span><span id="fHist">Historian ●</span><span id="fSim">Sim x1</span><span style="margin-left:auto">Prototipe UI HMI/SCADA · PT. Megah Amerta Perkasa · Rev.0</span></div>
+<div id="foot"><span id="fPlc">KONTROL ● RUN</span><span id="fCom">Komunikasi OK</span><span id="fHist">Historian ●</span><span id="fSim">Sim x1</span><span style="margin-left:auto">Prototipe UI HMI/SCADA · PT. Megah Amerta Perkasa · Rev.0</span></div>
 <div id="modal"><div class="box" id="mbox"></div></div>
 
 <script>
@@ -235,10 +235,10 @@ function startPump(p){ if(p.cmd) return; p.cmd = true; p.vCmd = 1; p.vFailT = 0;
 function stopPump(p, why){ if(!p.cmd && !p.run) return; p.cmd = false; ev(`P-0${p.id} stop${why ? " - " + why : ""}`, "PLC"); }
 function plc(dt){
   // supply / ATS
-  if(!S.pln && S.acb1){ S.atsT += dt; if(S.atsT > 3){ S.acb1 = false; S.gen = true; ev("ATS: PLN gagal, ACB-1 OPEN, start genset", "ATS"); S.atsT = 0; } }
+  if(!S.pln && S.acb1){ S.atsT += dt; if(S.atsT > 3){ S.acb1 = false; S.gen = true; ev("ATS: PLN gagal, CB-PLN OPEN, start genset", "ATS"); S.atsT = 0; } }
   if(S.gen && !S.genReady){ S.atsT += dt; if(S.atsT > 15){ S.genReady = true; S.atsT = 0; ev("Genset ready", "ATS"); } }
-  if(S.genReady && !S.acb2 && !S.acb1 && !S.pln){ S.acb2 = true; ev("ATS: ACB-2 genset CLOSE", "ATS"); }
-  if(S.pln && S.acb2){ S.atsT += dt; if(S.atsT > 20){ S.acb2 = false; S.acb1 = true; S.atsT = 0; ev("ATS: kembali ke PLN, ACB-2 OPEN, ACB-1 CLOSE", "ATS"); } }
+  if(S.genReady && !S.acb2 && !S.acb1 && !S.pln){ S.acb2 = true; ev("ATS: CB-GENSET genset CLOSE", "ATS"); }
+  if(S.pln && S.acb2){ S.atsT += dt; if(S.atsT > 20){ S.acb2 = false; S.acb1 = true; S.atsT = 0; ev("ATS: kembali ke PLN, CB-GENSET OPEN, CB-PLN CLOSE", "ATS"); } }
   if(S.pln && !S.acb2 && !S.acb1){ S.acb1 = true; }
   if(S.pln && S.gen && S.acb1){ S.atsT += dt; if(S.atsT > 30){ S.gen = false; S.genReady = false; S.atsT = 0; ev("Genset cooling down selesai - stop", "ATS"); } }
   const sup = supplyOk();
@@ -377,7 +377,7 @@ function mimic(){
   s += `<text x="1085" y="380" text-anchor="middle" class="val" style="font-size:20px">${S.rfLost ? "??" : fx(pct2())} %</text><text x="1085" y="400" text-anchor="middle" class="val">${fx(S.lt2,2)} m</text>`;
   [[SP.start,"START"],[SP.stop,"STOP"],[SP.hh,"HH"]].forEach(([v,l]) => { const y = 480 - 230*v/100; s += `<line x1="1000" y1="${y}" x2="1170" y2="${y}" stroke="#333" stroke-dasharray="4 3"/><text x="1172" y="${y+4}" style="font-size:9px">${l}</text>`; });
   s += `<path d="M1170 470 h10" stroke="var(--water)" stroke-width="5"/><text x="1000" y="505" class="lb">Ke distribusi ±${fx(S.demand,0)} L/s</text>`;
-  s += `<g><rect x="880" y="420" width="100" height="40" rx="3" fill="${S.rfLost ? 'var(--flt)' : '#e9edf1'}" stroke="#333"/><text x="930" y="437" text-anchor="middle" class="lb">RTU + radio</text><text x="930" y="452" text-anchor="middle" class="val">${S.rfLost ? "LINK LOST" : fx(S.rssi,0)+" dBm"}</text></g>`;
+  s += `<g><rect x="880" y="420" width="100" height="40" rx="3" fill="${S.rfLost ? 'var(--flt)' : '#e9edf1'}" stroke="#333"/><text x="930" y="437" text-anchor="middle" class="lb">Telemetry</text><text x="930" y="452" text-anchor="middle" class="val">${S.rfLost ? "LINK LOST" : fx(S.rssi,0)+" dBm"}</text></g>`;
   // panel status
   s += `<g class="clk" onclick="go('pwr')"><rect x="330" y="500" width="420" height="44" rx="3" fill="#e9edf1" stroke="#333"/><text x="342" y="518" class="lb" style="font-weight:700">SUPPLY</text>
      <text x="342" y="536" class="val">${S.acb1 ? "PLN" : S.acb2 ? "GENSET" : "TIDAK ADA"} · ${fx(S.kwTot,0)} kW · PF 0,95 · ${fx(S.kwh/1000,1)} MWh</text>
@@ -415,7 +415,7 @@ function rTop(){
   const un = Object.values(alarms).filter(a => !a.ack).sort((a,b) => a.pr - b.pr);
   const act = Object.values(alarms).filter(a => a.active).length;
   $("ban").className = un.length ? "c" + Math.min(3, un[0].pr) : ""; $("ban").innerHTML = un.length ? `⚠ ${un[0].t} [P${un[0].pr}] ${un[0].tag} — ${un[0].d} (${un.length} belum ACK, ${act} aktif)` : (act ? `${act} alarm aktif (sudah ACK)` : "Tidak ada alarm aktif");
-  $("fSim").textContent = `Sim x${simSpd}`; $("fCom").textContent = P.some(p => p.fault) ? "Modbus TCP: cek VFD" : "Modbus TCP OK (5/5)";
+  $("fSim").textContent = `Sim x${simSpd}`; $("fCom").textContent = P.some(p => p.fault) ? "Modbus TCP: cek VFD" : "Komunikasi OK (5/5)";
 }
 function rOv(){
   mimic();
@@ -474,21 +474,21 @@ function tank(id, lvl, max, sps, name, tagL, sw, bad){
 function rLvl(){
   tank("tk1", S.lt1, 6, [[SP.rst,"Restart","#1e8a3a"],[SP.lowG,"L","#b98a00"],[SP.ll,"LL","#d11f1f"]], "GROUND TANK 0-6 m", "LT-01", pct1() <= SP.ll || S.llSw, false);
   tank("tk2", S.lt2, 8, [[SP.hh,"HH","#d11f1f"],[SP.stop,"STOP","#1b5fa8"],[SP.start,"START","#1e8a3a"],[SP.lowR,"L","#b98a00"]], "RESERVOIR 0-8 m", "LT-02", pct2() >= SP.hh || S.hhSw, S.rfLost);
-  $("rfKv").innerHTML = `<span>Link radio 5 GHz</span><span>${S.rfLost ? "LOST" : "OK"}</span><span>RSSI</span><span>${fx(S.rssi,0)} dBm</span><span>Kualitas link</span><span>${S.rfLost ? 0 : 97} %</span>
-   <span>Heartbeat RTU</span><span>${S.rfLost ? fx(S.rfLostT,0) + " s lalu" : "< 1 s"}</span><span>Baterai RTU</span><span>${fx(S.rtuBat,1)} V</span><span>Supply RTU</span><span>Solar/PLN OK</span>
+  $("rfKv").innerHTML = `<span>Link telemetry</span><span>${S.rfLost ? "LOST" : "OK"}</span><span>RSSI</span><span>${fx(S.rssi,0)} dBm</span><span>Kualitas link</span><span>${S.rfLost ? 0 : 97} %</span>
+   <span>Heartbeat RTU</span><span>${S.rfLost ? fx(S.rfLostT,0) + " s lalu" : "< 1 s"}</span><span>Baterai reservoir</span><span>${fx(S.rtuBat,1)} V</span><span>Supply RTU</span><span>Solar/PLN OK</span>
    <span>LT-02 (RTU)</span><span>${S.rfLost ? "tidak valid" : fx(S.lt2,2) + " m"}</span><span>LSH-02</span><span>${S.hhSw ? "HIGH-HIGH" : "normal"}</span><span>Debit keluar reservoir</span><span>${fx(S.demand)} L/s (estimasi)</span>
    <span>Fail-safe</span><span>no start baru bila link lost</span>`;
 }
 function rPwr(){
   const c1 = S.acb1 ? "var(--flt)" : "var(--run)", c2 = S.acb2 ? "var(--flt)" : "var(--run)"; // IEC: red=closed
   $("ats").innerHTML = `<circle cx="110" cy="50" r="24" fill="none" stroke="#333" stroke-width="2"/><circle cx="110" cy="74" r="24" fill="none" stroke="#333" stroke-width="2"/><text x="150" y="60">PLN ${S.pln ? "NORMAL" : "GAGAL"}</text>
-   <circle cx="380" cy="62" r="26" fill="${S.genReady ? '#d8f3dd' : '#fff'}" stroke="#333" stroke-width="2"/><text x="380" y="68" text-anchor="middle" style="font-weight:700">G</text><text x="414" y="60">GENSET 500 kVA</text><text x="414" y="78">${S.genReady ? "READY" : S.gen ? "STARTING" : "STANDBY"}</text>
+   <circle cx="380" cy="62" r="26" fill="${S.genReady ? '#d8f3dd' : '#fff'}" stroke="#333" stroke-width="2"/><text x="380" y="68" text-anchor="middle" style="font-weight:700">G</text><text x="414" y="60">GENSET</text><text x="414" y="78">${S.genReady ? "READY" : S.gen ? "STARTING" : "STANDBY"}</text>
    <line x1="110" y1="98" x2="110" y2="140" stroke="#333" stroke-width="3"/><line x1="380" y1="88" x2="380" y2="140" stroke="#333" stroke-width="3"/>
-   <rect x="92" y="140" width="36" height="40" fill="${c1}" stroke="#333"/><text x="135" y="165">ACB-1 ${S.acb1 ? "CLOSED" : "OPEN"}</text>
-   <rect x="362" y="140" width="36" height="40" fill="${c2}" stroke="#333"/><text x="405" y="165">ACB-2 ${S.acb2 ? "CLOSED" : "OPEN"}</text>
+   <rect x="92" y="140" width="36" height="40" fill="${c1}" stroke="#333"/><text x="135" y="165">CB-PLN ${S.acb1 ? "CLOSED" : "OPEN"}</text>
+   <rect x="362" y="140" width="36" height="40" fill="${c2}" stroke="#333"/><text x="405" y="165">CB-GENSET ${S.acb2 ? "CLOSED" : "OPEN"}</text>
    <line x1="110" y1="180" x2="110" y2="220" stroke="#333" stroke-width="3"/><line x1="380" y1="180" x2="380" y2="220" stroke="#333" stroke-width="3"/>
-   <line x1="60" y1="220" x2="440" y2="220" stroke="${supplyOk() ? '#111' : '#bbb'}" stroke-width="7"/><text x="200" y="212">BUSBAR 630 A</text>
-   <line x1="245" y1="220" x2="245" y2="270" stroke="#333" stroke-width="3"/><text x="255" y="262">→ MDP: 3 × VFD 90 kW + aux</text><text x="20" y="292" style="font-size:11px;fill:#555">Interlock mekanik + elektrik: ACB-1 dan ACB-2 tidak bisa close bersamaan.</text>`;
+   <line x1="60" y1="220" x2="440" y2="220" stroke="${supplyOk() ? '#111' : '#bbb'}" stroke-width="7"/><text x="200" y="212">BUSBAR</text>
+   <line x1="245" y1="220" x2="245" y2="270" stroke="#333" stroke-width="3"/><text x="255" y="262">→ Panel pompa</text><text x="20" y="292" style="font-size:11px;fill:#555">Interlock mekanik + elektrik: CB-PLN dan CB-GENSET tidak bisa close bersamaan.</text>`;
   const v = supplyOk() ? 400 + 3*Math.sin(simT/50) : 0, a = supplyOk() ? S.kwTot*1000/(1.732*v*0.95) : 0;
   $("pmKv").innerHTML = `<span>V L-L rata-rata</span><span>${fx(v,1)} V</span><span>I rata-rata</span><span>${fx(a,1)} A</span><span>Frekuensi</span><span>${supplyOk() ? fx(50 + 0.03*Math.sin(simT/9),2) : 0} Hz</span>
    <span>Daya aktif</span><span>${fx(supplyOk() ? S.kwTot : 0,1)} kW</span><span>Daya reaktif</span><span>${fx(supplyOk() ? S.kwTot*0.33 : 0,1)} kVAr</span><span>PF</span><span>0,95</span><span>THDi</span><span>${S.n ? fx(33 - 3*S.n,1) : 0} %</span><span>THDv</span><span>${fx(2.1 + S.n*0.4,1)} %</span>
@@ -541,12 +541,12 @@ function rRep(){
 }
 function repCsv(){ dl("laporan_mumbul.csv", ["tanggal,volume_m3,kwh,kwh_per_m3,jam_pompa,start,alarm"].concat(window._rep.map(r => r.join(","))).join("\n")); }
 function rDiag(){
-  const dv = [["PLC","192.168.10.10",true,"scan 12 ms, CPU 18%"],["HMI 12\"","192.168.10.20",true,"OK"],...P.map(p => [`VFD-${p.id} VFD`,`192.168.10.3${p.id}`, true, p.fault ? "fault " + p.faultCode : "Modbus 4 ms"]),
-    ["Power meter","192.168.10.40",true,"Modbus 6 ms"],["ATS controller (gateway)","192.168.10.41",true,"RTU 9600"],["Radio bridge stasiun","192.168.10.50",true,`RSSI ${fx(S.rssi,0)} dBm`],
-    ["Radio bridge reservoir","192.168.10.51",!S.rfLost,S.rfLost ? "timeout" : "OK"],["RTU reservoir","192.168.10.60",!S.rfLost,S.rfLost ? "timeout" : "heartbeat OK"],
-    ["SCADA server / IPC","192.168.10.100",true,"historian OK, disk 23%"],["Managed switch","192.168.10.2",true,"8/8 port, ring OK"],["VPN router 4G","192.168.10.1",true,"LTE -71 dBm, VPN 1 sesi"]];
+  const dv = [["Kontrol utama","192.168.10.10",true,"scan 12 ms, CPU 18%"],["Panel operator","192.168.10.20",true,"OK"],...P.map(p => [`Drive pompa ${p.id}`,`192.168.10.3${p.id}`, true, p.fault ? "fault " + p.faultCode : "4 ms"]),
+    ["Meter energi","192.168.10.40",true,"6 ms"],["Kontrol transfer","192.168.10.41",true,"OK"],["Link stasiun","192.168.10.50",true,`RSSI ${fx(S.rssi,0)} dBm`],
+    ["Link reservoir","192.168.10.51",!S.rfLost,S.rfLost ? "timeout" : "OK"],["Unit reservoir","192.168.10.60",!S.rfLost,S.rfLost ? "timeout" : "heartbeat OK"],
+    ["Server SCADA","192.168.10.100",true,"historian OK, disk 23%"],["Jaringan LAN","192.168.10.2",true,"8/8 port, ring OK"],["Akses remote","192.168.10.1",true,"LTE -71 dBm, VPN 1 sesi"]];
   $("diagTbl").innerHTML = `<tr><th>Perangkat</th><th>IP</th><th>Status</th><th>Detail</th></tr>` + dv.map(d => `<tr><td>${d[0]}</td><td>${d[1]}</td><td><span class="dot" style="background:${d[2] ? 'var(--run)' : 'var(--flt)'}"></span>${d[2] ? "ONLINE" : "OFFLINE"}</td><td>${d[3]}</td></tr>`).join("");
-  const io = [["ES-01",!S.estop],["SEL-AUTO",mode === "AUTO"],["LSL-01",!(S.llSw || pct1() <= SP.ll)],["LSH-02R",!S.hhSw],["RF-OK",!S.rfLost],["PH-OK",S.pln || S.acb2],...P.flatMap(p => [[`VFD${p.id}-RDY`,!p.fault],[`VFD${p.id}-RUN`,p.run],[`VFD${p.id}-FLT`,p.fault],[`MOV20${p.id}-OPN`,p.valve >= 99]]),["ACB1-CLS",S.acb1],["ACB2-CLS",S.acb2]];
+  const io = [["ES-01",!S.estop],["SEL-AUTO",mode === "AUTO"],["LSL-01",!(S.llSw || pct1() <= SP.ll)],["LSH-02R",!S.hhSw],["RF-OK",!S.rfLost],["PH-OK",S.pln || S.acb2],...P.flatMap(p => [[`VFD${p.id}-RDY`,!p.fault],[`VFD${p.id}-RUN`,p.run],[`VFD${p.id}-FLT`,p.fault],[`MOV20${p.id}-OPN`,p.valve >= 99]]),["CB-PLN-CLS",S.acb1],["CB-GEN-CLS",S.acb2]];
   $("ioBox").innerHTML = io.map(([t,v]) => `<span style="display:inline-block;width:150px;margin:2px 0"><span class="dot" style="background:${v ? 'var(--run)' : '#9aa3ad'}"></span>${t}</span>`).join("");
 }
 function rIot(){
