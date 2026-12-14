@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>IoT-SCADA Pump Station Mumbul</title>
+<style>
+:root{--bg:#c9ccd1;--pn:#e4e6e9;--pn2:#d6d9dd;--ink:#1d2430;--mut:#5b6573;--ln:#9aa3ad;--run:#1e8a3a;--stop:#6d7680;--flt:#d11f1f;--wrn:#e8a400;--inf:#2f6fd1;--water:#3d8fd6;--pipe:#7d8792;--hd:#26303c}
+*{box-sizing:border-box}
+body{margin:0;font:13px/1.35 "Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);overflow:hidden}
+#top{height:52px;background:var(--hd);color:#fff;display:flex;align-items:center;gap:14px;padding:0 12px}
+#top .ttl{font-weight:700;font-size:15px;letter-spacing:.3px}#top .ttl small{display:block;font-weight:400;font-size:11px;color:#b9c3cf}
+.chip{padding:3px 9px;border-radius:3px;background:#3a4656;font-size:12px;white-space:nowrap}.chip b{font-weight:700}
+.chip.ok{background:#1e6b33}.chip.al{background:var(--flt);animation:bl 1s infinite}.chip.wr{background:#a87600}
+@keyframes bl{50%{opacity:.45}}
+#ban{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;cursor:pointer;padding:4px 8px;border-radius:3px;background:#3a4656}
+#ban.c1{background:var(--flt)}#ban.c2{background:#c25b00}#ban.c3{background:#8f6c00}
+#wrap{display:flex;height:calc(100vh - 52px - 26px)}
+#nav{width:168px;background:#2f3a47;padding:6px 0;overflow:auto}
+#nav button{display:block;width:100%;text-align:left;border:0;background:none;color:#d6dde6;padding:9px 14px;font-size:13px;cursor:pointer;border-left:4px solid transparent}
+#nav button:hover{background:#3a4757}#nav button.on{background:#e4e6e9;color:#1d2430;border-left-color:var(--inf);font-weight:600}
+#nav .sep{color:#7f8b99;font-size:10px;padding:10px 14px 2px;text-transform:uppercase;letter-spacing:.6px}
+#main{flex:1;overflow:auto;padding:10px}
+#foot{height:26px;background:#2f3a47;color:#c0c9d3;font-size:11px;display:flex;align-items:center;gap:16px;padding:0 10px}
+.scr{display:none}.scr.on{display:block}
+.row{display:flex;gap:10px;flex-wrap:wrap}.col{display:flex;flex-direction:column;gap:10px}
+.card{background:var(--pn);border:1px solid var(--ln);border-radius:4px;padding:10px}
+.card h3{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.5px;color:#334;border-bottom:1px solid var(--ln);padding-bottom:5px}
+.kv{display:grid;grid-template-columns:auto auto;gap:3px 12px;font-size:12.5px}.kv span:nth-child(odd){color:var(--mut)}.kv span:nth-child(even){text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.btn{border:1px solid #7b8591;background:#f4f5f6;border-radius:3px;padding:5px 10px;cursor:pointer;font-size:12px;color:var(--ink)}
+.btn:hover{background:#fff}.btn.p{background:var(--inf);color:#fff;border-color:#1f55a8}.btn.g{background:var(--run);color:#fff;border-color:#166b2c}.btn.r{background:var(--flt);color:#fff;border-color:#a00}
+.btn.sel{outline:2px solid var(--inf);font-weight:700}.btn:disabled{opacity:.45;cursor:not-allowed}
+table{border-collapse:collapse;width:100%;font-size:12px}th{background:#3a4656;color:#fff;text-align:left;padding:5px 6px;font-weight:600;position:sticky;top:0}
+td{padding:4px 6px;border-bottom:1px solid #c3c8ce}tr:nth-child(even) td{background:#dfe2e6}
+.tag{display:inline-block;padding:1px 6px;border-radius:2px;font-size:11px;font-weight:700;color:#fff}
+.p1{background:var(--flt)}.p2{background:#e06d00}.p3{background:var(--wrn);color:#222}.p4{background:var(--inf)}
+.st-run{color:var(--run);font-weight:700}.st-stop{color:var(--stop);font-weight:700}.st-flt{color:var(--flt);font-weight:700}
+input[type=number],select,input[type=text],input[type=password]{padding:4px 6px;border:1px solid #8b949e;border-radius:3px;font-size:12px;background:#fff}
+input[type=number]{width:80px}
+.big{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}.unit{font-size:12px;color:var(--mut);margin-left:3px}
+.kpi{min-width:150px;flex:1}.kpi .lbl{font-size:11px;color:var(--mut);text-transform:uppercase}
+svg text{font-family:"Segoe UI",Roboto,Arial,sans-serif}
+.mim .val{font-size:12px;font-weight:700;fill:#10233a}.mim .lb{font-size:11px;fill:#3b4653}
+.clk{cursor:pointer}.clk:hover{filter:brightness(1.12)}
+#modal{position:fixed;inset:0;background:rgba(20,26,34,.55);display:none;align-items:center;justify-content:center;z-index:9}
+#modal .box{background:var(--pn);border-radius:5px;min-width:340px;max-width:540px;padding:14px;border:1px solid #666}
+#modal h3{margin:0 0 10px}
+.bar{height:10px;background:#bfc5cc;border-radius:2px;overflow:hidden}.bar i{display:block;height:100%;background:var(--water)}
+.gauge{width:120px;height:72px}
+.phone{width:330px;height:640px;border:10px solid #1d2430;border-radius:30px;background:#f3f5f8;overflow:auto;padding:12px;margin:auto}
+.phone .tile{background:#fff;border-radius:10px;padding:10px;margin-bottom:8px;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:middle}
+.lock{color:var(--mut);font-size:11px}
+@media (max-width:900px){#nav{width:120px}#nav button{padding:8px 8px;font-size:12px}#top .ttl small{display:none}}
+</style>
+</head>
+<body>
+<div id="top">
+  <div class="ttl">PUMP STATION MUMBUL — IoT-SCADA<small>Perumda Air Minum Kab. Buleleng · 3 × VTP 60 L/s @ 80 m · 3 × VFD 90 kW</small></div>
+  <span class="chip" id="cMode">MODE <b>AUTO</b></span>
+  <span class="chip ok" id="cSup">SUPPLY <b>PLN</b></span>
+  <span class="chip ok" id="cRf">TELEMETRY <b>OK</b></span>
+  <div id="ban" title="Klik untuk ke layar alarm">Tidak ada alarm aktif</div>
+  <span class="chip" id="cUser">👤 <b>Operator</b></span>
+  <span class="chip" id="cClk">--:--:--</span>
+</div>
+<div id="wrap">
+  <div id="nav"></div>
+  <div id="main">
+
+<!-- ============ OVERVIEW ============ -->
+<section class="scr" id="s-ov">
+ <div class="row">
+  <div class="card" style="flex:1;min-width:760px;padding:4px">
+   <svg id="mimic" class="mim" viewBox="0 0 1215 560" width="100%"></svg>
+  </div>
+  <div class="col" style="width:250px">
+   <div class="card"><h3>Mode sistem</h3>
+     <div class="row" style="gap:5px" id="modeBtns"></div>
+     <div class="lock" id="modeLock" style="margin-top:6px"></div>
+   </div>
+   <div class="card"><h3>Proses</h3><div class="kv" id="ovKv"></div></div>
+   <div class="card"><h3>Permissive start AUTO</h3><div id="perm" style="font-size:12px"></div></div>
+   <div class="card"><h3>Aksi cepat</h3><div class="row" style="gap:5px">
+     <button class="btn" onclick="ackAll()">ACK semua</button><button class="btn" onclick="resetAll()">RESET</button>
+     <button class="btn r" onclick="estop()">E-STOP</button></div></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ POMPA ============ -->
+<section class="scr" id="s-pump"><div class="row" id="pumpCards"></div>
+ <div class="card" style="margin-top:10px"><h3>Rotasi & jam operasi</h3><div id="rotInfo"></div></div></section>
+
+<!-- ============ VALVE ============ -->
+<section class="scr" id="s-valve"><div class="card"><h3>Motorized valve</h3><table id="valveTbl"></table>
+ <p class="lock">Perintah manual valve hanya pada mode MANUAL dan level Supervisor ke atas. Pompa terkait tidak boleh start bila valve tidak OPEN.</p></div></section>
+
+<!-- ============ PID ============ -->
+<section class="scr" id="s-pid"><div class="row">
+ <div class="card" style="flex:1;min-width:420px"><h3>PID tekanan header (PT-01)</h3>
+  <div class="row"><div class="kpi"><div class="lbl">Setpoint</div><span class="big" id="pidSp">-</span><span class="unit">bar</span></div>
+  <div class="kpi"><div class="lbl">PV aktif</div><span class="big" id="pidPv">-</span><span class="unit">bar</span></div>
+  <div class="kpi"><div class="lbl">Output</div><span class="big" id="pidOut">-</span><span class="unit">Hz</span></div>
+  <div class="kpi"><div class="lbl">Pompa jalan</div><span class="big" id="pidN">-</span></div></div>
+  <canvas id="pidTr" width="760" height="220" style="width:100%;margin-top:8px;background:#f7f8f9;border:1px solid var(--ln)"></canvas></div>
+ <div class="card" style="width:330px"><h3>Tuning & staging</h3><div id="pidPar"></div><div class="lock" id="pidLock"></div></div>
+</div></section>
+
+<!-- ============ LEVEL ============ -->
+<section class="scr" id="s-lvl"><div class="row">
+ <div class="card" style="flex:1;min-width:360px"><h3>Ground tank (LT-01 / LSL-01)</h3><svg id="tk1" viewBox="0 0 360 300" width="100%"></svg></div>
+ <div class="card" style="flex:1;min-width:360px"><h3>Reservoir ±2 km (LT-02 / LSH-02)</h3><svg id="tk2" viewBox="0 0 360 300" width="100%"></svg></div>
+ <div class="card" style="width:300px"><h3>Telemetry & RTU reservoir</h3><div class="kv" id="rfKv"></div></div>
+</div></section>
+
+<!-- ============ LISTRIK ============ -->
+<section class="scr" id="s-pwr"><div class="row">
+ <div class="card" style="flex:1;min-width:480px"><h3>ATS PLN - Genset</h3><svg id="ats" viewBox="0 0 520 300" width="100%" style="max-width:620px"></svg>
+  <div class="row" style="gap:6px"><span class="lock">ATS otomatis (AMF). Simulasi gangguan PLN di menu Simulasi.</span></div></div>
+ <div class="card" style="width:330px"><h3>Power meter Power meter (incoming)</h3><div class="kv" id="pmKv"></div></div>
+</div></section>
+
+<!-- ============ TREND ============ -->
+<section class="scr" id="s-trend"><div class="card"><h3>Trend</h3>
+ <div class="row" style="gap:12px;margin-bottom:6px" id="penSel"></div>
+ <div class="row" style="gap:6px;margin-bottom:6px">Jendela: <button class="btn" onclick="setWin(300)">5 mnt</button><button class="btn" onclick="setWin(1800)">30 mnt</button><button class="btn" onclick="setWin(7200)">2 jam</button><button class="btn" onclick="setWin(86400)">24 jam</button><button class="btn" onclick="csv()">Export CSV</button></div>
+ <canvas id="trend" width="1200" height="430" style="width:100%;background:#f7f8f9;border:1px solid var(--ln)"></canvas></div></section>
+
+<!-- ============ ALARM ============ -->
+<section class="scr" id="s-alm"><div class="card"><h3>Alarm aktif</h3>
+ <div class="row" style="gap:6px;margin-bottom:6px"><button class="btn" onclick="ackAll()">ACK semua</button><button class="btn" onclick="resetAll()">RESET trip</button>
+ Filter: <select id="almF" onchange="rAlm()"><option value="0">Semua</option><option value="1">Critical</option><option value="2">≤ High</option><option value="3">≤ Warning</option></select></div>
+ <table id="almTbl"></table></div>
+ <div class="card" style="margin-top:10px"><h3>Histori alarm</h3><div style="max-height:300px;overflow:auto"><table id="almHist"></table></div></div></section>
+
+<!-- ============ EVENT ============ -->
+<section class="scr" id="s-ev"><div class="card"><h3>Event log & audit trail user</h3><div style="max-height:calc(100vh - 170px);overflow:auto"><table id="evTbl"></table></div></div></section>
+
+<!-- ============ SETPOINT ============ -->
+<section class="scr" id="s-sp"><div class="card"><h3>Setpoint proses</h3><table id="spTbl"></table><div class="lock" id="spLock" style="margin-top:6px"></div></div></section>
+
+<!-- ============ LAPORAN ============ -->
+<section class="scr" id="s-rep"><div class="row">
+ <div class="card" style="flex:1;min-width:520px"><h3>Laporan harian (7 hari)</h3><table id="repTbl"></table>
+ <div class="row" style="gap:6px;margin-top:8px"><button class="btn" onclick="repCsv()">Export CSV</button><button class="btn" onclick="window.print()">Cetak</button></div></div>
+ <div class="card" style="width:460px"><h3>Volume & kWh/m³</h3><canvas id="repCh" width="440" height="260" style="width:100%"></canvas></div>
+</div></section>
+
+<!-- ============ DIAG ============ -->
+<section class="scr" id="s-diag"><div class="card"><h3>Diagnostik komunikasi & perangkat</h3><table id="diagTbl"></table></div>
+ <div class="card" style="margin-top:10px"><h3>Status I/O PLC (ringkas)</h3><div id="ioBox" style="font-size:12px"></div></div></section>
+
+<!-- ============ IOT ============ -->
+<section class="scr" id="s-iot"><div class="row"><div class="phone" id="phone"></div>
+ <div class="card" style="flex:1;min-width:300px"><h3>IoT gateway (MQTT)</h3><div class="kv" id="iotKv"></div>
+ <p class="lock">Dashboard cloud bersifat read-only. Perintah kontrol hanya dari HMI lokal / SCADA via VPN dengan otorisasi. Notifikasi alarm Critical & High dikirim ke WhatsApp/email.</p>
+ <h3 style="margin-top:12px">Notifikasi terkirim</h3><div id="notif" style="font-size:12px;max-height:260px;overflow:auto"></div></div></div></section>
+
+<!-- ============ SIM ============ -->
+<section class="scr" id="s-sim"><div class="row">
+ <div class="card" style="flex:1;min-width:340px"><h3>Simulasi gangguan (untuk demo / FAT)</h3><div id="simBtns" class="row" style="gap:6px"></div>
+ <p class="lock">Data pada prototipe ini adalah simulasi model hidrolik sederhana (kurva pompa & sistem asumsi), bukan data lapangan.</p></div>
+ <div class="card" style="width:330px"><h3>Kecepatan simulasi</h3><div class="row" style="gap:6px" id="spdBtns"></div>
+  <h3 style="margin-top:12px">User</h3><div id="userBox"></div></div>
+</div></section>
+
+  </div>
+</div>
+<div id="foot"><span id="fPlc">PLC ● RUN</span><span id="fCom">Modbus TCP OK</span><span id="fHist">Historian ●</span><span id="fSim">Sim x1</span><span style="margin-left:auto">Prototipe UI HMI/SCADA · PT. Megah Amerta Perkasa · Rev.0</span></div>
+<div id="modal"><div class="box" id="mbox"></div></div>
+
+<script>
+"use strict";
+// ======================================================== model & state
+const SP = {start:30, stop:90, hh:95, lowR:15, ll:20, lowG:30, rst:40, psp:6.5, ph:8.5, phh:10.0, pl:3.0, addHz:48.5, addT:60, dropHz:35, dropT:120, fmin:30, fmax:50, acc:20, dec:30, lowF:15, lowFT:30, valveT:90, rot:24, commT:30, kp:0.8, ti:8, maxGen:2};
+const SPDEF = [["start","Reservoir START demand","%",1],["stop","Reservoir STOP","%",1],["hh","Reservoir High-High trip","%",2],["lowR","Reservoir Low alarm","%",1],
+ ["ll","Ground tank Low-Low trip","%",2],["lowG","Ground tank Low alarm","%",1],["rst","Ground tank restart permissive","%",2],["psp","Setpoint tekanan header","bar",1],
+ ["ph","Tekanan High (turunkan speed)","bar",2],["phh","Tekanan High-High trip","bar",2],["pl","Tekanan Low alarm","bar",2],["addHz","Staging: tambah pompa bila f >","Hz",2],
+ ["addT","Staging: delay tambah","s",2],["dropHz","Destaging: f <","Hz",2],["dropT","Destaging: delay","s",2],["fmin","Frekuensi minimum","Hz",2],["fmax","Frekuensi maksimum","Hz",3],
+ ["acc","Ramp akselerasi","s",2],["dec","Ramp deselerasi","s",2],["lowF","Low flow per pompa","L/s",2],["lowFT","Low flow delay","s",2],["valveT","Valve travel timeout","s",2],
+ ["rot","Rotasi lead (jam operasi)","jam",2],["commT","Telemetry timeout","s",2],["maxGen","Maks pompa saat genset","unit",2]];
+const ROLES = ["Viewer","Operator","Supervisor","Engineer","Admin"];
+let role = 1, simSpd = 1, mode = "AUTO", t0 = Date.now(), simT = 0;
+const S = {lt1:4.2, lt2:2.3, qin:145, demand:112, p1:0, p2:0, ptBad:false, pt2Bad:false, rfLost:false, rfLostT:0, rssi:-58, rtuBat:13.2,
+  pln:true, gen:false, genReady:false, acb1:true, acb2:false, atsT:0, estop:false, llSw:false, hhSw:false, demandOn:false,
+  pidOut:30, n:0, stgT:0, dstT:0, kwh:184230.5, kvarh:40210, vol:[0,0,0,0], volTot:2231450, leadIdx:0, fillT:0, phFail:false};
+const P = [0,1,2].map(i => ({id:i+1, f:0, fRef:0, run:false, cmd:false, ready:true, fault:false, faultCode:"", remote:true, oos:false, q:0, kw:0, amp:0, hrs:[1532,1498,1517][i], starts:[412,405,398][i], valve:0, vCmd:0, vFault:false, vFailT:0, lowT:0, manF:40, kwh:0, temp:34}));
+const V301 = {pos:100, cmd:1, fault:false};
+let alarms = {}, almHist = [], events = [], notifs = [], hist = [], win = 1800;
+const PENS = [["lt1","LT-01 ground tank","%","#3d8fd6",0,100,1],["lt2","LT-02 reservoir","%","#1b5fa8",0,100,1],["p","PT-01 tekanan","bar","#d11f1f",0,12,1],
+  ["q","FIT-004 debit","L/s","#1e8a3a",0,250,1],["f","Frekuensi VFD","Hz","#e08a00",0,60,1],["kw","Daya total","kW","#7a3fc0",0,300,0]];
+const penOn = Object.fromEntries(PENS.map(p => [p[0], !!p[6]]));
+// ======================================================== utils
+const $ = id => document.getElementById(id);
+const fx = (v, d=1) => (v == null || isNaN(v)) ? "-" : Number(v).toFixed(d);
+const pct1 = () => S.lt1 / 6 * 100, pct2 = () => S.lt2 / 8 * 100;
+function ts(t){const d = new Date(t0 + t*1000); return d.toLocaleTimeString("id-ID",{hour12:false});}
+function ev(txt, who){events.unshift([ts(simT), who || ROLES[role], txt]); if(events.length > 500) events.pop();}
+function can(lv){return role >= lv;}
+function need(lv, f){ if(!can(lv)){ dlg("Akses ditolak", `<p>Aksi ini memerlukan level <b>${ROLES[lv]}</b>. Ganti user di menu Simulasi / klik nama user.</p>`); return false;} return true;}
+function dlg(title, html, btns){ $("mbox").innerHTML = `<h3>${title}</h3>${html}<div class="row" style="gap:6px;justify-content:flex-end;margin-top:12px">${btns || '<button class="btn" onclick="cls()">Tutup</button>'}</div>`; $("modal").style.display = "flex";}
+function cls(){$("modal").style.display = "none";}
+function confirmDo(txt, fn){ window._cf = fn; dlg("Konfirmasi", `<p>${txt}</p>`, `<button class="btn" onclick="cls()">Batal</button><button class="btn p" onclick="cls();_cf()">Ya, lanjut</button>`);}
+// ======================================================== hydraulics
+function hyd(){
+  const runs = P.filter(p => p.run && p.valve >= 99 && p.f > 0);
+  const n = runs.length; let qtot = 0, H = 0;
+  if(n && V301.pos > 5){
+    const r = runs.reduce((a,p) => a + p.f, 0) / n / 50;
+    const num = 110*r*r - 55; const k = 30/3600 + 25*n*n/32400 * (100/Math.max(V301.pos,20));
+    const q = num > 0 ? Math.sqrt(num / k) : 0; qtot = q * n;
+    H = num > 0 ? 55 + 25*Math.pow(qtot/180,2)*(100/Math.max(V301.pos,20)) : 110*r*r;
+    runs.forEach(p => {p.q = q*(0.98 + 0.04*Math.sin(simT/37 + p.id)); p.kw = 9.81*(p.q/1000)*H/0.78 + 1.2; p.amp = p.kw*1000/(1.732*400*0.87);});
+  }
+  P.forEach(p => { if(!(p.run && p.valve >= 99)){ p.q = 0; p.kw = p.run ? 6*p.f/50 : 0; p.amp = p.kw ? p.kw*1000/(1.732*400*0.6) : 0; } });
+  const pTrue = n ? H/10.2 : 0.4;
+  S.p1 = S.ptBad ? NaN : pTrue + 0.03*Math.sin(simT/5); S.p2 = S.pt2Bad ? NaN : pTrue + 0.04;
+  S.q4 = P.reduce((a,p) => a + p.q, 0); S.n = P.filter(p => p.run).length;
+}
+function pv(){ return !isNaN(S.p1) ? S.p1 : (!isNaN(S.p2) ? S.p2 : NaN); }
+// ======================================================== control logic (PLC)
+function avail(p){ return !p.fault && !p.oos && p.remote && !p.vFault && supplyOk(); }
+function supplyOk(){ return (S.acb1 && S.pln) || (S.acb2 && S.genReady); }
+function permissive(){
+  return [["Ground tank > LL & LSL-01 normal", pct1() > SP.ll && !S.llSw && !alarms["LSL-01"]?.latched],
+          ["Reservoir < HH & LSH-02 normal", pct2() < SP.hh && !S.hhSw],
+          ["E-stop tidak aktif", !S.estop], ["Telemetry reservoir valid", !S.rfLost],
+          ["Pressure transmitter sehat (min. 1)", !isNaN(pv())], ["Supply listrik tersedia", supplyOk()],
+          ["MOV-301 tersedia", !V301.fault], ["Min. 1 pompa tersedia", P.some(avail)]];
+}
+function orderLead(){ return P.filter(avail).sort((a,b) => a.hrs - b.hrs); }
+function startPump(p){ if(p.cmd) return; p.cmd = true; p.vCmd = 1; p.vFailT = 0; ev(`P-0${p.id} start (sequence: buka MOV-20${p.id})`, "PLC"); }
+function stopPump(p, why){ if(!p.cmd && !p.run) return; p.cmd = false; ev(`P-0${p.id} stop${why ? " - " + why : ""}`, "PLC"); }
+function plc(dt){
+  // supply / ATS
+  if(!S.pln && S.acb1){ S.atsT += dt; if(S.atsT > 3){ S.acb1 = false; S.gen = true; ev("ATS: PLN gagal, ACB-1 OPEN, start genset", "ATS"); S.atsT = 0; } }
+  if(S.gen && !S.genReady){ S.atsT += dt; if(S.atsT > 15){ S.genReady = true; S.atsT = 0; ev("Genset ready", "ATS"); } }
+  if(S.genReady && !S.acb2 && !S.acb1 && !S.pln){ S.acb2 = true; ev("ATS: ACB-2 genset CLOSE", "ATS"); }
+  if(S.pln && S.acb2){ S.atsT += dt; if(S.atsT > 20){ S.acb2 = false; S.acb1 = true; S.atsT = 0; ev("ATS: kembali ke PLN, ACB-2 OPEN, ACB-1 CLOSE", "ATS"); } }
+  if(S.pln && !S.acb2 && !S.acb1){ S.acb1 = true; }
+  if(S.pln && S.gen && S.acb1){ S.atsT += dt; if(S.atsT > 30){ S.gen = false; S.genReady = false; S.atsT = 0; ev("Genset cooling down selesai - stop", "ATS"); } }
+  const sup = supplyOk();
+  // valves
+  P.forEach(p => {
+    const tgt = p.vCmd ? 100 : 0;
+    if(!p.vFault){ p.valve += Math.sign(tgt - p.valve) * Math.min(Math.abs(tgt - p.valve), 100/20*dt); }
+    if(p.vCmd && p.valve < 99){ p.vFailT += dt; if(p.vFailT > SP.valveT){ raise(`MOV20${p.id}-FTO`); p.cmd = false; p.vCmd = 0; } } else if(!p.vCmd) p.vFailT = 0;
+  });
+  // trips
+  const trip = S.estop || pct1() <= SP.ll || S.llSw || pct2() >= SP.hh || S.hhSw || (pv() >= SP.phh) || !sup;
+  if(trip) P.forEach(p => { if(p.cmd || p.run) stopPump(p, S.estop ? "E-STOP" : !sup ? "supply hilang" : "interlock"); });
+  // AUTO logic
+  if(mode === "AUTO" || mode === "REMOTE"){
+    const permOk = permissive().every(x => x[1]);
+    if(!S.demandOn && pct2() <= SP.start && permOk && pct1() >= SP.rst){ S.demandOn = true; ev("Demand pengisian ON (reservoir ≤ START)", "PLC"); }
+    if(S.demandOn && (pct2() >= SP.stop || trip)){ S.demandOn = false; ev("Demand pengisian OFF", "PLC"); P.forEach(p => stopPump(p, "reservoir STOP / interlock")); }
+    if(S.rfLost && S.demandOn){ S.fillT += dt; if(S.fillT > 3600){ S.demandOn = false; P.forEach(p => stopPump(p, "telemetry lost - batas waktu")); } }
+    if(S.demandOn && !trip){
+      V301.cmd = 1;
+      let active = P.filter(p => p.cmd);
+      if(!active.length){ const l = orderLead()[0]; if(l && V301.pos >= 99) startPump(l); }
+      const maxN = S.acb2 ? SP.maxGen : (pct1() < SP.lowG ? 1 : 3);
+      const pr = pv();
+      if(active.length && active.every(p => p.run)){
+        if(S.pidOut >= SP.addHz && pr < SP.psp - 0.3 && active.length < maxN){ S.stgT += dt; if(S.stgT > SP.addT){ const nx = orderLead().find(p => !p.cmd); if(nx){ startPump(nx); ev(`Staging: tambah P-0${nx.id}`, "PLC"); } S.stgT = 0; } } else S.stgT = 0;
+        if(S.pidOut <= SP.dropHz && active.length > 1){ S.dstT += dt; if(S.dstT > SP.dropT){ const lst = active.sort((a,b) => b.hrs - a.hrs)[0]; stopPump(lst, "destaging"); S.dstT = 0; } } else S.dstT = 0;
+        if(active.length > maxN){ stopPump(active[active.length-1], "batas jumlah pompa"); }
+      }
+      // standby replace
+      P.forEach(p => { if(p.cmd && (p.fault || p.vFault)){ stopPump(p, "trip"); const nx = orderLead().find(x => !x.cmd); if(nx){ startPump(nx); ev(`Standby P-0${nx.id} menggantikan P-0${p.id}`, "PLC"); } } });
+    }
+    // PID
+    const pr = pv(), on = P.filter(p => p.run);
+    if(on.length){
+      if(isNaN(pr)) S.pidOut += Math.sign(42 - S.pidOut)*Math.min(1*dt, Math.abs(42 - S.pidOut));
+      else { const e = SP.psp - pr; let d = (SP.kp*e*0.6 + SP.kp/SP.ti*e*1.5)*dt; if(pr > SP.ph) d = Math.min(d, -0.2*dt); S.pidOut = Math.max(SP.fmin, Math.min(SP.fmax, S.pidOut + Math.max(-2, Math.min(2, d)))); }
+    } else S.pidOut = SP.fmin;
+    P.forEach(p => { if(p.cmd) p.fRef = S.pidOut; });
+  } else if(mode === "MANUAL"){ P.forEach(p => { if(p.cmd) p.fRef = p.manF; }); if(trip) S.demandOn = false; }
+  else { P.forEach(p => stopPump(p, "mode OFF")); S.demandOn = false; }
+  // VFD drive behaviour
+  P.forEach(p => {
+    if(p.fault || !sup) { p.run = false; p.f = 0; p.cmd = p.fault ? false : p.cmd; return; }
+    if(p.cmd && p.valve >= 99){ if(!p.run){ p.run = true; p.starts++; } const tgt = Math.max(SP.fmin, p.fRef); p.f += Math.sign(tgt - p.f) * Math.min(Math.abs(tgt - p.f), 50/SP.acc*dt); }
+    else if(p.run){ p.f -= 50/SP.dec*dt; if(p.f <= 0){ p.f = 0; p.run = false; p.vCmd = 0; } }
+    if(!p.cmd && !p.run && p.vCmd && p.valve >= 99 && mode !== "MANUAL") p.vCmd = 0;
+    if(p.run){ p.hrs += dt/3600; p.kwh += p.kw*dt/3600; }
+    p.temp += ((p.run ? 38 + p.f/8 : 33) - p.temp)*0.01*dt;
+    if(p.run && p.f > 45 && p.q < SP.lowF){ p.lowT += dt; if(p.lowT > SP.lowFT) raise(`FIT00${p.id}-LF`); } else p.lowT = 0;
+  });
+  // MOV-301
+  if(!V301.fault){ const tg = V301.cmd ? 100 : 0; V301.pos += Math.sign(tg - V301.pos)*Math.min(Math.abs(tg - V301.pos), 100/45*dt); }
+  // rotation
+}
+// ======================================================== process dynamics
+function proc(dt){
+  S.qin = 140 + 12*Math.sin(simT/5400);
+  S.demand = 112 + 38*Math.sin((simT/86400)*2*Math.PI - 1.2) + 6*Math.sin(simT/700);
+  S.lt1 = Math.max(0.05, Math.min(6, S.lt1 + (S.qin*(S.llSw ? 0 : 1) - S.q4)/1000*dt/300));
+  S.lt2 = Math.max(0.05, Math.min(8, S.lt2 + (S.q4 - S.demand)/1000*dt/700));
+  for(let i = 0; i < 3; i++) S.vol[i] += P[i].q*dt/1000;
+  S.vol[3] += S.q4*dt/1000; S.volTot += S.q4*dt/1000;
+  const kwTot = P.reduce((a,p) => a + p.kw, 0) + 4.2; S.kwTot = kwTot; S.kwh += kwTot*dt/3600; S.kvarh += kwTot*0.3*dt/3600;
+  S.rssi = S.rfLost ? -99 : -58 + 2*Math.sin(simT/300);
+  if(S.rfLost){ S.rfLostT += dt; } else { S.rfLostT = 0; S.lt2seen = S.lt2; }
+}
+// ======================================================== alarms
+const ADEF = {
+ "ES-01":[1,"Emergency stop ditekan"],"LSL-01":[1,"Ground tank Low-Low"],"LT-01-L":[3,"Ground tank Low"],"LSH-02":[1,"Reservoir High-High"],"LT-02-L":[3,"Reservoir Low"],
+ "PT-01-HH":[1,"Tekanan header High-High - trip"],"PT-01-H":[2,"Tekanan header High"],"PT-01-BAD":[2,"PT-01 failure - pindah ke PT-02"],"PT-ALL-BAD":[1,"PT-01 & PT-02 failure - PID inhibit"],
+ "RF-LOST":[2,"Telemetry reservoir hilang"],"PH-FAIL":[1,"PLN gagal / phase failure"],"ATS-GEN":[4,"Supply dari GENSET (maks 2 pompa)"],"MOV301-FLT":[2,"MOV-301 fault"],
+ "UPS-BAT":[3,"UPS on battery"],"FLOW-BAL":[3,"Selisih ΣFIT vs FIT-004 > 5%"]};
+[1,2,3].forEach(n => { ADEF[`VFD${n}-FLT`] = [2,`VFD-${n} trip`]; ADEF[`MOV20${n}-FTO`] = [2,`MOV-20${n} fail to open`]; ADEF[`MOV20${n}-FLT`] = [3,`MOV-20${n} actuator fault`];
+  ADEF[`FIT00${n}-LF`] = [2,`Low flow pompa ${n}`]; ADEF[`VFD${n}-LOC`] = [4,`Selector VFD-${n} tidak REMOTE`]; ADEF[`P${n}-OOS`] = [4,`P-0${n} out of service (maintenance)`]; });
+function raise(tag){ if(alarms[tag]) { alarms[tag].active = true; return; } const [pr, d] = ADEF[tag] || [3, tag];
+  alarms[tag] = {tag, pr, d, t:ts(simT), active:true, ack:false, latched: pr === 1};
+  almHist.unshift([ts(simT), tag, d, pr, "MUNCUL"]); ev(`ALARM ${tag}: ${d}`, "PLC");
+  if(pr <= 2) notifs.unshift(`${ts(simT)} · WA/email → Operator PDAM: [P${pr}] ${tag} ${d}`); }
+function clear(tag){ const a = alarms[tag]; if(!a || !a.active) return; a.active = false; almHist.unshift([ts(simT), tag, a.d, a.pr, "NORMAL"]); if(a.ack && !a.latched) delete alarms[tag]; }
+function cond(tag, c){ c ? raise(tag) : clear(tag); }
+function evalAlarms(){
+  cond("ES-01", S.estop); cond("LSL-01", pct1() <= SP.ll || S.llSw); cond("LT-01-L", pct1() <= SP.lowG); cond("LSH-02", pct2() >= SP.hh || S.hhSw); cond("LT-02-L", pct2() <= SP.lowR);
+  cond("PT-01-HH", pv() >= SP.phh); cond("PT-01-H", pv() >= SP.ph); cond("PT-01-BAD", S.ptBad); cond("PT-ALL-BAD", S.ptBad && S.pt2Bad);
+  cond("RF-LOST", S.rfLost && S.rfLostT > SP.commT); cond("PH-FAIL", !S.pln); cond("ATS-GEN", S.acb2); cond("MOV301-FLT", V301.fault); cond("UPS-BAT", !S.pln && !S.acb2);
+  P.forEach(p => { cond(`VFD${p.id}-FLT`, p.fault); cond(`MOV20${p.id}-FLT`, p.vFault); cond(`VFD${p.id}-LOC`, !p.remote); cond(`P${p.id}-OOS`, p.oos); if(!(p.run && p.f > 45 && p.q < SP.lowF)) clear(`FIT00${p.id}-LF`); });
+}
+function ackAll(){ if(!need(1)) return; Object.values(alarms).forEach(a => { if(!a.ack){ a.ack = true; } if(!a.active && !a.latched) delete alarms[a.tag]; }); ev("ACK semua alarm"); rAlm(); }
+function ack(tag){ if(!need(1)) return; const a = alarms[tag]; if(!a) return; a.ack = true; ev(`ACK ${tag}`); if(!a.active && !a.latched) delete alarms[tag]; rAlm(); }
+function resetAll(){ if(!need(2)) return; Object.values(alarms).forEach(a => { if(!a.active){ delete alarms[a.tag]; } else if(a.latched) a.latched = a.active; });
+  P.forEach(p => { if(p.fault){ p.fault = false; p.faultCode = ""; } }); ev("RESET trip (supervisor)"); rAlm(); }
+function estop(){ confirmDo("Aktifkan EMERGENCY STOP? Semua VFD akan STO dan pompa berhenti.", () => { S.estop = true; ev("E-STOP ditekan dari HMI"); }); }
+// ======================================================== nav
+const SCR = [["ov","Overview",""],["pump","Pompa",""],["valve","Valve",""],["pid","PID & Staging",""],["lvl","Level & Telemetry",""],["pwr","Listrik / ATS",""],
+ ["","Data",1],["trend","Trend",""],["alm","Alarm",""],["ev","Event log",""],["rep","Laporan",""],["","Sistem",1],["sp","Setpoint",""],["diag","Diagnostik",""],["iot","IoT / Mobile",""],["sim","Simulasi & User",""]];
+let cur = "ov";
+function nav(){ $("nav").innerHTML = SCR.map(([k,l,s]) => s ? `<div class="sep">${l}</div>` : `<button id="n-${k}" onclick="go('${k}')">${l}</button>`).join(""); }
+function go(k){ cur = k; document.querySelectorAll(".scr").forEach(e => e.classList.remove("on")); $("s-" + k).classList.add("on");
+  document.querySelectorAll("#nav button").forEach(b => b.classList.remove("on")); $("n-" + k).classList.add("on"); render(); }
+$("ban").onclick = () => go("alm"); $("cUser").onclick = () => go("sim");
+// ======================================================== mimic
+const C = (st) => st === "run" ? "var(--run)" : st === "flt" ? "var(--flt)" : st === "trans" ? "var(--wrn)" : "#8a939d";
+function mimic(){
+  const W = (x,y,w,h,lvl,max) => { const hh = h*lvl/max; return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#f3f5f7" stroke="#5d6772" stroke-width="2"/><rect x="${x+2}" y="${y+h-hh}" width="${w-4}" height="${Math.max(0,hh-2)}" fill="var(--water)" opacity=".85"/>`; };
+  let s = `<defs><marker id="ar" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#5d6772"/></marker></defs>`;
+  s += `<text x="20" y="24" class="lb" style="font-size:13px;font-weight:700">MIMIC PROSES — Ground tank → VTP → header DN350 → pipa ±2 km → Reservoir</text>`;
+  // ground tank
+  s += W(30,250,190,230,S.lt1,6) + `<text x="125" y="243" text-anchor="middle" class="lb" style="font-weight:700">GROUND TANK</text>`;
+  s += `<text x="125" y="380" text-anchor="middle" class="val" style="font-size:20px">${fx(pct1())} %</text><text x="125" y="400" text-anchor="middle" class="val">${fx(S.lt1,2)} m</text>`;
+  s += `<path d="M30 200 h40 v50" fill="none" stroke="var(--water)" stroke-width="5"/><text x="34" y="192" class="lb">Mata air ${fx(S.qin,0)} L/s</text>`;
+  s += tagBox(232, 262, "LT-01", fx(pct1())+"%", alarms["LT-01-L"]) + tagBox(232, 300, "LSL-01", (pct1() <= SP.ll || S.llSw) ? "LL!" : "OK", alarms["LSL-01"]);
+  // pumps
+  P.forEach((p, i) => {
+    const x = 330 + i*150, st = p.fault ? "flt" : p.run ? (p.f < (p.fRef||0) - 1 || !p.cmd ? "trans" : "run") : (p.cmd ? "trans" : "stop");
+    s += `<line x1="${x}" y1="470" x2="${x}" y2="250" stroke="#5d6772" stroke-width="7"/><line x1="${x}" y1="470" x2="${x}" y2="250" stroke="${p.q > 0 ? 'var(--water)' : '#aab2bb'}" stroke-width="4"/>`;
+    s += `<g class="clk" onclick="pumpDlg(${i})"><rect x="${x-22}" y="190" width="44" height="58" rx="4" fill="${C(st)}" stroke="#333"/><circle cx="${x}" cy="168" r="22" fill="${C(st)}" stroke="#333"/><text x="${x}" y="173" text-anchor="middle" style="fill:#fff;font-weight:700">M</text>
+      <text x="${x}" y="224" text-anchor="middle" style="fill:#fff;font-weight:700;font-size:13px">P-0${p.id}</text></g>`;
+    s += `<text x="${x+30}" y="200" class="val">${fx(p.f)} Hz</text><text x="${x+30}" y="216" class="val">${fx(p.amp,0)} A</text><text x="${x+30}" y="232" class="val">${fx(p.kw,0)} kW</text>`;
+    s += `<text x="${x+30}" y="248" class="lb">${p.fault ? "TRIP" : p.oos ? "OOS" : !p.remote ? "LOCAL" : p.run ? "RUN" : p.cmd ? "START" : "STOP"}</text>`;
+    // discharge
+    s += `<path d="M${x} 146 V110 H${x+60} V70" fill="none" stroke="#5d6772" stroke-width="7"/><path d="M${x} 146 V110 H${x+60} V70" fill="none" stroke="${p.q > 0 ? 'var(--water)' : '#aab2bb'}" stroke-width="4"/>`;
+    s += `<rect x="${x+10}" y="102" width="14" height="16" fill="#eee" stroke="#333"/><text x="${x+17}" y="98" text-anchor="middle" class="lb" style="font-size:9px">NRV</text>`;
+    s += valveSym(x+44, 110, p.valve, p.vFault, `MOV-20${p.id}`, `valveDlg(${i})`);
+    s += `<circle cx="${x+60}" cy="88" r="9" fill="#fff" stroke="#333"/><text x="${x+60}" y="92" text-anchor="middle" style="font-size:9px">FIT</text><text x="${x+72}" y="92" class="val">${fx(p.q)} L/s</text>`;
+  });
+  // header
+  s += `<line x1="380" y1="70" x2="1010" y2="70" stroke="#5d6772" stroke-width="11"/><line x1="380" y1="70" x2="1010" y2="70" stroke="${S.q4 > 0 ? 'var(--water)' : '#aab2bb'}" stroke-width="7"/>`;
+  s += `<text x="560" y="58" class="lb">HEADER DN350</text>`;
+  s += tagBox(800, 88, "PT-01", isNaN(S.p1) ? "BAD" : fx(S.p1,2)+" bar", alarms["PT-01-BAD"] || alarms["PT-01-H"]) + tagBox(800, 126, "PT-02", isNaN(S.p2) ? "BAD" : fx(S.p2,2)+" bar", S.pt2Bad);
+  s += tagBox(880, 88, "FIT-004", fx(S.q4)+" L/s", null) + tagBox(880, 126, "FQ-004", (S.volTot/1000).toFixed(1)+" k m³", null);
+  // pipeline to reservoir
+  s += `<path d="M1010 70 H1100 V250" fill="none" stroke="#5d6772" stroke-width="11"/><path d="M1010 70 H1100 V250" fill="none" stroke="${S.q4 > 0 ? 'var(--water)' : '#aab2bb'}" stroke-width="7" stroke-dasharray="${S.q4 > 0 ? '14 8' : '0'}" stroke-dashoffset="${-(simT*6)%22}"/>`;
+  s += valveSym(1050, 70, V301.pos, V301.fault, "MOV-301", "v301Dlg()");
+  s += `<text x="1040" y="160" class="lb" transform="rotate(90 1040 160)">pipa transmisi ±2 km</text>`;
+  s += W(1000,250,170,230,S.lt2,8) + `<text x="1085" y="243" text-anchor="middle" class="lb" style="font-weight:700">RESERVOIR</text>`;
+  s += `<text x="1085" y="380" text-anchor="middle" class="val" style="font-size:20px">${S.rfLost ? "??" : fx(pct2())} %</text><text x="1085" y="400" text-anchor="middle" class="val">${fx(S.lt2,2)} m</text>`;
+  [[SP.start,"START"],[SP.stop,"STOP"],[SP.hh,"HH"]].forEach(([v,l]) => { const y = 480 - 230*v/100; s += `<line x1="1000" y1="${y}" x2="1170" y2="${y}" stroke="#333" stroke-dasharray="4 3"/><text x="1172" y="${y+4}" style="font-size:9px">${l}</text>`; });
+  s += `<path d="M1170 470 h10" stroke="var(--water)" stroke-width="5"/><text x="1000" y="505" class="lb">Ke distribusi ±${fx(S.demand,0)} L/s</text>`;
+  s += `<g><rect x="880" y="420" width="100" height="40" rx="3" fill="${S.rfLost ? 'var(--flt)' : '#e9edf1'}" stroke="#333"/><text x="930" y="437" text-anchor="middle" class="lb">RTU + radio</text><text x="930" y="452" text-anchor="middle" class="val">${S.rfLost ? "LINK LOST" : fx(S.rssi,0)+" dBm"}</text></g>`;
+  // panel status
+  s += `<g class="clk" onclick="go('pwr')"><rect x="330" y="500" width="420" height="44" rx="3" fill="#e9edf1" stroke="#333"/><text x="342" y="518" class="lb" style="font-weight:700">SUPPLY</text>
+     <text x="342" y="536" class="val">${S.acb1 ? "PLN" : S.acb2 ? "GENSET" : "TIDAK ADA"} · ${fx(S.kwTot,0)} kW · PF 0,95 · ${fx(S.kwh/1000,1)} MWh</text>
+     <text x="600" y="518" class="lb">kWh/m³ hari ini</text><text x="600" y="536" class="val">${S.vol[3] > 1 ? fx((S.kwh - kwh0)/S.vol[3],3) : "-"}</text></g>`;
+  $("mimic").innerHTML = s;
+}
+function tagBox(x, y, t, v, al){ return `<g><rect x="${x}" y="${y}" width="74" height="32" rx="3" fill="${al ? '#ffd6d6' : '#fff'}" stroke="${al ? 'var(--flt)' : '#5d6772'}"/><text x="${x+37}" y="${y+12}" text-anchor="middle" class="lb" style="font-size:10px">${t}</text><text x="${x+37}" y="${y+27}" text-anchor="middle" class="val">${v}</text></g>`; }
+function valveSym(x, y, pos, flt, lbl, onclk){ const col = flt ? "var(--flt)" : pos >= 99 ? "var(--run)" : pos <= 1 ? "#8a939d" : "var(--wrn)";
+  return `<g class="clk" onclick="${onclk}"><path d="M${x-11} ${y-9} L${x+11} ${y+9} L${x+11} ${y-9} L${x-11} ${y+9} z" fill="${col}" stroke="#222"/><line x1="${x}" y1="${y}" x2="${x}" y2="${y-18}" stroke="#222"/><rect x="${x-8}" y="${y-28}" width="16" height="10" fill="${col}" stroke="#222"/>
+  <text x="${x}" y="${y+24}" text-anchor="middle" class="lb" style="font-size:9.5px">${lbl}</text><text x="${x}" y="${y+35}" text-anchor="middle" class="val" style="font-size:9.5px">${fx(pos,0)}%</text></g>`; }
+let kwh0 = S.kwh;
+// ======================================================== dialogs
+function pumpDlg(i){ const p = P[i];
+  dlg(`Pompa P-0${p.id} / VFD-${p.id}`, `<div class="kv"><span>Status</span><span>${p.fault ? "TRIP " + p.faultCode : p.run ? "RUN" : "STOP"}</span><span>Frekuensi</span><span>${fx(p.f)} Hz</span><span>Arus</span><span>${fx(p.amp)} A</span><span>Daya</span><span>${fx(p.kw)} kW</span><span>Debit</span><span>${fx(p.q)} L/s</span><span>Jam operasi</span><span>${fx(p.hrs,1)} h</span><span>Jumlah start</span><span>${p.starts}</span></div>
+   ${mode === "MANUAL" ? `<p>Speed manual: <input type="number" id="mf" value="${p.manF}" min="30" max="50"> Hz</p>` : `<p class="lock">Start/stop manual hanya pada mode MANUAL.</p>`}`,
+   `<button class="btn" onclick="cls()">Tutup</button><button class="btn" onclick="cls();go('pump')">Detail</button>${mode === "MANUAL" ? `<button class="btn g" onclick="manStart(${i})">START</button><button class="btn r" onclick="manStop(${i})">STOP</button>` : ""}`); }
+function manStart(i){ if(!need(1)) return; const p = P[i]; const f = $("mf"); if(f) p.manF = Math.max(30, Math.min(50, +f.value || 40));
+  if(!avail(p) || !permissive().slice(0,3).every(x => x[1])){ cls(); dlg("Start ditolak", "<p>Permissive/interlock tidak terpenuhi atau pompa tidak tersedia.</p>"); return; }
+  cls(); V301.cmd = 1; p.cmd = true; p.vCmd = 1; ev(`MANUAL start P-0${p.id} @ ${p.manF} Hz`); }
+function manStop(i){ if(!need(1)) return; cls(); P[i].cmd = false; ev(`MANUAL stop P-0${P[i].id}`); }
+function valveDlg(i){ const p = P[i]; dlg(`MOV-20${p.id} (discharge DN200)`, `<div class="kv"><span>Posisi</span><span>${fx(p.valve,0)} %</span><span>Perintah</span><span>${p.vCmd ? "OPEN" : "CLOSE"}</span><span>Fault</span><span>${p.vFault ? "YA" : "tidak"}</span></div>`,
+  `<button class="btn" onclick="cls()">Tutup</button>${mode === "MANUAL" ? `<button class="btn g" onclick="vCmd(${i},1)">OPEN</button><button class="btn" onclick="vCmd(${i},0)">CLOSE</button>` : ""}`); }
+function vCmd(i, c){ if(!need(2)) return; if(!c && P[i].run){ dlg("Ditolak", "<p>Hentikan pompa sebelum menutup valve.</p>"); return; } cls(); P[i].vCmd = c; ev(`MANUAL MOV-20${i+1} ${c ? "OPEN" : "CLOSE"}`); render(); }
+function v301Dlg(){ dlg("MOV-301 (header DN350)", `<div class="kv"><span>Posisi</span><span>${fx(V301.pos,0)} %</span><span>Fault</span><span>${V301.fault ? "YA" : "tidak"}</span></div>`,
+  `<button class="btn" onclick="cls()">Tutup</button>${mode === "MANUAL" ? `<button class="btn g" onclick="v301(1)">OPEN</button><button class="btn" onclick="v301(0)">CLOSE</button>` : ""}`); }
+function v301(c){ if(!need(2)) return; if(!c && P.some(p => p.run)){ dlg("Ditolak", "<p>Pompa masih berjalan.</p>"); return; } cls(); V301.cmd = c; ev(`MANUAL MOV-301 ${c ? "OPEN" : "CLOSE"}`); }
+function setMode(m){ if(!need(m === "REMOTE" || m === "OFF" ? 2 : 1)) return; confirmDo(`Ubah mode sistem ke <b>${m}</b>?`, () => { mode = m; ev(`Mode sistem → ${m}`); if(m !== "AUTO" && m !== "REMOTE") S.demandOn = false; render(); }); }
+// ======================================================== render screens
+function rTop(){
+  $("cClk").innerHTML = new Date(t0 + simT*1000).toLocaleString("id-ID",{hour12:false,day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit",second:"2-digit"});
+  $("cMode").innerHTML = `MODE <b>${mode}</b>`; $("cMode").className = "chip " + (mode === "AUTO" || mode === "REMOTE" ? "ok" : mode === "OFF" ? "" : "wr");
+  $("cSup").innerHTML = `SUPPLY <b>${S.acb1 ? "PLN" : S.acb2 ? "GENSET" : "HILANG"}</b>`; $("cSup").className = "chip " + (S.acb1 ? "ok" : S.acb2 ? "wr" : "al");
+  $("cRf").innerHTML = `TELEMETRY <b>${S.rfLost ? "LOST" : "OK"}</b>`; $("cRf").className = "chip " + (S.rfLost ? "al" : "ok");
+  $("cUser").innerHTML = `👤 <b>${ROLES[role]}</b>`;
+  const un = Object.values(alarms).filter(a => !a.ack).sort((a,b) => a.pr - b.pr);
+  const act = Object.values(alarms).filter(a => a.active).length;
+  $("ban").className = un.length ? "c" + Math.min(3, un[0].pr) : ""; $("ban").innerHTML = un.length ? `⚠ ${un[0].t} [P${un[0].pr}] ${un[0].tag} — ${un[0].d} (${un.length} belum ACK, ${act} aktif)` : (act ? `${act} alarm aktif (sudah ACK)` : "Tidak ada alarm aktif");
+  $("fSim").textContent = `Sim x${simSpd}`; $("fCom").textContent = P.some(p => p.fault) ? "Modbus TCP: cek VFD" : "Modbus TCP OK (5/5)";
+}
+function rOv(){
+  mimic();
+  $("modeBtns").innerHTML = ["OFF","MANUAL","AUTO","REMOTE"].map(m => `<button class="btn ${mode === m ? 'sel' : ''}" onclick="setMode('${m}')">${m}</button>`).join("");
+  $("modeLock").textContent = "OFF/REMOTE: Supervisor · MANUAL/AUTO: Operator";
+  $("ovKv").innerHTML = `<span>Demand pengisian</span><span>${S.demandOn ? "ON" : "OFF"}</span><span>Tekanan header</span><span>${fx(pv(),2)} bar</span><span>Setpoint</span><span>${fx(SP.psp,1)} bar</span>
+   <span>Debit total</span><span>${fx(S.q4)} L/s</span><span>Pompa jalan</span><span>${S.n} / 3</span><span>Freq PID</span><span>${fx(S.pidOut)} Hz</span><span>Daya total</span><span>${fx(S.kwTot,0)} kW</span>
+   <span>Volume hari ini</span><span>${fx(S.vol[3],0)} m³</span>`;
+  $("perm").innerHTML = permissive().map(([t,ok]) => `<div><span class="dot" style="background:${ok ? 'var(--run)' : 'var(--flt)'}"></span>${t}</div>`).join("");
+}
+function gauge(v, max, lbl, u){ const a = Math.PI*(1 - Math.min(1, Math.max(0, v/max))); const x = 60 + 48*Math.cos(a), y = 64 - 48*Math.sin(a);
+  return `<svg class="gauge" viewBox="0 0 120 80"><path d="M12 64 A48 48 0 0 1 108 64" fill="none" stroke="#c2c8cf" stroke-width="9"/><path d="M12 64 A48 48 0 0 1 ${x.toFixed(1)} ${y.toFixed(1)}" fill="none" stroke="var(--inf)" stroke-width="9"/>
+  <text x="60" y="60" text-anchor="middle" style="font-weight:700;font-size:15px">${fx(v, max > 100 ? 0 : 1)}</text><text x="60" y="76" text-anchor="middle" style="font-size:10px;fill:#555">${lbl} ${u}</text></svg>`; }
+function rPump(){
+  $("pumpCards").innerHTML = P.map((p,i) => `<div class="card" style="flex:1;min-width:300px"><h3>P-0${p.id} · VFD-${p.id} VFD 90 kW</h3>
+   <div style="font-size:16px;margin-bottom:6px" class="${p.fault ? 'st-flt' : p.run ? 'st-run' : 'st-stop'}">${p.fault ? "■ TRIP " + p.faultCode : p.run ? "▶ RUNNING" : p.cmd ? "… STARTING" : "■ STOP"} ${p.oos ? "· OUT OF SERVICE" : ""} ${!p.remote ? "· LOCAL" : ""}</div>
+   <div class="row" style="gap:0">${gauge(p.f,50,"","Hz")}${gauge(p.amp,200,"","A")}${gauge(p.kw,100,"","kW")}</div>
+   <div class="kv"><span>Debit FIT-00${p.id}</span><span>${fx(p.q)} L/s</span><span>MOV-20${p.id}</span><span>${fx(p.valve,0)} %</span><span>Temp. panel</span><span>${fx(p.temp)} °C</span>
+   <span>Jam operasi</span><span>${fx(p.hrs,1)} h</span><span>Jumlah start</span><span>${p.starts}</span><span>Energi</span><span>${fx(p.kwh,1)} kWh</span><span>IP</span><span>192.168.10.3${p.id}</span></div>
+   <div class="row" style="gap:5px;margin-top:8px">
+    <button class="btn g" ${mode !== "MANUAL" ? "disabled" : ""} onclick="P[${i}].manF=+$('mf${i}').value;manStartQ(${i})">START</button>
+    <button class="btn r" ${mode !== "MANUAL" ? "disabled" : ""} onclick="manStop(${i})">STOP</button>
+    <input type="number" id="mf${i}" value="${p.manF}" min="30" max="50" ${mode !== "MANUAL" ? "disabled" : ""}> Hz
+    <button class="btn" onclick="vfdReset(${i})">RESET</button>
+    <button class="btn" onclick="oos(${i})">${p.oos ? "Kembali service" : "Out of service"}</button></div></div>`).join("");
+  const ord = orderLead();
+  $("rotInfo").innerHTML = `Urutan lead berikutnya (jam operasi terendah): <b>${ord.map(p => "P-0" + p.id).join(" → ") || "-"}</b>. Rotasi setiap ${SP.rot} jam operasi atau siklus baru.`;
+}
+function manStartQ(i){ if(!need(1)) return; const p = P[i]; if(!avail(p)){ dlg("Start ditolak", "<p>Pompa tidak tersedia (trip/OOS/local/valve fault/supply).</p>"); return; } V301.cmd = 1; p.cmd = true; p.vCmd = 1; ev(`MANUAL start P-0${p.id} @ ${p.manF} Hz`); }
+function vfdReset(i){ if(!need(1)) return; const p = P[i]; if(p.fault){ p.fault = false; p.faultCode = ""; ev(`Reset VFD-${p.id}`); } }
+function oos(i){ if(!need(2)) return; P[i].oos = !P[i].oos; if(P[i].oos) P[i].cmd = false; ev(`P-0${i+1} ${P[i].oos ? "out of service" : "kembali service"}`); render(); }
+function rValve(){
+  const rows = P.map((p,i) => [`MOV-20${p.id}`, "Discharge P-0" + p.id + " DN200", p.valve, p.vCmd, p.vFault, i]).concat([["MOV-301","Header DN350", V301.pos, V301.cmd, V301.fault, -1]]);
+  $("valveTbl").innerHTML = `<tr><th>Tag</th><th>Lokasi</th><th>Posisi</th><th>Status</th><th>Perintah</th><th>Fault</th><th>Aksi (MANUAL)</th></tr>` + rows.map(r => `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td>
+   <td><div class="bar" style="width:120px"><i style="width:${r[2]}%"></i></div>${fx(r[2],0)}%</td><td>${r[2] >= 99 ? "OPEN" : r[2] <= 1 ? "CLOSED" : "TRAVEL"}</td><td>${r[3] ? "OPEN" : "CLOSE"}</td><td>${r[4] ? '<span class="tag p2">FAULT</span>' : "-"}</td>
+   <td>${r[5] >= 0 ? `<button class="btn" ${mode !== "MANUAL" ? "disabled" : ""} onclick="vCmd(${r[5]},1)">OPEN</button> <button class="btn" ${mode !== "MANUAL" ? "disabled" : ""} onclick="vCmd(${r[5]},0)">CLOSE</button>`
+     : `<button class="btn" ${mode !== "MANUAL" ? "disabled" : ""} onclick="v301(1)">OPEN</button> <button class="btn" ${mode !== "MANUAL" ? "disabled" : ""} onclick="v301(0)">CLOSE</button>`}</td></tr>`).join("");
+}
+function rPid(){
+  $("pidSp").textContent = fx(SP.psp,2); $("pidPv").textContent = fx(pv(),2); $("pidOut").textContent = fx(S.pidOut,1); $("pidN").textContent = S.n;
+  if(!$("pidPar").dataset.b){ $("pidPar").dataset.b = 1;
+   $("pidPar").innerHTML = [["psp","Setpoint (bar)",1],["kp","Kp",3],["ti","Ti (s)",3],["addHz","Tambah pompa > Hz",3],["addT","Delay tambah (s)",3],["dropHz","Kurangi pompa < Hz",3],["dropT","Delay kurang (s)",3],["fmin","f min (Hz)",3]]
+    .map(([k,l,lv]) => `<div class="row" style="justify-content:space-between;align-items:center;margin:3px 0"><span>${l}</span><span><input type="number" step="0.1" id="pp-${k}" value="${SP[k]}"> <button class="btn" onclick="setSp('${k}',$('pp-${k}').value,${lv})">Set</button></span></div>`).join("");
+   $("pidLock").textContent = "Setpoint: Supervisor · tuning & staging: Engineer"; }
+  plot($("pidTr"), [["p","PV bar","#d11f1f",0,12],["sp","SP bar","#333",0,12],["f","Output Hz","#e08a00",0,60]], 600);
+}
+function setSp(k, v, lv){ if(!need(lv)) return; v = +v; if(isNaN(v)) return; const o = SP[k]; SP[k] = v; ev(`Setpoint ${k}: ${o} → ${v}`); render(); }
+function tank(id, lvl, max, sps, name, tagL, sw, bad){
+  const h = 230, y0 = 40, pc = lvl/max*100;
+  let s = `<rect x="60" y="${y0}" width="160" height="${h}" fill="#f3f5f7" stroke="#5d6772" stroke-width="2"/><rect x="62" y="${y0 + h - h*pc/100}" width="156" height="${h*pc/100}" fill="var(--water)" opacity="${bad ? .3 : .85}"/>`;
+  sps.forEach(([v,l,c]) => { const y = y0 + h - h*v/100; s += `<line x1="56" y1="${y}" x2="230" y2="${y}" stroke="${c}" stroke-dasharray="5 3"/><text x="234" y="${y+4}" style="font-size:11px;fill:${c}">${l} ${v}%</text>`; });
+  s += `<text x="140" y="${y0 + h/2}" text-anchor="middle" style="font-size:26px;font-weight:700;fill:#fff;stroke:#123;stroke-width:.5">${bad ? "??" : fx(pc)}%</text><text x="140" y="${y0 + h/2 + 22}" text-anchor="middle" style="font-size:14px;fill:#fff">${fx(lvl,2)} m</text>`;
+  s += `<text x="140" y="26" text-anchor="middle" style="font-weight:700">${name}</text><text x="10" y="${y0 + 12}" style="font-size:11px">${tagL}</text><text x="10" y="${y0 + h}" style="font-size:11px;fill:${sw ? 'var(--flt)' : 'var(--run)'}">${sw ? "SWITCH AKTIF" : "switch normal"}</text>`;
+  $(id).innerHTML = s;
+}
+function rLvl(){
+  tank("tk1", S.lt1, 6, [[SP.rst,"Restart","#1e8a3a"],[SP.lowG,"L","#b98a00"],[SP.ll,"LL","#d11f1f"]], "GROUND TANK 0-6 m", "LT-01", pct1() <= SP.ll || S.llSw, false);
+  tank("tk2", S.lt2, 8, [[SP.hh,"HH","#d11f1f"],[SP.stop,"STOP","#1b5fa8"],[SP.start,"START","#1e8a3a"],[SP.lowR,"L","#b98a00"]], "RESERVOIR 0-8 m", "LT-02", pct2() >= SP.hh || S.hhSw, S.rfLost);
+  $("rfKv").innerHTML = `<span>Link radio 5 GHz</span><span>${S.rfLost ? "LOST" : "OK"}</span><span>RSSI</span><span>${fx(S.rssi,0)} dBm</span><span>Kualitas link</span><span>${S.rfLost ? 0 : 97} %</span>
+   <span>Heartbeat RTU</span><span>${S.rfLost ? fx(S.rfLostT,0) + " s lalu" : "< 1 s"}</span><span>Baterai RTU</span><span>${fx(S.rtuBat,1)} V</span><span>Supply RTU</span><span>Solar/PLN OK</span>
+   <span>LT-02 (RTU)</span><span>${S.rfLost ? "tidak valid" : fx(S.lt2,2) + " m"}</span><span>LSH-02</span><span>${S.hhSw ? "HIGH-HIGH" : "normal"}</span><span>Debit keluar reservoir</span><span>${fx(S.demand)} L/s (estimasi)</span>
+   <span>Fail-safe</span><span>no start baru bila link lost</span>`;
+}
+function rPwr(){
+  const c1 = S.acb1 ? "var(--flt)" : "var(--run)", c2 = S.acb2 ? "var(--flt)" : "var(--run)"; // IEC: red=closed
+  $("ats").innerHTML = `<circle cx="110" cy="50" r="24" fill="none" stroke="#333" stroke-width="2"/><circle cx="110" cy="74" r="24" fill="none" stroke="#333" stroke-width="2"/><text x="150" y="60">PLN ${S.pln ? "NORMAL" : "GAGAL"}</text>
+   <circle cx="380" cy="62" r="26" fill="${S.genReady ? '#d8f3dd' : '#fff'}" stroke="#333" stroke-width="2"/><text x="380" y="68" text-anchor="middle" style="font-weight:700">G</text><text x="414" y="60">GENSET 500 kVA</text><text x="414" y="78">${S.genReady ? "READY" : S.gen ? "STARTING" : "STANDBY"}</text>
+   <line x1="110" y1="98" x2="110" y2="140" stroke="#333" stroke-width="3"/><line x1="380" y1="88" x2="380" y2="140" stroke="#333" stroke-width="3"/>
+   <rect x="92" y="140" width="36" height="40" fill="${c1}" stroke="#333"/><text x="135" y="165">ACB-1 ${S.acb1 ? "CLOSED" : "OPEN"}</text>
+   <rect x="362" y="140" width="36" height="40" fill="${c2}" stroke="#333"/><text x="405" y="165">ACB-2 ${S.acb2 ? "CLOSED" : "OPEN"}</text>
+   <line x1="110" y1="180" x2="110" y2="220" stroke="#333" stroke-width="3"/><line x1="380" y1="180" x2="380" y2="220" stroke="#333" stroke-width="3"/>
+   <line x1="60" y1="220" x2="440" y2="220" stroke="${supplyOk() ? '#111' : '#bbb'}" stroke-width="7"/><text x="200" y="212">BUSBAR 630 A</text>
+   <line x1="245" y1="220" x2="245" y2="270" stroke="#333" stroke-width="3"/><text x="255" y="262">→ MDP: 3 × VFD 90 kW + aux</text><text x="20" y="292" style="font-size:11px;fill:#555">Interlock mekanik + elektrik: ACB-1 dan ACB-2 tidak bisa close bersamaan.</text>`;
+  const v = supplyOk() ? 400 + 3*Math.sin(simT/50) : 0, a = supplyOk() ? S.kwTot*1000/(1.732*v*0.95) : 0;
+  $("pmKv").innerHTML = `<span>V L-L rata-rata</span><span>${fx(v,1)} V</span><span>I rata-rata</span><span>${fx(a,1)} A</span><span>Frekuensi</span><span>${supplyOk() ? fx(50 + 0.03*Math.sin(simT/9),2) : 0} Hz</span>
+   <span>Daya aktif</span><span>${fx(supplyOk() ? S.kwTot : 0,1)} kW</span><span>Daya reaktif</span><span>${fx(supplyOk() ? S.kwTot*0.33 : 0,1)} kVAr</span><span>PF</span><span>0,95</span><span>THDi</span><span>${S.n ? fx(33 - 3*S.n,1) : 0} %</span><span>THDv</span><span>${fx(2.1 + S.n*0.4,1)} %</span>
+   <span>Energi aktif</span><span>${fx(S.kwh,1)} kWh</span><span>Energi reaktif</span><span>${fx(S.kvarh,0)} kVArh</span><span>Sumber</span><span>${S.acb1 ? "PLN" : S.acb2 ? "Genset" : "-"}</span>`;
+}
+// ---- trend
+function setWin(w){ win = w; render(); }
+function plot(cv, pens, w){
+  const g = cv.getContext("2d"), W = cv.width, H = cv.height, L = 50, R = 20, T = 14, B = 28;
+  g.clearRect(0,0,W,H); g.font = "11px Segoe UI, Arial"; g.strokeStyle = "#d0d4d9"; g.fillStyle = "#555";
+  for(let i = 0; i <= 5; i++){ const y = T + (H-T-B)*i/5; g.beginPath(); g.moveTo(L,y); g.lineTo(W-R,y); g.stroke(); }
+  const data = hist.filter(h => h.t >= simT - w); if(data.length < 2) return;
+  const tx = t => L + (W-L-R)*(t - (simT - w))/w;
+  for(let i = 0; i <= 6; i++){ const t = simT - w + w*i/6; const x = tx(t); g.fillText(ts(t).slice(0,5 + (w < 1000 ? 3 : 0)), x - 18, H - 8); g.beginPath(); g.moveTo(x,T); g.lineTo(x,H-B); g.stroke(); }
+  pens.forEach(([k,l,c,mn,mx], j) => { g.strokeStyle = c; g.lineWidth = 1.8; g.beginPath(); let st = false;
+    data.forEach(d => { const v = d[k]; if(v == null || isNaN(v)) { st = false; return; } const x = tx(d.t), y = T + (H-T-B)*(1 - (v-mn)/(mx-mn)); st ? g.lineTo(x,y) : g.moveTo(x,y); st = true; }); g.stroke(); g.lineWidth = 1;
+    g.fillStyle = c; g.fillText(`${l} (${mn}-${mx})`, L + 4 + j*150, T + 12); });
+}
+function rTrend(){
+  $("penSel").innerHTML = PENS.map(p => `<label><input type="checkbox" ${penOn[p[0]] ? "checked" : ""} onchange="penOn['${p[0]}']=this.checked;render()"> <span style="color:${p[3]};font-weight:700">■</span> ${p[1]} (${p[2]})</label>`).join("");
+  plot($("trend"), PENS.filter(p => penOn[p[0]]).map(p => [p[0], p[1], p[3], p[4], p[5]]), win);
+}
+function csv(){ const rows = ["waktu,lt1_pct,lt2_pct,p_bar,q_Ls,f_Hz,kw"].concat(hist.map(h => [ts(h.t),fx(h.lt1),fx(h.lt2),fx(h.p,2),fx(h.q),fx(h.f),fx(h.kw)].join(",")));
+  dl("trend_mumbul.csv", rows.join("\n")); }
+function dl(n, txt){ const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([txt],{type:"text/csv"})); a.download = n; a.click(); }
+// ---- alarm
+function rAlm(){
+  const f = +$("almF").value || 9; const list = Object.values(alarms).filter(a => a.pr <= f).sort((a,b) => a.pr - b.pr);
+  $("almTbl").innerHTML = `<tr><th>Waktu</th><th>Prioritas</th><th>Tag</th><th>Deskripsi</th><th>Status</th><th>ACK</th></tr>` + (list.length ? list.map(a => `<tr><td>${a.t}</td><td><span class="tag p${a.pr}">P${a.pr}</span></td><td><b>${a.tag}</b></td><td>${a.d}</td>
+    <td>${a.active ? "AKTIF" : "NORMAL (latched)"}</td><td>${a.ack ? "✓" : `<button class="btn" onclick="ack('${a.tag}')">ACK</button>`}</td></tr>`).join("") : `<tr><td colspan="6">Tidak ada alarm</td></tr>`);
+  $("almHist").innerHTML = `<tr><th>Waktu</th><th>Tag</th><th>Deskripsi</th><th>Prio</th><th>Transisi</th></tr>` + almHist.slice(0,200).map(h => `<tr><td>${h[0]}</td><td>${h[1]}</td><td>${h[2]}</td><td><span class="tag p${h[3]}">P${h[3]}</span></td><td>${h[4]}</td></tr>`).join("");
+}
+function rEv(){ $("evTbl").innerHTML = `<tr><th>Waktu</th><th>Sumber / user</th><th>Event</th></tr>` + events.slice(0,300).map(e => `<tr><td>${e[0]}</td><td>${e[1]}</td><td>${e[2]}</td></tr>`).join(""); }
+function rSp(){
+  $("spTbl").innerHTML = `<tr><th>Tag</th><th>Deskripsi</th><th>Nilai</th><th>Unit</th><th>Akses</th><th></th></tr>` + SPDEF.map(([k,d,u,lv]) => `<tr><td>SP-${k.toUpperCase()}</td><td>${d}</td>
+   <td><input type="number" step="0.1" id="sp-${k}" value="${SP[k]}" ${can(lv) ? "" : "disabled"}></td><td>${u}</td><td>${ROLES[lv]}</td><td><button class="btn" ${can(lv) ? "" : "disabled"} onclick="setSp('${k}',$('sp-${k}').value,${lv})">Simpan</button></td></tr>`).join("");
+  $("spLock").textContent = `Login sekarang: ${ROLES[role]}. Semua perubahan tercatat di event log (audit trail).`;
+}
+const REP = []; (function(){ for(let d = 7; d >= 1; d--){ const v = 9600 + Math.round(900*Math.sin(d*1.7)); const k = Math.round(v*0.43 + 120*Math.cos(d)); REP.push([d, v, k, [14.2,13.8,9.1][d%3] + d%2, 3 + d%3, d%4 === 0 ? 2 : 0]); } })();
+function rRep(){
+  const today = new Date(t0 + simT*1000);
+  const rows = REP.map(r => { const dt = new Date(today - r[0]*86400000); return [dt.toLocaleDateString("id-ID"), r[1], r[2], (r[2]/r[1]).toFixed(3), r[3].toFixed(1), r[4], r[5]]; });
+  rows.push(["Hari ini (berjalan)", Math.round(S.vol[3]), Math.round(S.kwh - kwh0), S.vol[3] > 1 ? ((S.kwh - kwh0)/S.vol[3]).toFixed(3) : "-", fx(P.reduce((a,p) => a + (p.hrs - p.h0), 0),1), P.reduce((a,p) => a + p.starts - p.s0, 0), Object.keys(alarms).length]);
+  window._rep = rows;
+  $("repTbl").innerHTML = `<tr><th>Tanggal</th><th>Volume (m³)</th><th>Energi (kWh)</th><th>kWh/m³</th><th>Jam pompa</th><th>Start</th><th>Alarm P1/P2</th></tr>` + rows.map(r => `<tr>${r.map(c => `<td>${typeof c === "number" ? c.toLocaleString("id-ID") : c}</td>`).join("")}</tr>`).join("");
+  const cv = $("repCh"), g = cv.getContext("2d"), W = cv.width, H = cv.height; g.clearRect(0,0,W,H); g.font = "11px Arial";
+  const mx = 12000; rows.forEach((r,i) => { const v = +r[1] || 0, x = 40 + i*50, h = (H-50)*v/mx; g.fillStyle = "#3d8fd6"; g.fillRect(x, H-30-h, 30, h); g.fillStyle = "#333"; g.fillText(String(r[0]).slice(0,5), x-2, H-14);
+    const k = parseFloat(r[3]); if(!isNaN(k)){ g.fillStyle = "#d11f1f"; g.beginPath(); g.arc(x+15, H-30-(H-50)*k/0.6, 4, 0, 7); g.fill(); } });
+  g.fillStyle = "#3d8fd6"; g.fillText("■ Volume m³ (0-12.000)", 40, 14); g.fillStyle = "#d11f1f"; g.fillText("● kWh/m³ (0-0,6)", 220, 14);
+}
+function repCsv(){ dl("laporan_mumbul.csv", ["tanggal,volume_m3,kwh,kwh_per_m3,jam_pompa,start,alarm"].concat(window._rep.map(r => r.join(","))).join("\n")); }
+function rDiag(){
+  const dv = [["PLC","192.168.10.10",true,"scan 12 ms, CPU 18%"],["HMI 12\"","192.168.10.20",true,"OK"],...P.map(p => [`VFD-${p.id} VFD`,`192.168.10.3${p.id}`, true, p.fault ? "fault " + p.faultCode : "Modbus 4 ms"]),
+    ["Power meter","192.168.10.40",true,"Modbus 6 ms"],["ATS controller (gateway)","192.168.10.41",true,"RTU 9600"],["Radio bridge stasiun","192.168.10.50",true,`RSSI ${fx(S.rssi,0)} dBm`],
+    ["Radio bridge reservoir","192.168.10.51",!S.rfLost,S.rfLost ? "timeout" : "OK"],["RTU reservoir","192.168.10.60",!S.rfLost,S.rfLost ? "timeout" : "heartbeat OK"],
+    ["SCADA server / IPC","192.168.10.100",true,"historian OK, disk 23%"],["Managed switch","192.168.10.2",true,"8/8 port, ring OK"],["VPN router 4G","192.168.10.1",true,"LTE -71 dBm, VPN 1 sesi"]];
+  $("diagTbl").innerHTML = `<tr><th>Perangkat</th><th>IP</th><th>Status</th><th>Detail</th></tr>` + dv.map(d => `<tr><td>${d[0]}</td><td>${d[1]}</td><td><span class="dot" style="background:${d[2] ? 'var(--run)' : 'var(--flt)'}"></span>${d[2] ? "ONLINE" : "OFFLINE"}</td><td>${d[3]}</td></tr>`).join("");
+  const io = [["ES-01",!S.estop],["SEL-AUTO",mode === "AUTO"],["LSL-01",!(S.llSw || pct1() <= SP.ll)],["LSH-02R",!S.hhSw],["RF-OK",!S.rfLost],["PH-OK",S.pln || S.acb2],...P.flatMap(p => [[`VFD${p.id}-RDY`,!p.fault],[`VFD${p.id}-RUN`,p.run],[`VFD${p.id}-FLT`,p.fault],[`MOV20${p.id}-OPN`,p.valve >= 99]]),["ACB1-CLS",S.acb1],["ACB2-CLS",S.acb2]];
+  $("ioBox").innerHTML = io.map(([t,v]) => `<span style="display:inline-block;width:150px;margin:2px 0"><span class="dot" style="background:${v ? 'var(--run)' : '#9aa3ad'}"></span>${t}</span>`).join("");
+}
+function rIot(){
+  const al = Object.values(alarms).filter(a => a.active && a.pr <= 2);
+  $("phone").innerHTML = `<div style="font-weight:700;font-size:15px">💧 Mumbul PS</div><div class="lock">update ${ts(simT)} · via MQTT</div>
+   <div class="tile"><div class="lbl lock">STATUS</div><div style="font-size:18px;font-weight:700;color:${al.length ? 'var(--flt)' : 'var(--run)'}">${al.length ? al.length + " alarm penting" : "Normal"}</div></div>
+   <div class="tile"><div class="lock">Reservoir</div><div class="big">${S.rfLost ? "--" : fx(pct2())}<span class="unit">%</span></div><div class="bar"><i style="width:${pct2()}%"></i></div></div>
+   <div class="tile"><div class="lock">Ground tank</div><div class="big">${fx(pct1())}<span class="unit">%</span></div><div class="bar"><i style="width:${pct1()}%"></i></div></div>
+   <div class="row" style="gap:8px"><div class="tile" style="flex:1"><div class="lock">Tekanan</div><b style="font-size:18px">${fx(pv(),2)}</b> bar</div><div class="tile" style="flex:1"><div class="lock">Debit</div><b style="font-size:18px">${fx(S.q4,0)}</b> L/s</div></div>
+   <div class="tile"><div class="lock">Pompa</div>${P.map(p => `<div><span class="dot" style="background:${p.fault ? 'var(--flt)' : p.run ? 'var(--run)' : '#9aa3ad'}"></span>P-0${p.id} ${p.run ? fx(p.f,1) + " Hz" : p.fault ? "TRIP" : "stop"}</div>`).join("")}</div>
+   <div class="tile"><div class="lock">Energi hari ini</div><b>${fx(S.kwh - kwh0,0)} kWh</b> · ${S.vol[3] > 1 ? fx((S.kwh - kwh0)/S.vol[3],3) : "-"} kWh/m³</div>
+   <div class="tile"><div class="lock">Alarm</div>${al.length ? al.map(a => `<div style="color:var(--flt)">${a.tag} ${a.d}</div>`).join("") : "—"}</div>`;
+  $("iotKv").innerHTML = `<span>Broker</span><span>mqtts://iot-broker (TLS 8883)</span><span>Topik</span><span>pdam/mumbul/ps1/#</span><span>Interval publish</span><span>10 s (alarm: seketika)</span><span>Status koneksi</span><span>CONNECTED</span>
+   <span>Buffer store & forward</span><span>0 pesan</span><span>Pesan terkirim</span><span>${Math.floor(simT/10)}</span><span>VPN</span><span>OpenVPN aktif (1 user)</span>`;
+  $("notif").innerHTML = notifs.slice(0,60).map(n => `<div>📩 ${n}</div>`).join("") || "Belum ada notifikasi";
+}
+function rSim(){
+  if(!$("simBtns").dataset.b){ $("simBtns").dataset.b = 1;
+  const F = [["PLN gagal / pulih", () => { S.pln = !S.pln; ev(`SIMULASI: PLN ${S.pln ? "pulih" : "gagal"}`, "SIM"); }],
+   ["Trip VFD-1", () => { P[0].fault = true; P[0].faultCode = "OCF"; P[0]._fx = false; ev("SIMULASI: VFD-1 trip OCF", "SIM"); }],
+   ["Trip VFD-2", () => { P[1].fault = true; P[1].faultCode = "OHF"; ev("SIMULASI: VFD-2 trip OHF", "SIM"); }],
+   ["Telemetry hilang / pulih", () => { S.rfLost = !S.rfLost; ev(`SIMULASI: telemetry ${S.rfLost ? "hilang" : "pulih"}`, "SIM"); }],
+   ["PT-01 rusak / pulih", () => { S.ptBad = !S.ptBad; ev("SIMULASI: PT-01 " + (S.ptBad ? "bad" : "pulih"), "SIM"); }],
+   ["PT-02 rusak / pulih", () => { S.pt2Bad = !S.pt2Bad; }],
+   ["LSL-01 aktif / normal", () => { S.llSw = !S.llSw; }], ["LSH-02 aktif / normal", () => { S.hhSw = !S.hhSw; }],
+   ["MOV-202 fault / normal", () => { P[1].vFault = !P[1].vFault; }], ["Selector VFD-3 LOCAL/REMOTE", () => { P[2].remote = !P[2].remote; }],
+   ["Reservoir turun ke 25%", () => { S.lt2 = 2.0; }], ["Reservoir naik ke 88%", () => { S.lt2 = 7.05; }],
+   ["Lepas E-STOP", () => { S.estop = false; ev("E-STOP dilepas", "SIM"); }]];
+  window._F = F; $("simBtns").innerHTML = F.map((f,i) => `<button class="btn" onclick="_F[${i}][1]();render()">${f[0]}</button>`).join("");
+  $("spdBtns").innerHTML = [1,10,60,300].map(v => `<button class="btn" id="sp${v}" onclick="simSpd=${v};render()">x${v}</button>`).join(""); }
+  [1,10,60,300].forEach(v => $("sp" + v).classList.toggle("sel", simSpd === v));
+  $("userBox").innerHTML = ROLES.map((r,i) => `<button class="btn ${role === i ? 'sel' : ''}" onclick="login(${i})">${r}</button>`).join(" ") + `<p class="lock">Prototipe: login tanpa password untuk demo. Produksi: akun personal + password, auto-logout 15 menit, MFA untuk remote.</p>`;
+}
+function login(i){ role = i; ev(`Login sebagai ${ROLES[i]}`, ROLES[i]); $("pidPar").dataset.b = ""; render(); }
+// ======================================================== loop
+function render(){
+  rTop();
+  ({ov:rOv,pump:rPump,valve:rValve,pid:rPid,lvl:rLvl,pwr:rPwr,trend:rTrend,alm:rAlm,ev:rEv,sp:rSp,rep:rRep,diag:rDiag,iot:rIot,sim:rSim})[cur]();
+}
+let lastHist = -99, renderTick = 0, lastRender = 0;
+function tick(){
+  const steps = simSpd;
+  for(let k = 0; k < steps; k++){ simT += 0.5; hyd(); plc(0.5); proc(0.5); evalAlarms();
+    if(simT - lastHist >= (win > 7200 ? 30 : 2)){ lastHist = simT; hist.push({t:simT, lt1:pct1(), lt2:S.rfLost ? null : pct2(), p:pv(), sp:SP.psp, q:S.q4, f:S.n ? S.pidOut : 0, kw:S.kwTot}); if(hist.length > 20000) hist.shift(); } }
+  const now = performance.now();
+  const interactive = cur === "sp" || cur === "sim" || ($("modal").style.display === "flex") || cur === "pid";
+  if(!interactive || now - lastRender > 3000){ render(); lastRender = now; } else { rTop(); if(cur === "pid"){ $("pidSp").textContent = fx(SP.psp,2); $("pidPv").textContent = fx(pv(),2); $("pidOut").textContent = fx(S.pidOut,1); $("pidN").textContent = S.n; plot($("pidTr"), [["p","PV bar","#d11f1f",0,12],["sp","SP bar","#333",0,12],["f","Output Hz","#e08a00",0,60]], 600);} }
+}
+P.forEach(p => { p.h0 = p.hrs; p.s0 = p.starts; });
+nav(); ev("Sistem start - PLC RUN, mode AUTO", "PLC"); ev("Login sebagai Operator", "Operator");
+// warm-up so trend & state are not empty
+for(let i = 0; i < 1800; i++){ simT += 0.5; hyd(); plc(0.5); proc(0.5); evalAlarms(); if(i % 4 === 0) hist.push({t:simT, lt1:pct1(), lt2:pct2(), p:pv(), sp:SP.psp, q:S.q4, f:S.n ? S.pidOut : 0, kw:S.kwTot}); }
+kwh0 = S.kwh - 120; S.vol[3] = Math.max(S.vol[3], 280);
+go((location.hash || "#ov").slice(1).replace(/[^a-z]/g,"") in {ov:1,pump:1,valve:1,pid:1,lvl:1,pwr:1,trend:1,alm:1,ev:1,sp:1,rep:1,diag:1,iot:1,sim:1} ? location.hash.slice(1) : "ov"); setInterval(tick, 500);
+</script>
+</body>
+</html>
