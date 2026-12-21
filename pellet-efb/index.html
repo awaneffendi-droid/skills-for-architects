@@ -147,7 +147,7 @@ Motor RUN tetapi pulsa sensor hilang &gt; 3 detik = alarm <b>BELT SLIP / PUTUS</
   <div class="card"><h3>Running hours & jadwal perawatan</h3><table id="mttab"></table></div>
 </section>
 </main>
-<div class="foot">Mockup tampilan SCADA - data simulasi. Platform: PLC + gateway IoT dengan dashboard web & aplikasi HP (cloud) + layar lokal di control room. PT. Megah Amerta Perkasa · Rev.0 21-12-2026</div>
+<div class="foot">Mockup tampilan SCADA - data simulasi. Platform: PLC + gateway IoT dengan dashboard web & aplikasi HP (cloud) + layar lokal di control room. PT. Megah Amerta Perkasa · Rev.1 21-12-2026</div>
 <div id="modal" onclick="if(event.target==this)this.style.display='none'"><div class="box" id="mbox"></div></div>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
@@ -344,15 +344,15 @@ const FEED=[['F01','Shredder',['shr','cv1']],['F02','HM 1',['hm1']],['F03','HM 2
  ['F07','PM 3',['pm3']],['F08','PM 4',['pm4']],['F09','Bin + cooler',['bin','cv5','col']],['F10','Spare PM5',[]],['F11','Spare PM6',[]],['F12','Conv. 100 m',['cvb']],['F13','Utilitas',['util']],['F14','UPS SCADA',['ups']],['F15','Capbank',[]],['F16','Spare',[]]];
 const S=$('sld');
 function buildSLD(){
-  const g=S; el(g,'text',{x:20,y:26,fill:'#8aa0b6','font-size':12},'20 kV dari PLTBm / PLN');
+  const g=S; el(g,'text',{x:20,y:26,fill:'#8aa0b6','font-size':12},'20 kV dari PLN');
   el(g,'line',{x1:80,y1:36,x2:80,y2:200,stroke:'#ff6b6b','stroke-width':3});
-  [['IM',60],['DM1-A',120]].forEach(([t,y])=>{el(g,'rect',{x:62,y,width:36,height:30,fill:'#22313f',stroke:'#2ecc71','stroke-width':2,id:'cb_'+t});el(g,'text',{x:106,y:y+19,fill:'#d7e2ee','font-size':12},t==='IM'?'Incoming LBS':'CB + relay proteksi')});
+  [['IM',48],['GBC-A',98],['DM1-A',148]].forEach(([t,y])=>{el(g,'rect',{x:62,y,width:36,height:30,fill:'#22313f',stroke:'#2ecc71','stroke-width':2,id:'cb_'+t});el(g,'text',{x:106,y:y+19,fill:'#d7e2ee','font-size':12},t==='IM'?'Incoming LBS':t==='GBC-A'?'Metering PLN (kWh APP)':'CB + relay proteksi')});
   el(g,'circle',{cx:80,cy:215,r:16,fill:'none',stroke:'#d7e2ee','stroke-width':2});el(g,'circle',{cx:80,cy:237,r:16,fill:'none',stroke:'#d7e2ee','stroke-width':2});
-  el(g,'text',{x:104,y:222,fill:'#d7e2ee','font-size':12,'font-weight':600},'TRAFO 1250 kVA');el(g,'text',{x:104,y:238,fill:'#8aa0b6','font-size':11,id:'sl_tr'},'-- % · -- °C');
+  el(g,'text',{x:104,y:222,fill:'#d7e2ee','font-size':12,'font-weight':600},'TRAFO 1600 kVA');el(g,'text',{x:104,y:238,fill:'#8aa0b6','font-size':11,id:'sl_tr'},'-- % · -- °C');
   el(g,'line',{x1:80,y1:253,x2:80,y2:300,stroke:'#3fa9f5','stroke-width':3});
-  el(g,'rect',{x:62,y:270,width:36,height:30,fill:'#22313f',stroke:'#2ecc71','stroke-width':2});el(g,'text',{x:106,y:290,fill:'#d7e2ee','font-size':12},'ACB 2000 A');
+  el(g,'rect',{x:62,y:270,width:36,height:30,fill:'#22313f',stroke:'#2ecc71','stroke-width':2});el(g,'text',{x:106,y:290,fill:'#d7e2ee','font-size':12},'ACB 2500 A');
   el(g,'text',{x:106,y:306,fill:'#8aa0b6','font-size':11,id:'sl_acb'},'-- A');
-  el(g,'line',{x1:60,y1:330,x2:1180,y2:330,stroke:'#ff4d4f','stroke-width':5});el(g,'text',{x:600,y:322,fill:'#8aa0b6','font-size':11,'text-anchor':'middle'},'BUSBAR 400 V 2000 A');
+  el(g,'line',{x1:60,y1:330,x2:1180,y2:330,stroke:'#ff4d4f','stroke-width':5});el(g,'text',{x:600,y:322,fill:'#8aa0b6','font-size':11,'text-anchor':'middle'},'BUSBAR 400 V 2500 A');
   el(g,'line',{x1:80,y1:300,x2:80,y2:330,stroke:'#3fa9f5','stroke-width':3});
   FEED.forEach(([f,n],i)=>{const x=150+i*65;el(g,'line',{x1:x,y1:330,x2:x,y2:400,stroke:'#3fa9f5','stroke-width':2});
     el(g,'rect',{x:x-9,y:345,width:18,height:18,fill:'#22313f',stroke:'#5b6b7c','stroke-width':2,id:'fb_'+f});
@@ -379,7 +379,7 @@ const P3TAGS=[ // key, anchor, tag x,y, color, title, eqId
  ['idf','idf',2090,170,'#7f8c9a','CYCLONE + ID FAN',null],['cv3','cv3',1690,40,'#3a9b8f','CV-03 CROSSOVER','cv3'],['bin','bin',1350,150,'#d35d8a','STORAGE BIN 6 PORT','bin'],
  ['pm','pm1',1040,215,'#2f6db5','PELLET MILL',null],['spare','spare',1760,300,'#95a5a6','SLOT PM 5-6',null],['cv5','cv5',1720,390,'#3a9b8f','CV-05','cv5'],
  ['col','col',720,290,'#16a085','COOLER + SCREEN','col'],['elv','elv',540,470,'#3a9b8f','ELEVATOR PELLET',null],['cvb','cvb',290,600,'#c0392b','CONVEYOR 100 m','cvb'],
- ['boil','boil',30,385,'#c0392b','KE HOPPER BOILER','hop'],['mcc','mcc',70,920,'#34495e','PANEL / MCC ROOM',null],['trafo','trafo',20,1110,'#34495e','TRAFO 1250 kVA',null]];
+ ['boil','boil',30,385,'#c0392b','KE HOPPER BOILER','hop'],['mcc','mcc',70,920,'#34495e','PANEL / MCC ROOM',null],['trafo','trafo',20,1110,'#34495e','TRAFO 1600 kVA',null]];
 const P3=$('p3svg');const TW=285,TH=62;
 P3TAGS.forEach(([k,a,x,y,c,t,id])=>{const [ax,ay]=ANCH[a];const px=ax*24,py=ay*12;
   const h=k==='pm'?TH+150:TH;
@@ -399,7 +399,7 @@ function updP3(v){const lamp=(elm,st)=>{if(!elm)return;elm.setAttribute('fill',s
   $('lpSlip').style.background=Object.keys(SLIP).some(k=>SLIP[k])?'#ff3b3b':'';
   ['pm1','pm2','pm3','pm4'].forEach((q,i)=>{const s=ST[q];lamp($('pl_'+q),s.st);$('pv_'+q).textContent='PM'+(i+1)+'  '+s.amp.toFixed(0)+' A';});
   $('pv_raw').textContent='Stok ± 1.240 t';$('pv_bag').textContent='ΔP '+(ST.hm1.st==='run'?'1,2':'0,0')+' kPa';$('pv_idf').textContent='T out '+v.tout.toFixed(0)+' °C';
-  $('pv_spare').textContent='future';$('pv_elv').textContent=v.tph.toFixed(1)+' t/h';$('pv_mcc').textContent='SDP 2000 A · '+v.kw.toFixed(0)+' kW';$('pv_trafo').textContent='Beban '+(v.kva/12.5).toFixed(0)+' % · pf '+v.pf.toFixed(2);
+  $('pv_spare').textContent='future';$('pv_elv').textContent=v.tph.toFixed(1)+' t/h';$('pv_mcc').textContent='SDP 2500 A · '+v.kw.toFixed(0)+' kW';$('pv_trafo').textContent='Beban '+(v.kva/16).toFixed(0)+' % · pf '+v.pf.toFixed(2);
   $('pv_dry').textContent=(ST.dry.st==='run'?'RUN · ':'STOP · ')+'Moist '+(isNaN(v.moi)?'--':v.moi.toFixed(1))+' %';
   const anyRun=EQ.some(e=>ST[e.id].st==='run');$('lpRun').classList.toggle('on',anyRun);$('lpStop').classList.toggle('on',!anyRun);$('lpAuto').classList.toggle('on',mode==='AUTO');
   const al=alarms.some(a=>!a.ack&&a.p<3);$('lpAl').style.background=al?'#ff3b3b':'';
@@ -467,7 +467,7 @@ function tick(){t0++;const r=id=>ST[id].st==='run';
   const steps=Math.min(8,Math.round((kw*0.35)/50)); const pf=kw>100?0.95+0.02*Math.sin(t0/17):0.9;
   // KPIs
   $('k_tph').innerHTML=tph.toFixed(1)+' <span class="u">t/h</span>';$('k_day').innerHTML=dayTon.toFixed(1)+' <span class="u">ton</span>';$('k_boil').innerHTML=boil.toFixed(1)+' <span class="u">t/h</span>';
-  $('k_moi').innerHTML=(isNaN(moi)?'--':moi.toFixed(1))+' <span class="u">%</span>';$('k_kwht').innerHTML=(tph>0.5?(kw/tph).toFixed(0):'--')+' <span class="u">kWh/t</span>';$('k_tr').innerHTML=(kva/1250*100).toFixed(0)+' <span class="u">%</span>';
+  $('k_moi').innerHTML=(isNaN(moi)?'--':moi.toFixed(1))+' <span class="u">%</span>';$('k_kwht').innerHTML=(tph>0.5?(kw/tph).toFixed(0):'--')+' <span class="u">kWh/t</span>';$('k_tr').innerHTML=(kva/1600*100).toFixed(0)+' <span class="u">%</span>';
   // mimic
   EQ.forEach(e=>{const s=ST[e.id],c=col(s.st);const sh=$('s_'+e.id);if(sh)sh.setAttribute('stroke',c);const l=$('l_'+e.id);if(l)l.setAttribute('fill',c);
     const v=$('v_'+e.id);if(v)v.textContent=e.kw?`${s.amp.toFixed(0)} A · ${s.st==='run'?'RUN':s.st==='start'?'START':s.st==='trip'?'TRIP':'STOP'}`:(s.st==='run'?'READY':'--')});
@@ -477,8 +477,8 @@ function tick(){t0++;const r=id=>ST[id].st==='run';
   $('t_dry').textContent=tout.toFixed(0)+' °C';$('t_lvl').textContent=(55+20*Math.sin(t0/40)).toFixed(0)+' %';$('t_hl').textContent=(r('cvb')?62+10*Math.sin(t0/25):40).toFixed(0)+' %';
   // electrical
   $('e_kw').innerHTML=kw.toFixed(0)+' <span class="u">kW</span>';$('e_pf').textContent=pf.toFixed(2);$('e_thd').innerHTML=(kw>100?6.5+1.5*Math.sin(t0/8):1.2).toFixed(1)+' <span class="u">%</span>';
-  $('e_v').innerHTML=(401-kw/250+Math.sin(t0/5)).toFixed(0)+' <span class="u">V</span>';const tt=34+kva/1250*30;$('e_tt').innerHTML=tt.toFixed(0)+' <span class="u">°C</span>';
-  $('sl_tr').textContent=`${(kva/1250*100).toFixed(0)} % · minyak ${tt.toFixed(0)} °C`;$('sl_acb').textContent=`${(kva*1000/(1.732*400)).toFixed(0)} A`;
+  $('e_v').innerHTML=(401-kw/250+Math.sin(t0/5)).toFixed(0)+' <span class="u">V</span>';const tt=34+kva/1600*30;$('e_tt').innerHTML=tt.toFixed(0)+' <span class="u">°C</span>';
+  $('sl_tr').textContent=`${(kva/1600*100).toFixed(0)} % · minyak ${tt.toFixed(0)} °C`;$('sl_acb').textContent=`${(kva*1000/(1.732*400)).toFixed(0)} A`;
   for(let i=0;i<8;i++)$('cs'+i).setAttribute('fill',i<steps?'#17452d':'#22313f');$('sl_cb').textContent=`pf ${pf.toFixed(2)} · ${steps} step ON · ${steps*50} kVAr`;
   $('sl_pm').textContent=`P = ${kw.toFixed(0)} kW   Q = ${(kw*0.33).toFixed(0)} kVAr   S = ${kva.toFixed(0)} kVA`;$('sl_pm2').textContent=`V L-L = ${(401-kw/250).toFixed(0)} V   f = 50,0 Hz   THD-V = 2,1 %`;$('sl_pm3').textContent=`Energi hari ini = ${(kwhTot()).toFixed(0)} kWh`;
   FEED.forEach(([f,n,ids])=>{let p=0;ids.forEach(id=>{if(id==='util')p+=48;else if(id==='ups')p+=6;else if(ST[id]&&ST[id].st==='run')p+=EQ.find(e=>e.id===id).kw*0.8});
