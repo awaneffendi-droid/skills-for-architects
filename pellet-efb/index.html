@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="id">
+<head><meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SCADA EFB Pellet Plant 10 TPH - Mockup</title>
+<style>
+:root{--bg:#0f1720;--pn:#16212d;--pn2:#1d2b3a;--ln:#2b3d52;--tx:#d7e2ee;--mu:#8aa0b6;--run:#2ecc71;--stop:#5b6b7c;--trip:#ff4d4f;--warn:#f5a623;--acc:#3fa9f5;--mat:#c8a165}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:13px/1.35 "Segoe UI",Roboto,Arial,sans-serif}
+header{display:flex;align-items:center;gap:14px;padding:8px 14px;background:#0b1118;border-bottom:1px solid var(--ln);flex-wrap:wrap}
+header .t{font-weight:700;font-size:15px;letter-spacing:.3px}header .s{color:var(--mu);font-size:12px}
+.pill{padding:3px 9px;border-radius:10px;background:var(--pn2);border:1px solid var(--ln);font-size:12px}
+.pill.ok{border-color:#1f7a4a;color:#7ff0b0}.pill.al{border-color:#8a2a2a;color:#ff9a9a;cursor:pointer}
+.sp{flex:1}nav{display:flex;gap:2px;padding:0 10px;background:#0b1118;border-bottom:1px solid var(--ln);overflow-x:auto}
+nav button{background:none;border:0;color:var(--mu);padding:9px 14px;font-size:13px;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+nav button.on{color:#fff;border-bottom-color:var(--acc)}
+main{padding:12px}section{display:none}section.on{display:block}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:10px}
+.kpi{background:var(--pn);border:1px solid var(--ln);border-radius:6px;padding:8px 10px}.kpi .l{color:var(--mu);font-size:11px;text-transform:uppercase;letter-spacing:.4px}
+.kpi .v{font-size:22px;font-weight:700;margin-top:2px}.kpi .u{font-size:12px;color:var(--mu);font-weight:400}
+.card{background:var(--pn);border:1px solid var(--ln);border-radius:6px;padding:10px;margin-bottom:10px}.card h3{margin:0 0 8px;font-size:13px;color:#fff;font-weight:600}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>.card{flex:1;min-width:280px}
+svg text{font-family:"Segoe UI",Arial,sans-serif}
+.eq{cursor:pointer}.eq:hover rect,.eq:hover circle,.eq:hover path.b{stroke:#fff}
+.flow{stroke-dasharray:6 6;animation:mv 0.8s linear infinite}@keyframes mv{to{stroke-dashoffset:-12}}
+.ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.btn{background:var(--pn2);border:1px solid var(--ln);color:var(--tx);padding:7px 14px;border-radius:5px;cursor:pointer;font-size:13px}
+.btn.g{background:#17452d;border-color:#2e8b57}.btn.r{background:#4a1c1c;border-color:#a33}.btn.b{background:#163a57;border-color:#2f7bb8}
+.btn:disabled{opacity:.45;cursor:default}
+table{width:100%;border-collapse:collapse}th,td{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left}th{color:var(--mu);font-weight:600;font-size:12px;background:var(--pn2)}
+td.n,th.n{text-align:right}.p1{color:var(--trip);font-weight:700}.p2{color:var(--warn);font-weight:700}.p3{color:var(--acc)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:middle}
+.seq{display:flex;gap:4px;flex-wrap:wrap}.seq span{padding:3px 7px;border-radius:4px;background:var(--pn2);border:1px solid var(--ln);font-size:11px}
+.seq span.d{background:#17452d;border-color:#2e8b57}.seq span.a{background:#5a4a10;border-color:var(--warn)}
+#modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:9}
+#modal .box{background:var(--pn);border:1px solid var(--ln);border-radius:8px;width:min(420px,92vw);padding:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}.grid2 div:nth-child(odd){color:var(--mu)}
+canvas{width:100%;display:block}
+.bar{height:16px;background:var(--acc);border-radius:2px}
+.foot{color:var(--mu);font-size:11px;padding:6px 14px 14px}
+.legend span{margin-right:12px;font-size:12px;color:var(--mu)}
+
+#p3wrap{position:relative;background:#e6edf3;border:1px solid var(--ln);border-radius:6px;overflow:hidden}
+#p3 svg text{font-family:"Segoe UI",Arial,sans-serif}
+#p3ctl{position:absolute;left:1.2%;top:2%;display:grid;grid-template-columns:auto auto;gap:6px 8px;align-items:center}
+#p3ctl .ob{background:#f39c32;border:1px solid #c87510;color:#fff;font-weight:700;border-radius:6px;padding:6px 12px;cursor:pointer;font-size:12px;min-width:118px;text-align:left;box-shadow:0 2px 0 #b8680c}
+#p3ctl .ob.blue{background:#3b7dd8;border-color:#2a5ea8;box-shadow:0 2px 0 #24548f}
+#p3ctl .lp{width:16px;height:16px;border-radius:50%;background:#9aa6b2;border:2px solid #fff;box-shadow:0 0 0 1px #8899aa}
+#p3ctl .lp.on{background:#2ecc71;box-shadow:0 0 8px #2ecc71}
+#p3title{position:absolute;left:50%;top:1.2%;transform:translateX(-50%);background:linear-gradient(90deg,#1aa3a3,#2a7fd4);color:#fff;font-weight:700;padding:6px 22px;border-radius:4px;font-size:15px;letter-spacing:.5px;white-space:nowrap}
+#p3kpi{position:absolute;right:1.2%;bottom:3%;background:#ffffffd9;border:1px solid #b9c6d3;border-radius:6px;padding:6px 10px;color:#1d2b3a;font-size:12px;line-height:1.5}
+#p3kpi b{font-size:15px}
+@keyframes blink{50%{opacity:.25}}.blink{animation:blink 1s infinite}
+@media (max-width:700px){.kpi .v{font-size:18px}main{padding:8px}}
+</style>
+</head>
+<body>
+<header>
+  <div><div class="t">EFB PELLET PLANT 10 TPH · SCADA</div><div class="s">PLTBm Kuala Mandor · Kubu Raya · Kalimantan Barat</div></div>
+  <span class="sp"></span>
+  <span class="pill ok" id="conn">● Gateway IoT online (4G)</span>
+  <span class="pill ok">● PLC utama OK</span>
+  <span class="pill ok">● PLC boiler OK</span>
+  <span class="pill ok">● PLC vendor OK</span>
+  <span class="pill al" id="alpill" onclick="tab('alarm')">🔔 0 alarm aktif</span>
+  <span class="pill" id="mode">Mode: AUTO</span>
+  <span class="pill" id="clock">--:--:--</span>
+</header>
+<nav id="nav">
+  <button data-t="p3" class="on">Proses Mesin 3D</button><button data-t="ov">Overview Proses</button><button data-t="el">Listrik & Gardu</button><button data-t="en">Energi & Produksi</button>
+  <button data-t="tr">Trend</button><button data-t="alarm">Alarm</button><button data-t="rp">Laporan</button><button data-t="mt">Maintenance</button>
+</nav>
+<main>
+<!-- OVERVIEW -->
+<section id="p3" class="on">
+  <div id="p3wrap"><svg id="p3svg" viewBox="0 0 2400 1200" width="100%" style="display:block"><image href="plant_3d.jpg" x="0" y="0" width="2400" height="1200"/></svg>
+   <div id="p3title">SISTEM KONTROL PRODUKSI PELLET EFB 10 TPH</div>
+   <div id="p3ctl">
+     <button class="ob" onclick="seqStart()">START SEKUENS</button><span class="lp" id="lpRun"></span>
+     <button class="ob" onclick="seqStop()">STOP NORMAL</button><span class="lp" id="lpStop"></span>
+     <button class="ob" onclick="toggleMode()">AUTO / MANUAL</button><span class="lp" id="lpAuto"></span>
+     <button class="ob" onclick="ackAll()">RESET / ACK</button><span class="lp" id="lpAl"></span>
+     <button class="ob blue" onclick="tab('ov')">HALAMAN BERIKUT &#9656;</button><span></span>
+   </div>
+   <div id="p3kpi"></div>
+  </div>
+  <div style="color:var(--mu);font-size:11px;margin-top:4px">Klik label untuk detail mesin. Lampu hijau = RUN, kuning berkedip = starting, merah berkedip = trip, abu-abu = stop.</div>
+</section>
+<section id="ov">
+  <div class="kpis">
+    <div class="kpi"><div class="l">Produksi pellet</div><div class="v" id="k_tph">0.0 <span class="u">t/h</span></div></div>
+    <div class="kpi"><div class="l">Produksi hari ini</div><div class="v" id="k_day">0.0 <span class="u">ton</span></div></div>
+    <div class="kpi"><div class="l">Ke boiler PLTBm</div><div class="v" id="k_boil">0.0 <span class="u">t/h</span></div></div>
+    <div class="kpi"><div class="l">Moisture outlet dryer</div><div class="v" id="k_moi">-- <span class="u">%</span></div></div>
+    <div class="kpi"><div class="l">Energi spesifik</div><div class="v" id="k_kwht">-- <span class="u">kWh/t</span></div></div>
+    <div class="kpi"><div class="l">Beban trafo</div><div class="v" id="k_tr">0 <span class="u">%</span></div></div>
+  </div>
+  <div class="ctl">
+    <button class="btn g" id="bStart" onclick="seqStart()">▶ START SEKUENS (hilir → hulu)</button>
+    <button class="btn r" id="bStop" onclick="seqStop()">■ STOP NORMAL (hulu → hilir)</button>
+    <button class="btn" onclick="toggleMode()">AUTO / MANUAL</button>
+    <button class="btn" onclick="simTrip()">⚡ Simulasi trip hammer mill</button>
+    <button class="btn" onclick="ackAll()">✔ Acknowledge</button>
+    <span class="sp"></span><span class="legend"><span><i class="dot" style="background:var(--run)"></i>Run</span><span><i class="dot" style="background:var(--stop)"></i>Stop</span><span><i class="dot" style="background:var(--warn)"></i>Starting</span><span><i class="dot" style="background:var(--trip)"></i>Trip</span></span>
+  </div>
+  <div class="card"><h3>Urutan start: <span id="seqtxt" style="color:var(--mu);font-weight:400">siap</span></h3><div class="seq" id="seq"></div></div>
+  <div class="card" style="padding:4px"><svg id="mimic" viewBox="0 0 1200 520" width="100%"></svg></div>
+</section>
+<!-- LISTRIK -->
+<section id="el">
+  <div class="kpis">
+    <div class="kpi"><div class="l">Tegangan 20 kV</div><div class="v" id="e_mv">20.1 <span class="u">kV</span></div></div>
+    <div class="kpi"><div class="l">Tegangan bus 400 V</div><div class="v" id="e_v">400 <span class="u">V</span></div></div>
+    <div class="kpi"><div class="l">Daya aktif</div><div class="v" id="e_kw">0 <span class="u">kW</span></div></div>
+    <div class="kpi"><div class="l">Power factor</div><div class="v" id="e_pf">0.00</div></div>
+    <div class="kpi"><div class="l">THD-I</div><div class="v" id="e_thd">0 <span class="u">%</span></div></div>
+    <div class="kpi"><div class="l">Suhu minyak trafo</div><div class="v" id="e_tt">32 <span class="u">°C</span></div></div>
+  </div>
+  <div class="card" style="padding:4px"><svg id="sld" viewBox="0 0 1200 470" width="100%"></svg></div>
+</section>
+<!-- ENERGI -->
+<section id="en">
+  <div class="row">
+    <div class="card"><h3>Konsumsi energi per area (hari ini)</h3><div id="enbars"></div></div>
+    <div class="card"><h3>KPI produksi</h3><table id="kpitab"></table></div>
+  </div>
+</section>
+<!-- TREND -->
+<section id="tr">
+  <div class="card"><h3>Trend real-time (60 sampel terakhir)</h3><canvas id="cv" height="320"></canvas>
+  <div class="legend" style="margin-top:6px"><span style="color:#3fa9f5">■ Produksi t/h (x10)</span><span style="color:#f5a623">■ Suhu outlet dryer °C</span><span style="color:#2ecc71">■ Moisture % (x5)</span><span style="color:#e86bd0">■ Daya total kW (/10)</span></div></div>
+</section>
+<!-- ALARM -->
+<section id="alarm">
+  <div class="card"><h3>Daftar alarm</h3><table><thead><tr><th>Waktu</th><th>Prioritas</th><th>Area</th><th>Pesan</th><th>Status</th></tr></thead><tbody id="altab"></tbody></table></div>
+</section>
+<!-- LAPORAN -->
+<section id="rp">
+  <div class="ctl"><button class="btn b" onclick="csv()">⬇ Unduh laporan shift (CSV)</button><span style="color:var(--mu)">Laporan otomatis tiap shift / hari / bulan, dikirim e-mail & tampil di aplikasi HP.</span></div>
+  <div class="card"><h3>Laporan produksi per shift</h3><table id="rptab"></table></div>
+</section>
+<!-- MAINT -->
+<section id="mt">
+  <div class="card"><h3>Running hours & jadwal perawatan</h3><table id="mttab"></table></div>
+</section>
+</main>
+<div class="foot">Mockup tampilan SCADA - data simulasi. Platform: PLC + gateway IoT dengan dashboard web & aplikasi HP (cloud) + layar lokal di control room. PT. Megah Amerta Perkasa · Rev.0 21-12-2026</div>
+<div id="modal" onclick="if(event.target==this)this.style.display='none'"><div class="box" id="mbox"></div></div>
+<script>
+// ---------- model ----------
+const EQ=[ // id, name, area, kW, x,y,w,h, seqStart
+ {id:'shr',n:'Primary Shredder',a:'Raw & shredder',kw:104,s:12},{id:'cv1',n:'CV-01 + magnet',a:'Raw & shredder',kw:4,s:11},
+ {id:'hm1',n:'Hammer Mill 1',a:'Hammer mill',kw:167.5,s:10},{id:'hm2',n:'Hammer Mill 2',a:'Hammer mill',kw:167.5,s:10},
+ {id:'cv2',n:'CV-02',a:'Dryer',kw:4,s:9},{id:'dry',n:'Rotary Dryer + ID fan',a:'Dryer',kw:90,s:8},{id:'fur',n:'Hot Blast Furnace',a:'Dryer',kw:0,s:8},
+ {id:'cv3',n:'CV-03',a:'Dryer',kw:5.5,s:7},{id:'bin',n:'Storage Bin 6 port',a:'Bin & pellet',kw:23,s:6},
+ {id:'pm1',n:'Pellet Mill 1',a:'Bin & pellet',kw:137,s:5},{id:'pm2',n:'Pellet Mill 2',a:'Bin & pellet',kw:137,s:5},{id:'pm3',n:'Pellet Mill 3',a:'Bin & pellet',kw:137,s:5},{id:'pm4',n:'Pellet Mill 4',a:'Bin & pellet',kw:137,s:5},
+ {id:'cv5',n:'CV-05',a:'Cooler',kw:4,s:4},{id:'col',n:'Cooler + Screener',a:'Cooler',kw:22,s:3},{id:'cvb',n:'Conveyor 100 m',a:'Conveyor boiler',kw:22,s:2},{id:'hop',n:'Hopper Boiler PLTBm',a:'Conveyor boiler',kw:0,s:1}];
+const ST={}; EQ.forEach(e=>ST[e.id]={st:'stop',amp:0,temp:30,hrs:1000+Math.round(Math.random()*4000)});
+let mode='AUTO', seqStep=0, seqTimer=null, dayTon=42.6, alarms=[], hist=[], kwhDay={};
+const SEQ=[[1,'Permit boiler + slide gate',['hop']],[2,'Conveyor 100 m',['cvb']],[3,'Cooler + screener',['col']],[4,'CV-05',['cv5']],[5,'Pellet mill 1-4 (bergiliran)',['pm1','pm2','pm3','pm4']],
+ [6,'Storage bin + feeder',['bin']],[7,'CV-03',['cv3']],[8,'Dryer: ID fan → drum → furnace',['dry','fur']],[9,'CV-02',['cv2']],[10,'Hammer mill 1-2',['hm1','hm2']],[11,'CV-01',['cv1']],[12,'Shredder + feeding',['shr']]];
+const $=id=>document.getElementById(id);
+function col(s){return s==='run'?'#2ecc71':s==='start'?'#f5a623':s==='trip'?'#ff4d4f':'#5b6b7c'}
+// ---------- tabs ----------
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+function tab(t){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===t));if(t==='tr')drawTrend()}
+// ---------- mimic ----------
+const NS='http://www.w3.org/2000/svg';
+function el(p,tag,at,txt){const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);if(txt!==undefined)e.textContent=txt;p.appendChild(e);return e}
+const M=$('mimic'); const POS={};
+function box(id,x,y,w,h,label,shape){
+  const g=el(M,'g',{class:'eq',id:'g_'+id}); g.onclick=()=>detail(id);
+  if(shape==='drum'){el(g,'rect',{x,y,width:w,height:h,rx:h/2,fill:'#22313f',stroke:'#4b6178','stroke-width':2,id:'s_'+id});}
+  else if(shape==='bin'){el(g,'path',{class:'b',d:`M${x} ${y} h${w} v${h*0.65} l${-w*0.3} ${h*0.35} h${-w*0.4} l${-w*0.3} ${-h*0.35} z`,fill:'#22313f',stroke:'#4b6178','stroke-width':2,id:'s_'+id});}
+  else el(g,'rect',{x,y,width:w,height:h,rx:5,fill:'#22313f',stroke:'#4b6178','stroke-width':2,id:'s_'+id});
+  el(g,'circle',{cx:x+w-8,cy:y+8,r:5,fill:'#5b6b7c',id:'l_'+id});
+  el(g,'text',{x:x+w/2,y:y+h/2-2,'text-anchor':'middle',fill:'#d7e2ee','font-size':12,'font-weight':600},label);
+  el(g,'text',{x:x+w/2,y:y+h/2+14,'text-anchor':'middle',fill:'#8aa0b6','font-size':11,id:'v_'+id},'--');
+  POS[id]={x,y,w,h};
+}
+function line(pts,id){el(M,'polyline',{points:pts,fill:'none',stroke:'#3a4c60','stroke-width':6,'stroke-linecap':'round'});return el(M,'polyline',{points:pts,fill:'none',stroke:'#c8a165','stroke-width':3,'stroke-linecap':'round',class:'flow',id:'f_'+id,opacity:0})}
+function buildMimic(){
+  el(M,'text',{x:14,y:24,fill:'#8aa0b6','font-size':12},'RAW MATERIAL → SHREDDING → HAMMER MILL → DRYING → STORAGE → PELLETING → COOLING → BOILER PLTBm');
+  // row 1 (right to left like site: raw at right). Use left->right for readability
+  line('90,120 150,120','r1'); line('255,120 300,120','cv1'); line('405,95 440,80','h1');line('405,145 440,160','h2');
+  line('545,80 580,120','c2a');line('545,160 580,120','c2b'); line('580,120 620,120','cv2'); line('840,120 880,120','cv3a'); line('880,120 880,210 960,210','cv3');
+  line('1010,300 1010,330','b1'); line('1010,330 300,330','bfeed');
+  [300,470,640,810].forEach((x,i)=>line(`${x},330 ${x},360`,'pf'+(i+1)));
+  line('260,430 1000,430','cv5'); line('1110,430 1150,430 1150,276','cvb');
+  el(M,'rect',{x:12,y:90,width:78,height:60,rx:5,fill:'#3b2f1c',stroke:'#7a6236'}); el(M,'text',{x:51,y:117,'text-anchor':'middle',fill:'#e0c891','font-size':12,'font-weight':600},'RAW EFB'); el(M,'text',{x:51,y:133,'text-anchor':'middle',fill:'#c8a165','font-size':11,id:'v_raw'},'stok 1.240 t');
+  box('shr',150,92,105,56,'SHREDDER'); box('cv1',300,100,105,40,'CV-01 + magnet');
+  box('hm1',440,55,105,50,'HAMMER MILL 1'); box('hm2',440,135,105,50,'HAMMER MILL 2');
+  box('cv2',620,100,60,40,'CV-02'); box('fur',690,40,80,44,'FURNACE');
+  box('dry',690,96,150,48,'ROTARY DRYER','drum'); box('cv3',890,100,60,0.1,'');
+  box('bin',960,180,100,120,'BIN 6 PORT','bin');
+  for(const [i,x] of [[1,300],[2,470],[3,640],[4,810]].map((v,k)=>[k+1,v[1]])) box('pm'+i,x-55,360,110,52,'PELLET MILL '+i);
+  // spare slots
+  for(const x of [980,1110]){}
+  el(M,'rect',{x:925,y:345,width:110,height:45,rx:5,fill:'none',stroke:'#3a4c60','stroke-dasharray':'5 4'}); el(M,'text',{x:980,y:372,'text-anchor':'middle',fill:'#5b6b7c','font-size':11},'SLOT PM 5-6 (future)');
+  box('cv5',140,410,120,40,'CV-05'); box('col',1000,408,110,46,'COOLER+SCREEN');
+  box('cvb',1060,230,110,46,'CONV. 100 m'); box('hop',1060,150,110,50,'HOPPER BOILER');
+  // cv5 flows from pellet mills down to cv5 line (at y 430 from right to left?) draw collect
+  for(const x of [300,470,640,810]) line(`${x} 412 ${x} 430`,'pc'+x);
+  el(M,'text',{x:620,y:507,'text-anchor':'middle',fill:'#8aa0b6','font-size':11},'fines return ke bin ↺  ·  pellet dingin ke conveyor 100 m → hopper boiler (slide gate multi-outlet)');
+  // hide dummy cv3 box text
+  $('g_cv3').style.display='none';
+  // sensor tags
+  const tags=[[700,175,'t_dry','T out dryer','--'],[440,215,'t_spark','Spark det.','OK'],[960,320,'t_lvl','Level bin','--'],[1190,118,'t_hl','Level hopper','--']];
+  tags.forEach(([x,y,id,l,v])=>{el(M,'text',{x,y,fill:'#8aa0b6','font-size':11,'text-anchor':x>1100?'end':'start'},l+': ');el(M,'text',{x:x+(x>1100?0:80),y:y+14,fill:'#3fa9f5','font-size':12,'font-weight':700,id,'text-anchor':x>1100?'end':'start'},v)});
+}
+buildMimic();
+// ---------- SLD ----------
+const FEED=[['F01','Shredder',['shr','cv1']],['F02','HM 1',['hm1']],['F03','HM 2',['hm2']],['F04','Dryer grup',['dry','cv2','cv3']],['F05','PM 1',['pm1']],['F06','PM 2',['pm2']],
+ ['F07','PM 3',['pm3']],['F08','PM 4',['pm4']],['F09','Bin + cooler',['bin','cv5','col']],['F10','Spare PM5',[]],['F11','Spare PM6',[]],['F12','Conv. 100 m',['cvb']],['F13','Utilitas',['util']],['F14','UPS SCADA',['ups']],['F15','Capbank',[]],['F16','Spare',[]]];
+const S=$('sld');
+function buildSLD(){
+  const g=S; el(g,'text',{x:20,y:26,fill:'#8aa0b6','font-size':12},'20 kV dari PLTBm / PLN');
+  el(g,'line',{x1:80,y1:36,x2:80,y2:200,stroke:'#ff6b6b','stroke-width':3});
+  [['IM',60],['DM1-A',120]].forEach(([t,y])=>{el(g,'rect',{x:62,y,width:36,height:30,fill:'#22313f',stroke:'#2ecc71','stroke-width':2,id:'cb_'+t});el(g,'text',{x:106,y:y+19,fill:'#d7e2ee','font-size':12},t==='IM'?'Incoming LBS':'CB + relay proteksi')});
+  el(g,'circle',{cx:80,cy:215,r:16,fill:'none',stroke:'#d7e2ee','stroke-width':2});el(g,'circle',{cx:80,cy:237,r:16,fill:'none',stroke:'#d7e2ee','stroke-width':2});
+  el(g,'text',{x:104,y:222,fill:'#d7e2ee','font-size':12,'font-weight':600},'TRAFO 1250 kVA');el(g,'text',{x:104,y:238,fill:'#8aa0b6','font-size':11,id:'sl_tr'},'-- % · -- °C');
+  el(g,'line',{x1:80,y1:253,x2:80,y2:300,stroke:'#3fa9f5','stroke-width':3});
+  el(g,'rect',{x:62,y:270,width:36,height:30,fill:'#22313f',stroke:'#2ecc71','stroke-width':2});el(g,'text',{x:106,y:290,fill:'#d7e2ee','font-size':12},'ACB 2000 A');
+  el(g,'text',{x:106,y:306,fill:'#8aa0b6','font-size':11,id:'sl_acb'},'-- A');
+  el(g,'line',{x1:60,y1:330,x2:1180,y2:330,stroke:'#ff4d4f','stroke-width':5});el(g,'text',{x:600,y:322,fill:'#8aa0b6','font-size':11,'text-anchor':'middle'},'BUSBAR 400 V 2000 A');
+  el(g,'line',{x1:80,y1:300,x2:80,y2:330,stroke:'#3fa9f5','stroke-width':3});
+  FEED.forEach(([f,n],i)=>{const x=150+i*65;el(g,'line',{x1:x,y1:330,x2:x,y2:400,stroke:'#3fa9f5','stroke-width':2});
+    el(g,'rect',{x:x-9,y:345,width:18,height:18,fill:'#22313f',stroke:'#5b6b7c','stroke-width':2,id:'fb_'+f});
+    el(g,'text',{x,y:418,fill:'#d7e2ee','font-size':11,'text-anchor':'middle','font-weight':600},f);el(g,'text',{x,y:433,fill:'#8aa0b6','font-size':10,'text-anchor':'middle'},n);
+    el(g,'text',{x,y:450,fill:'#3fa9f5','font-size':11,'text-anchor':'middle',id:'fk_'+f},'0 kW')});
+  // capbank steps
+  el(g,'text',{x:640,y:60,fill:'#d7e2ee','font-size':12,'font-weight':600},'CAPACITOR BANK 400 kVAr (8 step detuned)');
+  for(let i=0;i<10;i++){el(g,'rect',{x:640+i*42,y:72,width:34,height:26,rx:3,fill:'#22313f',stroke:i>7?'#3a4c60':'#5b6b7c','stroke-dasharray':i>7?'4 3':'',id:'cs'+i});el(g,'text',{x:657+i*42,y:89,fill:'#8aa0b6','font-size':10,'text-anchor':'middle'},i>7?'spare':'S'+(i+1))}
+  el(g,'text',{x:640,y:120,fill:'#8aa0b6','font-size':11,id:'sl_cb'},'pf target 0,95 · -- kVAr');
+  // meters
+  el(g,'text',{x:640,y:170,fill:'#d7e2ee','font-size':12,'font-weight':600},'POWER METER INCOMING');
+  el(g,'text',{x:640,y:192,fill:'#8aa0b6','font-size':12,id:'sl_pm'},'');
+  el(g,'text',{x:640,y:214,fill:'#8aa0b6','font-size':12,id:'sl_pm2'},'');
+  el(g,'text',{x:640,y:236,fill:'#8aa0b6','font-size':12,id:'sl_pm3'},'');
+}
+buildSLD();
+
+// ---------- 3D process page ----------
+const ANCH={"raw": [31.76, 74.1], "shr": [40.87, 62.63], "cv1": [47.37, 57.06], "hm1": [57.24, 55.38], "hm2": [52.99, 50.55], "bag": [62.97, 51.46], "cv2": [59.76, 51.54], "fur": [67.92, 46.3], "dry": [74.72, 37.14], "idf": [91.81, 23.5], "cv3": [78.73, 8.96], "bin": [63.29, 16.16], "pm1": [60.5, 31.16], "pm2": [62.41, 29.8], "pm3": [64.32, 28.45], "pm4": [66.23, 27.09], "spare": [69.07, 32.12], "cv5": [64.98, 36.47], "col": [47.9, 35.29], "scr": [44.08, 46.47], "elv": [38.61, 42.37], "cvb": [27.77, 38.79], "boil": [11.98, 35.13], "mcc": [14.7, 73.8], "trafo": [8.51, 82.43]};
+const P3TAGS=[ // key, anchor, tag x,y, color, title, eqId
+ ['raw','raw',470,1010,'#7a5a2e','RAW EFB STORAGE',null],['shr','shr',860,1060,'#e8913a','PRIMARY SHREDDER','shr'],['cv1','cv1',1160,900,'#3a9b8f','CV-01 + MAGNET','cv1'],
+ ['hm2','hm2',960,560,'#9b59b6','HAMMER MILL 2','hm2'],['hm1','hm1',1480,830,'#9b59b6','HAMMER MILL 1','hm1'],['bag','bag',1780,770,'#7f8c9a','BAG FILTER',null],
+ ['cv2','cv2',1560,560,'#3a9b8f','CV-02','cv2'],['fur','fur',1980,640,'#c0392b','HOT BLAST FURNACE','fur'],['dry','dry',2030,470,'#e8913a','ROTARY DRYER','dry'],
+ ['idf','idf',2090,170,'#7f8c9a','CYCLONE + ID FAN',null],['cv3','cv3',1690,40,'#3a9b8f','CV-03 CROSSOVER','cv3'],['bin','bin',1350,150,'#d35d8a','STORAGE BIN 6 PORT','bin'],
+ ['pm','pm1',1040,215,'#2f6db5','PELLET MILL',null],['spare','spare',1760,300,'#95a5a6','SLOT PM 5-6',null],['cv5','cv5',1720,390,'#3a9b8f','CV-05','cv5'],
+ ['col','col',720,290,'#16a085','COOLER + SCREEN','col'],['elv','elv',540,470,'#3a9b8f','ELEVATOR PELLET',null],['cvb','cvb',290,600,'#c0392b','CONVEYOR 100 m','cvb'],
+ ['boil','boil',30,330,'#c0392b','KE HOPPER BOILER','hop'],['mcc','mcc',70,920,'#34495e','PANEL / MCC ROOM',null],['trafo','trafo',20,1110,'#34495e','TRAFO 1250 kVA',null]];
+const P3=$('p3svg');const TW=285,TH=62;
+P3TAGS.forEach(([k,a,x,y,c,t,id])=>{const [ax,ay]=ANCH[a];const px=ax*24,py=ay*12;
+  const h=k==='pm'?TH+150:TH;
+  const cx=Math.min(Math.max(px,x),x+TW),cy=py<y?y:y+h;
+  if(k==='pm'){['pm1','pm2','pm3','pm4'].forEach((q,i)=>{const [bx,by]=ANCH[q];el(P3,'line',{x1:x+TW,y1:y+52+i*36,x2:bx*24,y2:by*12,stroke:c,'stroke-width':2});el(P3,'circle',{cx:bx*24,cy:by*12,r:6,fill:'#fff',stroke:c,'stroke-width':3})})}
+  else{el(P3,'line',{x1:cx,y1:cy,x2:px,y2:py,stroke:c,'stroke-width':2.5});el(P3,'circle',{cx:px,cy:py,r:7,fill:'#fff',stroke:c,'stroke-width':3});}
+  const g=el(P3,'g',{style:id?'cursor:pointer':''});if(id)g.onclick=()=>detail(id);
+  el(g,'rect',{x,y,width:TW,height:h,rx:8,fill:c,stroke:'#ffffff','stroke-width':2,opacity:.95});
+  el(g,'text',{x:x+12,y:y+25,fill:'#fff','font-size':21,'font-weight':700},t);
+  if(k==='pm'){['pm1','pm2','pm3','pm4'].forEach((q,i)=>{const gg=el(g,'g',{style:'cursor:pointer'});gg.onclick=(ev)=>{ev.stopPropagation();detail(q)};el(gg,'text',{x:x+12,y:y+58+i*36,fill:'#fff','font-size':19,id:'pv_'+q},'PM'+(i+1)+'  --');el(gg,'circle',{cx:x+TW-20,cy:y+52+i*36,r:10,fill:'#9aa6b2',stroke:'#fff','stroke-width':2,id:'pl_'+q})})}
+  else{el(g,'text',{x:x+12,y:y+50,fill:'#fff','font-size':18,id:'pv_'+k},'');if(id)el(g,'circle',{cx:x+TW-20,cy:y+20,r:11,fill:'#9aa6b2',stroke:'#fff','stroke-width':2,id:'pl_'+k})}
+});
+function updP3(v){const lamp=(elm,st)=>{if(!elm)return;elm.setAttribute('fill',st==='run'?'#2ecc71':st==='start'?'#f5c518':st==='trip'?'#ff3b3b':'#9aa6b2');elm.classList.toggle('blink',st==='start'||st==='trip')};
+  P3TAGS.forEach(([k,a,x,y,c,t,id])=>{if(!id)return;const s=ST[id],e=EQ.find(q=>q.id===id);lamp($('pl_'+k),s.st);
+    const txt=$('pv_'+k);if(txt)txt.textContent=(e.kw?s.amp.toFixed(0)+' A · ':'')+({run:'RUN',start:'STARTING',trip:'TRIP',stop:'STOP'}[s.st])});
+  ['pm1','pm2','pm3','pm4'].forEach((q,i)=>{const s=ST[q];lamp($('pl_'+q),s.st);$('pv_'+q).textContent='PM'+(i+1)+'  '+s.amp.toFixed(0)+' A';});
+  $('pv_raw').textContent='Stok ± 1.240 t';$('pv_bag').textContent='ΔP '+(ST.hm1.st==='run'?'1,2':'0,0')+' kPa';$('pv_idf').textContent='T out '+v.tout.toFixed(0)+' °C';
+  $('pv_spare').textContent='future';$('pv_elv').textContent=v.tph.toFixed(1)+' t/h';$('pv_mcc').textContent='SDP 2000 A · '+v.kw.toFixed(0)+' kW';$('pv_trafo').textContent='Beban '+(v.kva/12.5).toFixed(0)+' % · pf '+v.pf.toFixed(2);
+  $('pv_dry').textContent=(ST.dry.st==='run'?'RUN · ':'STOP · ')+'Moist '+(isNaN(v.moi)?'--':v.moi.toFixed(1))+' %';
+  const anyRun=EQ.some(e=>ST[e.id].st==='run');$('lpRun').classList.toggle('on',anyRun);$('lpStop').classList.toggle('on',!anyRun);$('lpAuto').classList.toggle('on',mode==='AUTO');
+  const al=alarms.some(a=>!a.ack&&a.p<3);$('lpAl').style.background=al?'#ff3b3b':'';
+  $('p3kpi').innerHTML=`Produksi <b>${v.tph.toFixed(1)}</b> t/h &nbsp;·&nbsp; Hari ini <b>${dayTon.toFixed(1)}</b> t &nbsp;·&nbsp; Ke boiler <b>${v.boil.toFixed(1)}</b> t/h &nbsp;·&nbsp; <b>${v.tph>0.5?(v.kw/v.tph).toFixed(0):'--'}</b> kWh/t`}
+// ---------- sequence ----------
+const SQ=$('seq'); SEQ.forEach(([n,t])=>{const s=document.createElement('span');s.id='sq'+n;s.textContent='S'+n+' '+t;SQ.appendChild(s)});
+function setSt(id,s){ST[id].st=s}
+function seqStart(){if(seqTimer)return; if(alarms.some(a=>a.p==1&&!a.ack)){addAl(2,'Sistem','Start ditolak: ada alarm trip belum di-acknowledge');return}
+  seqStep=0; document.querySelectorAll('.seq span').forEach(s=>s.className=''); $('seqtxt').textContent='berjalan...';
+  seqTimer=setInterval(()=>{ if(seqStep>0){const pr=SEQ[seqStep-1];pr[2].forEach(id=>setSt(id,'run'));$('sq'+pr[0]).className='d'}
+    if(seqStep>=SEQ.length){clearInterval(seqTimer);seqTimer=null;$('seqtxt').textContent='semua area RUN';addAl(3,'Sistem','Sekuens start selesai - pabrik RUN');return}
+    const cur=SEQ[seqStep];cur[2].forEach(id=>{if(ST[id].st!=='run')setSt(id,'start')});$('sq'+cur[0]).className='a';$('seqtxt').textContent='langkah S'+cur[0]+' - '+cur[1];seqStep++;},1300)}
+function seqStop(){if(seqTimer){clearInterval(seqTimer);seqTimer=null}
+  const order=[...SEQ].reverse(); let i=0; $('seqtxt').textContent='stop normal (purge)...';
+  const t=setInterval(()=>{if(i>=order.length){clearInterval(t);$('seqtxt').textContent='semua STOP';document.querySelectorAll('.seq span').forEach(s=>s.className='');return}
+    order[i][2].forEach(id=>{if(ST[id].st!=='trip')setSt(id,'stop')});i++},700)}
+function toggleMode(){mode=mode==='AUTO'?'MANUAL':'AUTO';$('mode').textContent='Mode: '+mode}
+function simTrip(){setSt('hm2','trip');['shr','cv1'].forEach(id=>{if(ST[id].st==='run')setSt(id,'stop')});addAl(1,'Hammer mill','HAMMER MILL 2 TRIP - overload; interlock: feed shredder & CV-01 STOP')}
+// ---------- alarms ----------
+function now(){return new Date().toLocaleTimeString('id-ID',{hour12:false})}
+function addAl(p,a,m){alarms.unshift({t:now(),p,a,m,ack:false});if(alarms.length>60)alarms.pop();renderAl()}
+function ackAll(){alarms.forEach(a=>a.ack=true);EQ.forEach(e=>{if(ST[e.id].st==='trip')ST[e.id].st='stop'});renderAl()}
+function renderAl(){const act=alarms.filter(a=>!a.ack&&a.p<3).length;$('alpill').textContent='🔔 '+act+' alarm aktif';$('alpill').className='pill '+(act?'al':'ok');
+  $('altab').innerHTML=alarms.map(a=>`<tr><td>${a.t}</td><td class="p${a.p}">${['','TRIP','WARNING','INFO'][a.p]}</td><td>${a.a}</td><td>${a.m}</td><td>${a.ack?'ACK':'<b>AKTIF</b>'}</td></tr>`).join('')||'<tr><td colspan=5 style="color:var(--mu)">Tidak ada alarm</td></tr>'}
+// ---------- detail popup ----------
+function detail(id){const e=EQ.find(x=>x.id===id);if(!e)return;const s=ST[id];
+  $('mbox').innerHTML=`<h3 style="margin:0 0 8px">${e.n}</h3><div class="grid2"><div>Area</div><div>${e.a}</div><div>Status</div><div style="color:${col(s.st)};font-weight:700">${s.st.toUpperCase()}</div>
+  <div>Daya terpasang</div><div>${e.kw} kW</div><div>Arus</div><div>${s.amp.toFixed(0)} A</div><div>Suhu bearing</div><div>${s.temp.toFixed(1)} °C</div><div>Running hours</div><div>${s.hrs} jam</div><div>Urutan start</div><div>S${e.s}</div></div>
+  <div style="margin-top:12px;display:flex;gap:8px"><button class="btn g" ${mode!=='MANUAL'?'disabled':''} onclick="setSt('${id}','run');$('modal').style.display='none'">Start</button><button class="btn r" onclick="setSt('${id}','stop');$('modal').style.display='none'">Stop</button>
+  <span style="color:var(--mu);font-size:11px;align-self:center">${mode!=='MANUAL'?'Start manual hanya di mode MANUAL':'Interlock tetap aktif'}</span></div>`;$('modal').style.display='flex'}
+// ---------- simulation loop ----------
+let t0=0;
+function tick(){t0++;const r=id=>ST[id].st==='run';
+  EQ.forEach(e=>{const s=ST[e.id];const tgt=s.st==='run'?e.kw*1.6*(0.75+0.15*Math.sin(t0/9+e.kw)):s.st==='start'?e.kw*4:0;s.amp+= (tgt-s.amp)*0.35;s.temp+=((s.st==='run'?62:31)-s.temp)*0.02;if(s.st==='run'&&t0%10==0)s.hrs++});
+  const nPM=['pm1','pm2','pm3','pm4'].filter(r).length; const line=r('cv5')&&r('col');
+  const tph=line?nPM*2.45*(0.95+0.05*Math.sin(t0/7)):0; const boil=r('cvb')?tph*0.98:0; dayTon+=tph/3600*2;
+  const dryRun=r('dry')&&r('fur'); const tout=dryRun?88+4*Math.sin(t0/11):35; const moi=dryRun?12.8+0.7*Math.sin(t0/13):NaN;
+  const kw=EQ.reduce((a,e)=>a+(ST[e.id].st==='run'?e.kw*0.8:ST[e.id].st==='start'?e.kw*0.3:0),0)+62; const kva=kw/0.96;
+  const steps=Math.min(8,Math.round((kw*0.35)/50)); const pf=kw>100?0.95+0.02*Math.sin(t0/17):0.9;
+  // KPIs
+  $('k_tph').innerHTML=tph.toFixed(1)+' <span class="u">t/h</span>';$('k_day').innerHTML=dayTon.toFixed(1)+' <span class="u">ton</span>';$('k_boil').innerHTML=boil.toFixed(1)+' <span class="u">t/h</span>';
+  $('k_moi').innerHTML=(isNaN(moi)?'--':moi.toFixed(1))+' <span class="u">%</span>';$('k_kwht').innerHTML=(tph>0.5?(kw/tph).toFixed(0):'--')+' <span class="u">kWh/t</span>';$('k_tr').innerHTML=(kva/1250*100).toFixed(0)+' <span class="u">%</span>';
+  // mimic
+  EQ.forEach(e=>{const s=ST[e.id],c=col(s.st);const sh=$('s_'+e.id);if(sh)sh.setAttribute('stroke',c);const l=$('l_'+e.id);if(l)l.setAttribute('fill',c);
+    const v=$('v_'+e.id);if(v)v.textContent=e.kw?`${s.amp.toFixed(0)} A · ${s.st==='run'?'RUN':s.st==='start'?'START':s.st==='trip'?'TRIP':'STOP'}`:(s.st==='run'?'READY':'--')});
+  const fl={r1:r('shr'),cv1:r('cv1'),h1:r('hm1'),h2:r('hm2'),c2a:r('hm1'),c2b:r('hm2'),cv2:r('cv2'),cv3a:r('cv3'),cv3:r('cv3'),b1:r('bin'),bfeed:r('bin'),cv5:r('cv5'),cvb:r('cvb')};
+  ['pf1','pf2','pf3','pf4'].forEach((k,i)=>fl[k]=r('pm'+(i+1))); [300,470,640,810].forEach((x,i)=>fl['pc'+x]=r('pm'+(i+1)));
+  for(const k in fl){const f=$('f_'+k);if(f)f.setAttribute('opacity',fl[k]?1:0)}
+  $('t_dry').textContent=tout.toFixed(0)+' °C';$('t_lvl').textContent=(55+20*Math.sin(t0/40)).toFixed(0)+' %';$('t_hl').textContent=(r('cvb')?62+10*Math.sin(t0/25):40).toFixed(0)+' %';
+  // electrical
+  $('e_kw').innerHTML=kw.toFixed(0)+' <span class="u">kW</span>';$('e_pf').textContent=pf.toFixed(2);$('e_thd').innerHTML=(kw>100?6.5+1.5*Math.sin(t0/8):1.2).toFixed(1)+' <span class="u">%</span>';
+  $('e_v').innerHTML=(401-kw/250+Math.sin(t0/5)).toFixed(0)+' <span class="u">V</span>';const tt=34+kva/1250*30;$('e_tt').innerHTML=tt.toFixed(0)+' <span class="u">°C</span>';
+  $('sl_tr').textContent=`${(kva/1250*100).toFixed(0)} % · minyak ${tt.toFixed(0)} °C`;$('sl_acb').textContent=`${(kva*1000/(1.732*400)).toFixed(0)} A`;
+  for(let i=0;i<8;i++)$('cs'+i).setAttribute('fill',i<steps?'#17452d':'#22313f');$('sl_cb').textContent=`pf ${pf.toFixed(2)} · ${steps} step ON · ${steps*50} kVAr`;
+  $('sl_pm').textContent=`P = ${kw.toFixed(0)} kW   Q = ${(kw*0.33).toFixed(0)} kVAr   S = ${kva.toFixed(0)} kVA`;$('sl_pm2').textContent=`V L-L = ${(401-kw/250).toFixed(0)} V   f = 50,0 Hz   THD-V = 2,1 %`;$('sl_pm3').textContent=`Energi hari ini = ${(kwhTot()).toFixed(0)} kWh`;
+  FEED.forEach(([f,n,ids])=>{let p=0;ids.forEach(id=>{if(id==='util')p+=48;else if(id==='ups')p+=6;else if(ST[id]&&ST[id].st==='run')p+=EQ.find(e=>e.id===id).kw*0.8});
+    if(f==='F15')p=0;$('fk_'+f).textContent=p.toFixed(0)+' kW';$('fb_'+f).setAttribute('stroke',p>0||f==='F15'&&steps?'#2ecc71':'#5b6b7c');kwhDay[f]=(kwhDay[f]||BASE[f]||0)+p/1800});
+  updP3({tph,boil,tout,moi,kw,kva,pf});
+  // history
+  hist.push([tph*10,tout,isNaN(moi)?0:moi*5,kw/10]);if(hist.length>60)hist.shift();if($('tr').classList.contains('on'))drawTrend();
+  if(t0%3==0)renderEnergy(tph,kw);
+  // random warnings
+  if(t0%37==0&&r('pm3'))addAl(2,'Pellet mill','Pellet mill 3: suhu die tinggi 78 °C');
+  if(t0%53==0&&dryRun)addAl(3,'Dryer','Moisture outlet '+moi.toFixed(1)+' % (target 12-14 %)');
+}
+const BASE={F01:360,F02:590,F03:580,F04:340,F05:470,F06:470,F07:460,F08:480,F09:170,F12:75,F13:230,F14:27};
+function kwhTot(){return Object.values(kwhDay).reduce((a,b)=>a+b,0)}
+function renderEnergy(tph,kw){const rows=FEED.filter(f=>kwhDay[f[0]]>1);const mx=Math.max(...rows.map(f=>kwhDay[f[0]]));
+  $('enbars').innerHTML=rows.map(([f,n])=>`<div style="display:flex;align-items:center;gap:8px;margin:4px 0"><div style="width:150px;color:var(--mu)">${f} ${n}</div><div style="flex:1;background:#22313f"><div class="bar" style="width:${(kwhDay[f]/mx*100).toFixed(1)}%"></div></div><div style="width:80px;text-align:right">${kwhDay[f].toFixed(0)} kWh</div></div>`).join('');
+  const tot=kwhTot();$('kpitab').innerHTML=`<tr><th>KPI</th><th class=n>Nilai</th><th class=n>Target</th></tr>
+  <tr><td>Produksi hari ini</td><td class=n>${dayTon.toFixed(1)} t</td><td class=n>200 t</td></tr><tr><td>Energi listrik hari ini</td><td class=n>${tot.toFixed(0)} kWh</td><td class=n>-</td></tr>
+  <tr><td>Energi spesifik</td><td class=n>${(tot/dayTon).toFixed(0)} kWh/t</td><td class=n>&lt; 95 kWh/t</td></tr><tr><td>Power factor rata-rata</td><td class=n>0,96</td><td class=n>&gt; 0,95</td></tr>
+  <tr><td>Availability (OEE-A)</td><td class=n>91 %</td><td class=n>&gt; 90 %</td></tr><tr><td>Rasio fines kembali</td><td class=n>3,8 %</td><td class=n>&lt; 5 %</td></tr><tr><td>Pellet terkirim ke boiler</td><td class=n>${(dayTon*0.98).toFixed(1)} t</td><td class=n>-</td></tr>`}
+function drawTrend(){const c=$('cv'),w=c.clientWidth,h=320;c.width=w;const x=c.getContext('2d');x.fillStyle='#16212d';x.fillRect(0,0,w,h);
+  x.strokeStyle='#2b3d52';x.fillStyle='#8aa0b6';x.font='11px Segoe UI';for(let i=0;i<=5;i++){const y=10+i*(h-30)/5;x.beginPath();x.moveTo(40,y);x.lineTo(w-10,y);x.stroke();x.fillText((120-i*24).toString(),8,y+4)}
+  const C=['#3fa9f5','#f5a623','#2ecc71','#e86bd0'];for(let k=0;k<4;k++){x.strokeStyle=C[k];x.lineWidth=2;x.beginPath();hist.forEach((p,i)=>{const X=40+i*(w-50)/59,Y=10+(h-30)*(1-Math.min(p[k],120)/120);i?x.lineTo(X,Y):x.moveTo(X,Y)});x.stroke()}}
+function report(){const sh=[['Shift 1 (07-15)',78.4,12.9,7120,0.96,22,'Ganti die PM3 (35 mnt)'],['Shift 2 (15-23)',81.2,13.1,7260,0.97,8,'-'],['Shift 3 (23-07)',76.9,13.4,7010,0.95,31,'Trip HM2 overload (31 mnt)']];
+  $('rptab').innerHTML='<tr><th>Shift</th><th class=n>Produksi (t)</th><th class=n>Moisture (%)</th><th class=n>Energi (kWh)</th><th class=n>kWh/t</th><th class=n>pf</th><th class=n>Downtime (mnt)</th><th>Catatan</th></tr>'+
+  sh.map(s=>`<tr><td>${s[0]}</td><td class=n>${s[1]}</td><td class=n>${s[2]}</td><td class=n>${s[3].toLocaleString('id-ID')}</td><td class=n>${(s[3]/s[1]).toFixed(0)}</td><td class=n>${s[4]}</td><td class=n>${s[5]}</td><td>${s[6]}</td></tr>`).join('');
+  window._rep=sh}
+function csv(){const rows=[['Shift','Produksi t','Moisture %','Energi kWh','kWh/t','pf','Downtime mnt','Catatan']].concat(window._rep.map(s=>[s[0],s[1],s[2],s[3],(s[3]/s[1]).toFixed(0),s[4],s[5],s[6]]));
+  const b=new Blob([rows.map(r=>r.join(';')).join('\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='laporan_shift_efb_pellet.csv';a.click()}
+function maint(){const big=['shr','hm1','hm2','dry','pm1','pm2','pm3','pm4','col','cvb'];const iv={shr:2000,hm1:500,hm2:500,dry:3000,pm1:400,pm2:400,pm3:400,pm4:400,col:2000,cvb:2000};const job={shr:'Ganti pisau / cek bearing',hm1:'Ganti hammer & screen',hm2:'Ganti hammer & screen',dry:'Cek roller & girth gear',pm1:'Ganti die & roller',pm2:'Ganti die & roller',pm3:'Ganti die & roller',pm4:'Ganti die & roller',col:'Cek airlock & screen',cvb:'Cek belt & idler'};
+  $('mttab').innerHTML='<tr><th>Mesin</th><th class=n>Running hours</th><th class=n>Interval (jam)</th><th class=n>Sisa (jam)</th><th>Pekerjaan</th></tr>'+big.map(id=>{const s=ST[id],sisa=iv[id]-s.hrs%iv[id];return `<tr><td>${EQ.find(e=>e.id===id).n}</td><td class=n>${s.hrs}</td><td class=n>${iv[id]}</td><td class=n style="color:${sisa<60?'var(--warn)':'inherit'}">${sisa}</td><td>${job[id]}</td></tr>`}).join('')}
+report();maint();renderAl();addAl(3,'Sistem','SCADA terhubung - data simulasi untuk demo');
+setInterval(tick,1000);setInterval(()=>{$('clock').textContent=new Date().toLocaleString('id-ID',{hour12:false})},1000);setInterval(maint,5000);
+setTimeout(seqStart,1500);
+</script>
+</body>
+</html>
