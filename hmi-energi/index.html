@@ -30,7 +30,7 @@ body{margin:0;background:#1B2027;font-family:Inter,"Segoe UI",system-ui,sans-ser
 .tile .v small{font-size:13px;font-weight:500;color:#4B5563}
 .btn{height:36px;padding:0 14px;border-radius:6px;font-size:13px;font-weight:600;border:1px solid #9AA4B1;background:#fff;color:#1C232B;cursor:pointer;font-family:inherit}
 .btn.on{background:#1F5FA8;color:#fff;border-color:#1F5FA8}
-.nav{height:56px;flex-shrink:0;background:#2B3440;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:6px}
+.nav{height:56px;flex-shrink:0;background:#2B3440;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:6px}
 .nav button{border:none;border-radius:6px;font-size:14px;font-weight:600;background:#3C4757;color:#fff;cursor:pointer;font-family:inherit}
 .nav button.on{background:#1F5FA8}
 .bars{flex:1;display:flex;align-items:flex-end;border-bottom:1px solid #9AA4B1;border-left:1px solid #9AA4B1;background:linear-gradient(#EEF0F3 1px,transparent 1px) 0 0/100% 25%}
@@ -57,7 +57,7 @@ td{border-top:1px solid #E4E7EB;padding:6px 0}
 </div></div></div></div>
 <div class="note">Angka pada mockup adalah data contoh. Tarif listrik Rp1.114,74/kWh (asumsi). Dibuat oleh PT. Megah Amerta Perkasa.</div>
 <script>
-const S={screen:'ov',tab:'jam',sel:null};
+const S={screen:'ov',tab:'jam',sel:null,lmode:'hari'};
 const f0=v=>Math.round(v).toLocaleString('id-ID');
 const f2=v=>v.toLocaleString('id-ID',{minimumFractionDigits:2,maximumFractionDigits:2});
 const r=i=>{const x=Math.sin(i*12.9898)*43758.5453;return x-Math.floor(x)};
@@ -103,14 +103,38 @@ function al(){
  const a=[['22/12 10:42','Daya puncak > 120 kW','121,6 kW',1],['22/12 07:15','Tegangan L2 < 360 V','352,4 V',0],['21/12 16:03','PF < 0,85','0,83',0],['20/12 09:20','Komunikasi PM5560 terputus','-',0],['18/12 13:47','THD arus > 15%','15,8 %',0]];
  return `<div style="display:flex;flex-direction:column;gap:8px;height:100%"><div class="card" style="padding:6px 12px;flex:1"><table><thead><tr style="text-align:left"><th>Waktu</th><th>Alarm</th><th>Nilai</th><th>Status</th></tr></thead><tbody>${a.map(x=>`<tr><td style="padding:7px 0">${x[0]}</td><td style="font-weight:500">${x[1]}</td><td>${x[2]}</td><td><span style="padding:2px 8px;border-radius:4px;font-size:12px;font-weight:600;background:${x[3]?'#FCE3CF':'#E4E7EB'};color:${x[3]?'#8A3B00':'#1C232B'}">${x[3]?'AKTIF':'NORMAL'}</span></td></tr>`).join('')}</tbody></table></div>
  <div style="display:flex;gap:8px"><button class="btn" style="height:44px">Acknowledge semua</button><button class="btn" style="height:44px">Setting batas alarm</button><button class="btn" style="height:44px">Ekspor history ke USB (CSV)</button></div></div>`}
+function lgData(){
+ const METER=1284517;const rows=[];
+ if(S.lmode==='hari'){let end=METER;const out=[];
+  for(let d=22;d>=1;d--){const v=days[d-1];const start=end-v;const dt=new Date(2026,11,d);const hr=['Min','Sen','Sel','Rab','Kam','Jum','Sab'][dt.getDay()];
+   const wbp=v*(hr==='Min'?0.22:0.17+r(d+7)*0.03);out.push([p2(d)+'/12/2026'+(d===22?' *':''),hr,start,end,v,v-wbp,wbp,60+r(d+3)*50+(hr==='Min'?-25:0)+40,0.91+r(d+11)*0.04,v*TARIF]);end=start}
+  return out.reverse()}
+ let end=METER;const out=[];for(let h=12;h>=0;h--){const v=hours[h];const start=end-v;out.push([p2(h)+':00-'+p2(h+1)+':00','',start,end,v,h>=17&&h<22?0:v,h>=17&&h<22?v:0,v*(1.08+r(h+5)*0.1),0.91+r(h+21)*0.04,v*TARIF]);end=start}return out.reverse()}
+function lg(){
+ const rows=lgData(),tot=rows.reduce((a,x)=>a+x[4],0),h=S.lmode==='hari';
+ const head=[h?'Tanggal':'Jam',h?'Hari':'','kWh awal','kWh akhir','Pemakaian kWh','LWBP kWh','WBP kWh','kW puncak','PF rata2','Biaya (Rp)'];
+ const td=(v,b)=>`<td style="text-align:right;padding:4px 6px${b?';font-weight:700':''}">${v}</td>`;
+ return `<div style="display:flex;flex-direction:column;gap:8px;height:100%">
+ <div style="display:flex;gap:6px;align-items:center"><button class="btn${h?' on':''}" data-lm="hari">Log harian</button><button class="btn${!h?' on':''}" data-lm="jam">Log per jam</button><span style="flex:1"></span><span style="font-size:13px;font-weight:600">${h?'Desember 2026':'Selasa 22/12/2026'}</span><button class="btn" data-csv="1" style="background:#1E7B45;color:#fff;border-color:#1E7B45">Download Excel (CSV)</button></div>
+ <div class="card" style="flex:1;min-height:0;overflow:auto"><table style="font-size:12px"><thead style="position:sticky;top:0;background:#2B3440"><tr>${head.map((x,i)=>`<th style="color:#fff;padding:6px;text-align:${i<2?'left':'right'};white-space:nowrap;font-size:11px">${x}</th>`).join('')}</tr></thead><tbody>
+ ${rows.map((x,i)=>`<tr style="background:${i%2?'#F4F6F8':'#fff'}"><td style="padding:4px 6px;white-space:nowrap">${x[0]}</td><td style="padding:4px 6px">${x[1]}</td>${td(f0(x[2]))}${td(f0(x[3]))}${td(f0(x[4]),1)}${td(f0(x[5]))}${td(f0(x[6]))}${td(f2(x[7]).replace(/,\d+$/,m=>m.slice(0,2)))}${td(f2(x[8]))}${td(f0(x[9]))}</tr>`).join('')}
+ <tr style="background:#DCE6F2;font-weight:700"><td style="padding:5px 6px">TOTAL</td><td></td><td></td><td></td>${td(f0(tot),1)}${td(f0(rows.reduce((a,x)=>a+x[5],0)))}${td(f0(rows.reduce((a,x)=>a+x[6],0)))}<td></td><td></td>${td(f0(tot*TARIF),1)}</tr>
+ </tbody></table></div>${h?'<div style="font-size:11px;color:#4B5563">* hari berjalan. WBP 17:00-22:00, LWBP di luar jam itu. Log disimpan HMI tiap pergantian hari dan bisa diekspor ke USB.</div>':''}</div>`}
+function csv(){
+ const rows=lgData(),h=S.lmode==='hari';const n=(v,d)=>v.toFixed(d).replace('.',',');
+ const lines=[[h?'Tanggal':'Jam','Hari','kWh awal','kWh akhir','Pemakaian kWh','LWBP kWh','WBP kWh','kW puncak','PF rata2','Biaya Rp'].join(';')];
+ rows.forEach(x=>lines.push([x[0].replace(' *',''),x[1],n(x[2],1),n(x[3],1),n(x[4],1),n(x[5],1),n(x[6],1),n(x[7],1),n(x[8],2),n(x[9],0)].join(';')));
+ const b=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=h?'Log_kWh_Harian_Des2026.csv':'Log_kWh_PerJam_22Des2026.csv';a.click()}
 function render(){
- document.getElementById('body').innerHTML={ov,en,pq,al}[S.screen]();
- document.getElementById('nav').innerHTML=[['ov','Ringkasan'],['en','Energi kWh'],['pq','Daya &amp; Kualitas'],['al','Alarm (1)']].map(([k,l])=>`<button data-scr="${k}" class="${k===S.screen?'on':''}">${l}</button>`).join('');
+ document.getElementById('body').innerHTML={ov,en,pq,lg,al}[S.screen]();
+ document.getElementById('nav').innerHTML=[['ov','Ringkasan'],['en','Energi kWh'],['pq','Daya &amp; Kualitas'],['lg','Log Data'],['al','Alarm (1)']].map(([k,l])=>`<button data-scr="${k}" class="${k===S.screen?'on':''}">${l}</button>`).join('');
 }
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.scr){S.screen=b.dataset.scr;render()}
  else if(b.dataset.tab){S.tab=b.dataset.tab;S.sel=null;render()}
- else if(b.dataset.bar){S.sel=+b.dataset.bar;render()}});
+ else if(b.dataset.bar){S.sel=+b.dataset.bar;render()}
+ else if(b.dataset.lm){S.lmode=b.dataset.lm;render()}
+ else if(b.dataset.csv){csv()}});
 function fit(){const avail=Math.min(window.innerWidth-16-28,1200);const k=Math.min(1.5,avail/800);const s=document.getElementById('scr'),box=document.getElementById('sbox');s.style.transform='scale('+k+')';box.style.width=800*k+'px';box.style.height=480*k+'px'}
 window.addEventListener('resize',fit);render();fit();
 </script>
