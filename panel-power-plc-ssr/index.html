@@ -2054,9 +2054,8 @@ function setEplan(on) {
   scene.traverse(o => { if (o.material) [].concat(o.material).forEach(mm => mm.needsUpdate = true); });
 }
 const envTex = scene.environment;
-if (tb_) { const b = document.createElement('button'); b.id = 'bEplan'; b.textContent = 'Gaya EPLAN'; b.classList.add('on');
-  b.onclick = () => { setEplan(!st.eplan); b.classList.toggle('on', st.eplan); }; tb_.insertBefore(b, tb_.firstChild); }
-setEplan(true);
+setEplan(true);   // gaya EPLAN permanen (Awan 2026-12-23: standar viewer ke depan, tanpa tombol)
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { scene.background = new T.Color(0xf4f5f6); });
 function setDoor() { doorF[0].rotation.y = -st.t * Math.PI * .6; doorF[1].rotation.y = st.t * Math.PI * .6;
   doorB[0].rotation.y = st.tB * Math.PI * .6; doorB[1].rotation.y = -st.tB * Math.PI * .6; }
 function applyXray() { xray.forEach(m => { m.material = st.xray ? mat(C.body, .14) : mat(C.body); }); }
