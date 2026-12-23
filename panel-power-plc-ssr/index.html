@@ -2023,6 +2023,40 @@ if (tb_) {
   });
 }
 DESC.KABEL = 'Kabel terpasang, routing 3D lewat duct (gaya EPLAN Pro Panel)';
+
+/* ---------- rel DIN (posisi = gambar kerja MP-01/02) ---------- */
+EP.rail = new T.Group(); root.add(EP.rail);
+const RAILS_F = [[98, 650, 1500], [98, 650, 1300], [98, 650, 1090], [400, 650, 820], [98, 650, 520], [752, 1155, 1785], [752, 1155, 1555],
+  [752, 1155, 1345], [752, 1155, 1155], [752, 1155, 965], [752, 1155, 775], [752, 1155, 585], [1040, 1155, 390]];
+const RAILS_R = [[115, 1135, P.F_ROW.yc], [115, 1135, P.TB_ROW.yc], [960, 1135, 1810]];
+RAILS_F.forEach(([a, b, yc]) => box(EP.rail, a, b, yc - 17.5, yc + 17.5, Z(P.Z_FMP - .1), Z(P.Z_FMP - 7.5), C.rail, { t: 'RAIL', d: 'Rel DIN 35 mm' }, 1, { metalness: .5 }));
+RAILS_R.forEach(([a, b, yc]) => box(EP.rail, W - b, W - a, yc - 17.5, yc + 17.5, Z(P.Z_RMP + .1), Z(P.Z_RMP + 7.5), C.rail, { t: 'RAIL', d: 'Rel DIN 35 mm' }, 1, { metalness: .5 }));
+DESC.RAIL = 'Rel DIN 35 mm';
+
+/* ---------- GAYA EPLAN (warna layout EPLAN Pro Panel: plate hijau, duct teal, rel oranye, garis tepi hitam) ---------- */
+const EPC = { PLATE: 0x6fa98f, DUCT: 0x137c87, RAIL: 0xf07a12 };
+const orig = new Map();
+function recolor(m, c) { if (!orig.has(m)) orig.set(m, m.material); m.material = new T.MeshStandardMaterial({ color: c, roughness: .85, metalness: 0 }); }
+function setEplan(on) {
+  st.eplan = on;
+  if (on) {
+    root.traverse(m => { if (!m.isMesh && !m.isInstancedMesh) return; const t = m.userData.info && m.userData.info.t;
+      if (t === 'PLATE') recolor(m, EPC.PLATE);
+      else if (t === 'RAIL') recolor(m, EPC.RAIL);
+      else if (t === 'DF' || t === 'DR' || m.isInstancedMesh) { if (m.parent === EP.duct || m.isInstancedMesh) recolor(m, EPC.DUCT); }
+      else if (m.material && m.material.color && m.material.color.getHex() === C.rail) recolor(m, EPC.RAIL); });
+    renderer.toneMapping = T.NoToneMapping; scene.environment = null; edgeM.color.setHex(0x000000); edgeM.opacity = .7;
+    scene.background = new T.Color(0xf4f5f6);
+  } else {
+    orig.forEach((mt, m) => { m.material = mt; }); orig.clear();
+    renderer.toneMapping = T.ACESFilmicToneMapping; scene.environment = envTex; edgeM.color.setHex(0x1a1a1a); edgeM.opacity = .42; bgColor();
+  }
+  scene.traverse(o => { if (o.material) [].concat(o.material).forEach(mm => mm.needsUpdate = true); });
+}
+const envTex = scene.environment;
+if (tb_) { const b = document.createElement('button'); b.id = 'bEplan'; b.textContent = 'Gaya EPLAN'; b.classList.add('on');
+  b.onclick = () => { setEplan(!st.eplan); b.classList.toggle('on', st.eplan); }; tb_.insertBefore(b, tb_.firstChild); }
+setEplan(true);
 function setDoor() { doorF[0].rotation.y = -st.t * Math.PI * .6; doorF[1].rotation.y = st.t * Math.PI * .6;
   doorB[0].rotation.y = st.tB * Math.PI * .6; doorB[1].rotation.y = -st.tB * Math.PI * .6; }
 function applyXray() { xray.forEach(m => { m.material = st.xray ? mat(C.body, .14) : mat(C.body); }); }
