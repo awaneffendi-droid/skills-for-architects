@@ -1880,6 +1880,149 @@ function stepAir(dt) {
   p.needsUpdate = true; c.needsUpdate = true;
 }
 build();
+/* ===== GAYA EPLAN PRO PANEL: duct bersirip, kabel 3D di-routing lewat duct, warna kabel IEC ===== */
+const EP = { wire: new T.Group(), duct: new T.Group(), cover: new T.Group() };
+root.add(EP.wire); root.add(EP.duct); root.add(EP.cover); EP.cover.visible = false;
+edgeM.opacity = .42;
+const WC = { L: 0x1d1d1d, N: 0x1f5fbf, DC: 0x16307a, P24: 0xc62828, PE: 0x5aa832, BR: 0x6b3d1e, GR: 0x8c8c8c, SIG: 0x2f7fd8 };
+// sembunyikan duct kotak lama
+picks.forEach(m => { const t = m.userData.info && m.userData.info.t; if (t === 'DF' || t === 'DR') m.visible = false; });
+
+/* ---------- duct bersirip (instanced) ---------- */
+const fingG = new T.BoxGeometry(1, 1, 1), ductMat = mat(0x9a9ea3, 1, { roughness: .75 });
+const fingers = [];
+function slotDuct(x0, x1, y0, y1, zp, dir, info) {          // zp = muka plate (gz), dir +1 = ke belakang (rear), -1 = ke depan
+  const horiz = (x1 - x0) > (y1 - y0), L = horiz ? x1 - x0 : y1 - y0, wd = horiz ? y1 - y0 : x1 - x0, dep = 60, t = 2;
+  const zA = Z(zp), zB = Z(zp + dir * dep), zM = Z(zp + dir * 15);
+  box(EP.duct, x0, x1, y0, y1, zA, Z(zp + dir * t), 0x8f9398, info, 1, { roughness: .8 });               // dasar
+  const walls = horiz ? [[y0, y0 + t], [y1 - t, y1]] : [[x0, x0 + t], [x1 - t, x1]];
+  walls.forEach(([a, b]) => {
+    if (horiz) box(EP.duct, x0, x1, a, b, zA, zM, 0x9a9ea3, info, 1, { roughness: .75 });
+    else box(EP.duct, a, b, y0, y1, zA, zM, 0x9a9ea3, info, 1, { roughness: .75 });
+    for (let s = 3; s + 6 <= L - 3; s += 12) {
+      const u0 = (horiz ? x0 : y0) + s;
+      fingers.push(horiz ? [u0, u0 + 6, a, b] : [a, b, u0, u0 + 6, 1]);
+      fingers[fingers.length - 1].z = [zM, zB];
+    }
+  });
+  const cv = box(EP.cover, x0 - 1, x1 + 1, y0 - 1, y1 + 1, zB, Z(zp + dir * (dep + 2)), 0xa7abb0, info, .55, { roughness: .6 });
+  return { horiz, L, wd };
+}
+function buildFingers() {
+  const im = new T.InstancedMesh(fingG, ductMat, fingers.length), o = new T.Object3D();
+  fingers.forEach((f, i) => { const [a, b, c, d] = f, [z0, z1] = f.z;
+    o.position.set((a + b) / 2, (c + d) / 2, (z0 + z1) / 2); o.scale.set(Math.abs(b - a), Math.abs(d - c), Math.abs(z1 - z0)); o.updateMatrix(); im.setMatrixAt(i, o.matrix); });
+  EP.duct.add(im);
+}
+const DF = P.DUCTS.filter(d => d[0] === 'F').map(([s, x0, y0, x1, y1]) => ({ x0, y0, x1, y1 }));
+const DRr = P.DUCTS_R.map(([a, y0, b, y1]) => ({ x0: W - b, y0, x1: W - a, y1 }));
+DF.forEach(d => slotDuct(d.x0, d.x1, d.y0, d.y1, P.Z_FMP, -1, I('DF')));
+DRr.forEach(d => slotDuct(d.x0, d.x1, d.y0, d.y1, P.Z_RMP, 1, I('DR')));
+buildFingers();
+
+/* ---------- kabel: dikumpulkan per warna lalu digabung ---------- */
+const WB = {};
+function wire(pts, col, r) {
+  if (pts.length < 2) return;
+  const v = pts.map(p => new T.Vector3(p[0], p[1], Z(p[2])));
+  const cp = new T.CurvePath();
+  for (let i = 0; i < v.length - 1; i++) if (v[i].distanceTo(v[i + 1]) > .01) cp.add(new T.LineCurve3(v[i], v[i + 1]));
+  if (!cp.curves.length) return;
+  const g = new T.TubeGeometry(cp, Math.max(2, cp.curves.length * 2), r || 1.4, 5, false);
+  (WB[col + '|' + (r || 1.4)] = WB[col + '|' + (r || 1.4)] || []).push(g);
+}
+function flushWires() {
+  Object.entries(WB).forEach(([k, gs]) => {
+    let nv = 0, ni = 0; gs.forEach(g => { nv += g.attributes.position.count; ni += g.index.count; });
+    const pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3), idx = new Uint32Array(ni); let ov = 0, oi = 0;
+    gs.forEach(g => { pos.set(g.attributes.position.array, ov * 3); nor.set(g.attributes.normal.array, ov * 3);
+      const ix = g.index.array; for (let i = 0; i < ix.length; i++) idx[oi + i] = ix[i] + ov; ov += g.attributes.position.count; oi += ix.length; g.dispose(); });
+    const bg = new T.BufferGeometry(); bg.setAttribute('position', new T.BufferAttribute(pos, 3)); bg.setAttribute('normal', new T.BufferAttribute(nor, 3)); bg.setIndex(new T.BufferAttribute(idx, 1));
+    const m = new T.Mesh(bg, new T.MeshStandardMaterial({ color: +k.split('|')[0], roughness: .5, metalness: 0 }));
+    m.userData.info = { t: 'KABEL', d: 'Kabel terpasang (routing 3D lewat duct, warna IEC: hitam L, biru N, biru tua 24 VDC kontrol, merah +24 V, hijau-kuning PE)' };
+    picks.push(m); EP.wire.add(m);
+  });
+}
+
+/* ---------- sisi DEPAN: kabel turun/naik dari terminal komponen ke duct terdekat ---------- */
+const FZ = P.Z_FMP;
+function ductAbove(x, y) { let best = null; DF.forEach(d => { if (d.x1 - d.x0 > d.y1 - d.y0 && x >= d.x0 && x <= d.x1 && d.y0 >= y - 2 && (!best || d.y0 < best.y0)) best = d; }); return best; }
+function ductBelow(x, y) { let best = null; DF.forEach(d => { if (d.x1 - d.x0 > d.y1 - d.y0 && x >= d.x0 && x <= d.x1 && d.y1 <= y + 2 && (!best || d.y1 > best.y1)) best = d; }); return best; }
+const COLK = { mcb3: 'L', mcb1: 'L', contactor: 'L', term: 'L', relay: 'DC', io: 'DC', plc: 'DC', term2: 'DC', psu: 'P24', vsd: 'L', trafo: 'L' };
+let wcount = 0;
+P.C.forEach(c => {
+  if (c.side !== 'F' || !COLK[c.kind]) return;
+  const poles = c.kind === 'mcb3' ? 3 : c.kind === 'contactor' ? 3 : c.kind === 'plc' ? 8 : c.kind === 'psu' ? 3 : c.kind === 'io' ? 2 : c.kind === 'vsd' ? 3 : c.kind === 'trafo' ? 2 : 1;
+  const zt = FZ - c.d * .78;
+  for (let p = 0; p < poles; p++) {
+    const x = c.x0 + c.w * (p + .5) / poles;
+    [[c.y0 + c.h - 6, ductAbove(x, c.y0 + c.h), 1], [c.y0 + 6, ductBelow(x, c.y0), -1]].forEach(([yt, d, s], j) => {
+      if (!d || Math.abs((s > 0 ? d.y0 : d.y1) - yt) > 260) return;
+      let col = COLK[c.kind];
+      if (c.kind === 'psu') col = ['P24', 'N', 'PE'][p];
+      if (c.kind === 'term' && (c.tag === 'XP63' || c.tag === 'XP64')) col = 'PE';
+      if (c.kind === 'term' && /XP(5[0-9]|6[0-2])$/.test(c.tag) && j === 1) col = 'N';
+      if (c.kind === 'mcb1' && j === 0 && /^FC/.test(c.tag)) col = 'L';
+      const ye = s > 0 ? d.y0 + 14 : d.y1 - 14, zd = FZ - 22 - (wcount % 4) * 7;
+      wire([[x, yt, zt], [x, yt + s * 10, zt - 4], [x, (yt + ye) / 2, (zt + zd) / 2 - 6], [x, ye, zd]], WC[col], c.kind === 'term' || c.kind === 'term2' || c.kind === 'relay' || c.kind === 'io' ? 1.0 : 1.4);
+      wcount++;
+    });
+  }
+});
+// bundel di dalam duct depan
+DF.forEach((d, k) => {
+  const horiz = d.x1 - d.x0 > d.y1 - d.y0, plc = d.x0 > 700, n = horiz ? 9 : 12;
+  const cols = plc ? ['DC', 'DC', 'DC', 'SIG', 'P24', 'N', 'DC', 'DC', 'N', 'DC', 'DC', 'P24'] : ['L', 'L', 'L', 'N', 'L', 'PE', 'L', 'L', 'N', 'L', 'BR', 'GR'];
+  for (let i = 0; i < n; i++) {
+    const a = (i % 3) - 1, b = Math.floor(i / 3), lat = a * 10 + ((k + i) % 2) * 3, zz = FZ - 10 - b * 9;
+    if (horiz) wire([[d.x0 + 4, (d.y0 + d.y1) / 2 + lat, zz], [d.x1 - 4, (d.y0 + d.y1) / 2 + lat, zz]], WC[cols[i]], 1.3);
+    else wire([[(d.x0 + d.x1) / 2 + lat, d.y0 + 4, zz], [(d.x0 + d.x1) / 2 + lat, d.y1 - 4, zz]], WC[cols[i]], 1.3);
+  }
+});
+// feeder 16 mm2 Q1/Q2 -> G1 -> belakang (tebal)
+[[142, 'L'], [150, 'L'], [158, 'L'], [166, 'N']].forEach(([x, c], i) => wire([[x, 1458, FZ - 60], [x, 1440, FZ - 30], [x, 1405 + i * 4, FZ - 26], [664 + i * 4, 1405 + i * 4, FZ - 26], [664 + i * 4, 505, FZ - 26],
+  [664 + i * 4, 500, FZ + 2], [664 + i * 4, 500, P.Z_RMP + 30]], WC[c], 3.2));
+
+/* ---------- sisi BELAKANG: sirkit heater F -> SSR -> TB, sinyal SSR 3+ ---------- */
+const RZ = P.Z_RMP, xs_ = xr => W - xr;
+const SSRZ = RZ + P.HS_STANDOFF + P.HS.Ht + .4 + 17;
+const fx = n => xs_(P.F_ROW.xr0 + (n - 1) * P.F_ROW.w) - P.F_ROW.w / 2;
+const tbx = n => xs_(P.TB_ROW.xr0 + (n - 1) * P.TB_ROW.w) - P.TB_ROW.w / 2;
+const colDuct = k => { const xr = k < 4 ? P.HSL[k].xr0 + 90 + 65 - 20 : 1135; return xs_(xr + 20); };
+P.SSRS.forEach((s, i) => {
+  if (s.tag === 'SPARE') return;
+  const num = +s.tag.replace('SSR', ''), hs = P.HSL.findIndex(h => h.tag === s.hs), k = hs % 5;
+  const cx = xs_(s.xr0) - P.SSR.Wd / 2, cy = s.y0 + P.SSR.L / 2, xd = colDuct(k) + ((num % 3) - 1) * 9, o = (num % 8);
+  const yH = 478 + o * 6, zH = RZ + 12 + (num % 4) * 10, zt = SSRZ;
+  // L: F(num) atas -> duct 470-530 -> duct vertikal -> SSR terminal 1
+  const xf = fx(num);
+  wire([[xf, 425, RZ + 62], [xf, 440, RZ + 45], [xf, yH, zH], [xd, yH, zH], [xd, cy + 24.5, zH], [cx + 13.5, cy + 24.5, zt + 6], [cx + 13.5, cy + 24.5, zt]], WC.L, 1.9);
+  // beban: SSR terminal 2 -> duct vertikal turun -> duct 470-530 -> duct sisi -> duct 250-310 -> TB-06/07
+  const side = k < 2 ? 1 : 0, xo = side ? xs_(75 + 20) : xs_(1135 + 20), yL = 258 + o * 6, xt = tbx(num * 2 - 1);
+  wire([[cx - 13.5, cy + 24.5, zt], [cx - 13.5, cy + 24.5, zt + 6], [xd + 4, cy + 20, zH + 4], [xd + 4, yH + 3, zH + 4], [xo + ((num % 3) - 1) * 9, yH + 3, zH + 4],
+    [xo + ((num % 3) - 1) * 9, yL, zH], [xt, yL, zH], [xt, 230, RZ + 30], [xt, 193, RZ + 38]], WC.BR, 1.9);
+  // sinyal 3+ (biru 0,75) -> duct vertikal -> duct 470-530 -> duct kiri (G2)
+  const xg = xs_(75 + 20) + ((num % 3) - 1) * 8;
+  wire([[cx + 13.5, cy - 24.5, zt], [cx + 13.5, cy - 24.5, zt + 6], [xd - 5, cy - 28, zH - 4], [xd - 5, yH - 3, zH - 4], [xg, yH - 3, zH - 4], [xg, 1000, zH - 4]], WC.SIG, .9);
+  // 4- jumper ke bus 0 V di duct
+  wire([[cx - 13.5, cy - 24.5, zt], [cx - 13.5, cy - 24.5, zt + 6], [xd + 8, cy - 30, zH + 8]], WC.N, .9);
+});
+// N heater: busbar N -> TB genap (bundel di duct bawah)
+for (let n = 1; n <= 38; n++) { const xt = tbx(n * 2); wire([[xt, 193, RZ + 38], [xt, 230, RZ + 30], [xt, 300, RZ + 20]], WC.N, 1.9); }
+// PE heatsink
+P.HSL.forEach(h => { const x = xs_(h.xr0) - 95; wire([[x, h.y0 + 30, RZ + 20], [x - 8, h.y0 + 10, RZ + 10], [colDuct(h.tag === 'HS5' || h.tag === 'HS10' ? 4 : 0) , h.y0, RZ + 15]], WC.PE, 1.7); });
+flushWires();
+
+/* ---------- tombol ---------- */
+st.wire = true; st.cover = false;
+const tb_ = document.querySelector('.tools');
+if (tb_) {
+  [['bWire', 'Kabel 3D', true, () => { EP.wire.visible = st.wire; }, 'wire'], ['bCover', 'Tutup duct', false, () => { EP.cover.visible = st.cover; }, 'cover']].forEach(([id, t, on, fn, k]) => {
+    const b = document.createElement('button'); b.id = id; b.textContent = t; if (on) b.classList.add('on');
+    b.onclick = () => { st[k] = !st[k]; b.classList.toggle('on', st[k]); fn(); }; tb_.insertBefore(b, tb_.firstChild.nextSibling.nextSibling);
+  });
+}
+DESC.KABEL = 'Kabel terpasang, routing 3D lewat duct (gaya EPLAN Pro Panel)';
 function setDoor() { doorF[0].rotation.y = -st.t * Math.PI * .6; doorF[1].rotation.y = st.t * Math.PI * .6;
   doorB[0].rotation.y = st.tB * Math.PI * .6; doorB[1].rotation.y = -st.tB * Math.PI * .6; }
 function applyXray() { xray.forEach(m => { m.material = st.xray ? mat(C.body, .14) : mat(C.body); }); }
