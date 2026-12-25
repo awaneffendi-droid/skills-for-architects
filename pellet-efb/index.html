@@ -129,7 +129,7 @@ Motor RUN tetapi pulsa sensor hilang &gt; 3 detik = alarm <b>BELT SLIP / PUTUS</
     <div class="kpi"><div class="l">Arus ACB</div><div class="v" id="e_ia">0 <span class="u">A</span></div></div><div class="kpi" style="display:none"><div class="l">THD-I</div><div class="v" id="e_thd">0 <span class="u">%</span></div></div>
     <div class="kpi"><div class="l">Suhu minyak trafo</div><div class="v" id="e_tt">32 <span class="u">°C</span></div></div>
   </div>
-  <div class="card" style="padding:4px"><svg id="sld" viewBox="0 0 1400 620" width="100%"></svg></div><div style="color:var(--mu);font-size:11px;margin:4px 2px">Garis putus bergerak = aliran daya (makin cepat makin besar bebannya). Feeder abu-abu = mesin berhenti. Nilai dari power meter incoming (Modbus), status ACB / MCCB (kontak bantu), suhu trafo (sensor PT100 + DGPT2), status cubicle (kontak bantu LBS & trip fuse QM).</div>
+  <div class="card" style="padding:4px"><div style="display:flex;gap:8px;align-items:center;padding:4px 6px;flex-wrap:wrap"><span style="font-weight:700;color:#fff">ATS 2 SUMBER</span><button class="btn b" id="btnPLN" onclick="atsPLN()">Simulasi PLN padam</button><button class="btn" id="btnMode" onclick="atsMode()">Mode ATS: AUTO</button><span id="atsMsg" style="color:var(--mu);font-size:12px">Sumber aktif: PLN</span></div><svg id="sld" viewBox="0 0 1400 660" width="100%"></svg></div><div style="color:var(--mu);font-size:11px;margin:4px 2px">Garis putus bergerak = aliran daya (makin cepat makin besar bebannya). Feeder abu-abu = mesin berhenti. Sumber PLN dan pembangkit dipantau power meter PM1 / PM2 (Modbus). Status ACB QA / QB, interlock dan controller ATS dari kontak bantu + RS485. Semua MCCB feeder pakai motor operator: ON/OFF remote dari panel SCADA, status ON dan TRIP masuk PLC.</div>
 </section>
 <!-- ARSITEKTUR -->
 <section id="ar"><div id="arch" class="card" style="padding:6px"><svg id="arsvg" viewBox="0 0 1400 700" width="100%"></svg></div>
@@ -137,7 +137,7 @@ Motor RUN tetapi pulsa sensor hilang &gt; 3 detik = alarm <b>BELT SLIP / PUTUS</
 <tr><th>Sumber</th><th>Sinyal</th><th>Media</th></tr>
 <tr><td>Cubicle IM + QM</td><td>status LBS ON/OFF, earthing, trip fuse QM, VPIS</td><td>kabel kontrol 1,5 mm² ke modul I/O</td></tr>
 <tr><td>Trafo 2000 kVA</td><td>suhu minyak (PT100 4-20 mA), DGPT2 alarm / trip</td><td>kabel instrumen shielded</td></tr>
-<tr><td>LVMDP</td><td>power meter (V, A, kW, kWh, pf), status ACB &amp; 9 MCCB</td><td>RS-485 Modbus RTU + kontak bantu</td></tr>
+<tr><td>LVMDP</td><td>2 power meter (PLN &amp; pembangkit), controller ATS, status 2 ACB &amp; 12 MCCB, perintah ON/OFF motor operator</td><td>RS-485 Modbus RTU + kontak bantu</td></tr>
 <tr><td>Panel beban / MCC</td><td>RUN / TRIP / arus motor, VSD &amp; soft starter</td><td>Modbus RTU / TCP, kontak bantu</td></tr>
 <tr><td>Instrumen proses</td><td>zero speed belt, level bin &amp; hopper, suhu dryer, spark detector</td><td>4-20 mA / digital ke I/O remote</td></tr>
 <tr><td>Hub switch → controller → PC</td><td>semua data ke controller &amp; layar control room</td><td>Ethernet Cat6 (&lt; 90 m) / fiber optic</td></tr>
@@ -402,42 +402,108 @@ function buildMimic(){
 }
 buildMimic();
 // ---------- SLD ----------
-const FEED=[['Q1','Crusher + CV-01',['shr','cv1']],['Q2','Hammer mill 1',['hm1']],['Q3','Hammer mill 2',['hm2']],['Q4','Dryer + CV-02/03',['dry','cv2','cv3','fur']],
- ['Q5','Pellet mill 1',['pm1']],['Q6','Pellet mill 2',['pm2']],['Q7','Pellet mill 3',['pm3']],['Q8','Pellet mill 4',['pm4']],['Q9','Utilitas + bin',['bin','cv5','col','cvb','util','ups']],
- ['SP1','Space PM 5',[]],['SP2','Space PM 6',[]]];
+const FEED=[['Q1','Shredder + CV-01',['shr','cv1']],['Q2','Hammer mill 1',['hm1']],['Q3','Hammer mill 2',['hm2']],['Q4','Dryer + ID fan',['dry','cv2','cv3','fur']],
+ ['Q5','Pellet mill 1',['pm1']],['Q6','Pellet mill 2',['pm2']],['Q7','Pellet mill 3',['pm3']],['Q8','Pellet mill 4',['pm4']],['Q9','Utilitas / MCC-1',['bin','cv5','col','cvb','util','ups']],
+ ['Q10','Conveyor 100 m',['c100']],['Q11','Utilitas kantor',['kantor']],['Q12','Conveyor belt',['belt']],['SP1','Space PM 5',[]],['SP2','Space PM 6',[]]];
 const S=$('sld');
 function buildSLD(){
-  const g=S, R='#dc2028', W='#ececef', MU='#a3a3ad', LV='#ff6a6a';
+  const g=S, R='#dc2028', W='#ececef', MU='#a3a3ad', LV='#ff6a6a', GN='#f5a623';
   const ln=(pts,c,w,id,cls)=>el(g,'polyline',{points:pts,fill:'none',stroke:c,'stroke-width':w,id:id||'',class:cls||''});
-  const sw=(x,y,t,sub,id)=>{el(g,'rect',{x:x-20,y,width:40,height:34,rx:4,fill:'#26262b',stroke:'#2ecc71','stroke-width':2,id});el(g,'line',{x1:x-8,y1:y+26,x2:x+10,y2:y+8,stroke:W,'stroke-width':2});
-    el(g,'text',{x:x+30,y:y+15,fill:W,'font-size':13,'font-weight':600},t);el(g,'text',{x:x+30,y:y+30,fill:MU,'font-size':11},sub)};
-  el(g,'text',{x:20,y:28,fill:R,'font-size':15,'font-weight':700},'GARDU 20 kV → TRAFO 2000 kVA → LVMDP 3200 A → MESIN PRODUKSI');
-  el(g,'rect',{x:30,y:50,width:90,height:34,rx:4,fill:'#2a1214',stroke:R});el(g,'text',{x:75,y:72,fill:W,'font-size':13,'font-weight':700,'text-anchor':'middle'},'PLN 20 kV');
+  const sw=(x,y,t,sub,id,left)=>{el(g,'rect',{x:x-20,y,width:40,height:34,rx:4,fill:'#26262b',stroke:'#2ecc71','stroke-width':2,id});el(g,'line',{x1:x-8,y1:y+26,x2:x+10,y2:y+8,stroke:W,'stroke-width':2,id:id+'_k'});
+    const tx=left?x-30:x+30,an=left?'end':'start';el(g,'text',{x:tx,y:y+15,fill:W,'font-size':13,'font-weight':600,'text-anchor':an},t);el(g,'text',{x:tx,y:y+30,fill:MU,'font-size':11,'text-anchor':an,id:id+'_s'},sub)};
+  el(g,'text',{x:20,y:28,fill:R,'font-size':15,'font-weight':700},'2 SUMBER: PLN 20 kV → TRAFO 2000 kVA → ACB QA  |  PEMBANGKIT 400 V → ACB QB  →  LVMDP 3200 A (ATS)');
+  // --- PLN ---
+  el(g,'rect',{x:30,y:50,width:90,height:34,rx:4,fill:'#2a1214',stroke:R,id:'b_pln'});el(g,'text',{x:75,y:72,fill:W,'font-size':13,'font-weight':700,'text-anchor':'middle'},'PLN 20 kV');
   ln('75,84 75,110',R,4,'f_mv0','fl');
   sw(75,110,'SM6 IM','Incoming LBS 630 A','cb_IM'); ln('75,144 75,170',R,4,'f_mv1','fl');
-  sw(75,170,'SM6 QM','LBS + fuse 100 A','cb_QM'); ln('75,204 75,236',R,4,'f_mv2','fl');
-  el(g,'circle',{cx:75,cy:252,r:17,fill:'none',stroke:R,'stroke-width':2.5});el(g,'circle',{cx:75,cy:276,r:17,fill:'none',stroke:W,'stroke-width':2.5});
-  el(g,'text',{x:104,y:258,fill:W,'font-size':14,'font-weight':700},'TRAFO 2000 kVA');el(g,'text',{x:104,y:276,fill:MU,'font-size':11},'20/0,4 kV Dyn5 · sensor suhu PT100 + DGPT2');
-  el(g,'text',{x:104,y:294,fill:'#ffb4b4','font-size':12,id:'sl_tr'},'-- % · -- °C');
-  ln('75,293 75,330',LV,5,'f_lv0','fl');
-  sw(75,330,'ACB 4P 3200 A','Netral lewat kutub ke-4','cb_ACB');el(g,'text',{x:105,y:390,fill:'#ffb4b4','font-size':12,id:'sl_acb'},'-- A');
+  sw(75,170,'SM6 QM','LBS + fuse 100 A','cb_QM'); ln('75,204 75,228',R,4,'f_mv2','fl');
+  el(g,'circle',{cx:75,cy:244,r:16,fill:'none',stroke:R,'stroke-width':2.5});el(g,'circle',{cx:75,cy:266,r:16,fill:'none',stroke:W,'stroke-width':2.5});
+  el(g,'text',{x:102,y:248,fill:W,'font-size':13,'font-weight':700},'TRAFO 2000 kVA');el(g,'text',{x:102,y:264,fill:MU,'font-size':11},'20/0,4 kV Dyn5 · PT100 + DGPT2');
+  el(g,'text',{x:102,y:280,fill:'#ffb4b4','font-size':12,id:'sl_tr'},'-- % · -- °C');
+  ln('75,282 75,330',LV,5,'f_lv0','fl');
+  sw(75,330,'QA · ACB 4P 3200 A','PLN · motorized','cb_ACB');el(g,'text',{x:105,y:382,fill:'#ffb4b4','font-size':12,id:'sl_acb'},'-- A');
   ln('75,364 75,420',LV,5,'f_lv1','fl');
-  el(g,'line',{x1:40,y1:420,x2:1370,y2:420,stroke:R,'stroke-width':7});el(g,'text',{x:700,y:410,fill:MU,'font-size':12,'text-anchor':'middle'},'MAIN BUSBAR 400 V · 3x(120x10) Cu per fasa · 3200 A · 65 kA');
-  FEED.forEach(([f,n],i)=>{const x=200+i*106,sp=f.startsWith('SP');
+  // --- PEMBANGKIT ---
+  const GX=640;
+  el(g,'circle',{cx:GX,cy:230,r:30,fill:'#2a2312',stroke:GN,'stroke-width':3,id:'b_gen'});el(g,'text',{x:GX,y:238,fill:W,'font-size':22,'font-weight':700,'text-anchor':'middle'},'G');
+  el(g,'text',{x:GX+42,y:216,fill:W,'font-size':13,'font-weight':700},'PEMBANGKIT 400 V');el(g,'text',{x:GX+42,y:232,fill:MU,'font-size':11},'3P+N · start/stop dari ATS');
+  el(g,'text',{x:GX+42,y:250,fill:GN,'font-size':12,'font-weight':700,id:'sl_gen'},'STANDBY');
+  ln(`${GX},260 ${GX},330`,GN,5,'f_g0','fl off');
+  sw(GX,330,'QB · ACB 4P 3200 A','Pembangkit · motorized','cb_QB');el(g,'text',{x:GX+30,y:382,fill:'#ffd59a','font-size':12,id:'sl_qb'},'0 A');
+  ln(`${GX},364 ${GX},420`,GN,5,'f_g1','fl off');
+  // interlock + ATS
+  el(g,'line',{x1:100,y1:388,x2:GX-24,y2:388,stroke:'#8a8a94','stroke-width':1.5,'stroke-dasharray':'6 5'});
+  el(g,'text',{x:(100+GX)/2,y:404,fill:MU,'font-size':11,'text-anchor':'middle'},'INTERLOCK MEKANIS + LISTRIK (QA dan QB tidak bisa ON bersamaan)');
+  el(g,'rect',{x:300,y:205,width:230,height:96,rx:8,fill:'#1c1c20',stroke:'#4a4a52','stroke-width':2,id:'b_ats'});
+  el(g,'text',{x:415,y:226,fill:W,'font-size':13,'font-weight':700,'text-anchor':'middle'},'CONTROLLER ATS');
+  el(g,'text',{x:415,y:246,fill:MU,'font-size':12,'text-anchor':'middle',id:'sl_atsm'},'Mode AUTO');
+  el(g,'text',{x:415,y:268,fill:'#2ecc71','font-size':14,'font-weight':700,'text-anchor':'middle',id:'sl_atsa'},'SUMBER: PLN');
+  el(g,'text',{x:415,y:289,fill:MU,'font-size':10,'text-anchor':'middle',id:'sl_atst'},'');
+  el(g,'line',{x1:300,y1:280,x2:98,y2:386,stroke:'#55555c','stroke-width':1,'stroke-dasharray':'3 3'});el(g,'line',{x1:530,y1:280,x2:GX-22,y2:386,stroke:'#55555c','stroke-width':1,'stroke-dasharray':'3 3'});
+  el(g,'line',{x1:530,y1:240,x2:GX-30,y2:232,stroke:'#55555c','stroke-width':1,'stroke-dasharray':'3 3'});
+  // busbar + feeder
+  el(g,'line',{x1:40,y1:420,x2:1380,y2:420,stroke:R,'stroke-width':7,id:'bus'});el(g,'text',{x:930,y:410,fill:MU,'font-size':12,'text-anchor':'middle'},'MAIN BUSBAR 400 V · 2x(120x10) Cu per fasa · Ir 2500 A · 3 cell');
+  FEED.forEach(([f,n],i)=>{const x=110+i*92,sp=f.startsWith('SP');
     ln(`${x},420 ${x},470`,sp?'#55555c':LV,3,'fl_'+f,sp?'':'fl off');
     el(g,'rect',{x:x-13,y:470,width:26,height:26,rx:3,fill:'#26262b',stroke:'#6b6b75','stroke-width':2,'stroke-dasharray':sp?'4 3':'',id:'fb_'+f});
     ln(`${x},496 ${x},545`,sp?'#55555c':LV,3,'fm_'+f,sp?'':'fl off');
-    el(g,'rect',{x:x-48,y:545,width:96,height:44,rx:6,fill:sp?'#1c1c20':'#2a1214',stroke:sp?'#3a3a41':R,'stroke-dasharray':sp?'4 3':'',id:'mc_'+f});
-    el(g,'text',{x,y:563,fill:W,'font-size':11,'text-anchor':'middle','font-weight':700},f+(sp?'':' · MCCB'));
-    el(g,'text',{x,y:579,fill:MU,'font-size':10,'text-anchor':'middle'},n);
-    el(g,'text',{x,y:610,fill:'#ffb4b4','font-size':12,'text-anchor':'middle',id:'fk_'+f},sp?'future':'0 kW')});
-  el(g,'rect',{x:420,y:60,width:520,height:120,rx:8,fill:'#1c1c20',stroke:'#3a3a41'});
-  el(g,'text',{x:440,y:86,fill:W,'font-size':13,'font-weight':700},'POWER METER INCOMING (Modbus)');
-  el(g,'text',{x:440,y:112,fill:MU,'font-size':13,id:'sl_pm'},'');el(g,'text',{x:440,y:136,fill:MU,'font-size':13,id:'sl_pm2'},'');el(g,'text',{x:440,y:160,fill:MU,'font-size':13,id:'sl_pm3'},'');
-  el(g,'rect',{x:980,y:60,width:390,height:120,rx:8,fill:'#1c1c20',stroke:'#3a3a41'});
-  el(g,'text',{x:1000,y:86,fill:W,'font-size':13,'font-weight':700},'STATUS GARDU');
-  [['IM','LBS incoming'],['QM','LBS + fuse'],['ACB','ACB incoming'],['TR','Suhu trafo']].forEach(([k,t],i)=>{el(g,'circle',{cx:1010+(i%2)*190,cy:112+Math.floor(i/2)*34,r:8,fill:'#2ecc71',id:'st_'+k});
-    el(g,'text',{x:1026+(i%2)*190,y:117+Math.floor(i/2)*34,fill:MU,'font-size':12},t)});
+    el(g,'rect',{x:x-43,y:545,width:86,height:46,rx:6,fill:sp?'#1c1c20':'#2a1214',stroke:sp?'#3a3a41':R,'stroke-dasharray':sp?'4 3':'',id:'mc_'+f});
+    el(g,'text',{x,y:562,fill:W,'font-size':11,'text-anchor':'middle','font-weight':700},f+(sp?'':' · MCCB'));
+    el(g,'text',{x,y:578,fill:MU,'font-size':10,'text-anchor':'middle'},n);
+    el(g,'text',{x,y:610,fill:'#ffb4b4','font-size':12,'text-anchor':'middle',id:'fk_'+f},sp?'future':'0 kW');
+    if(!sp)el(g,'text',{x,y:628,fill:'#6b6b75','font-size':9,'text-anchor':'middle'},'MO remote')});
+  // power meter
+  el(g,'rect',{x:760,y:50,width:330,height:150,rx:8,fill:'#1c1c20',stroke:'#3a3a41'});
+  el(g,'text',{x:778,y:74,fill:W,'font-size':13,'font-weight':700},'PM1 · INCOMING PLN');
+  el(g,'text',{x:778,y:96,fill:MU,'font-size':12,id:'sl_pm'},'');el(g,'text',{x:778,y:116,fill:MU,'font-size':12,id:'sl_pm2'},'');
+  el(g,'text',{x:778,y:146,fill:W,'font-size':13,'font-weight':700},'PM2 · INCOMING PEMBANGKIT');
+  el(g,'text',{x:778,y:168,fill:MU,'font-size':12,id:'sl_pg'},'');el(g,'text',{x:778,y:188,fill:MU,'font-size':12,id:'sl_pm3'},'');
+  // status
+  el(g,'rect',{x:1105,y:50,width:280,height:290,rx:8,fill:'#1c1c20',stroke:'#3a3a41'});
+  el(g,'text',{x:1120,y:74,fill:W,'font-size':13,'font-weight':700},'STATUS SUMBER & GARDU');
+  [['PLN','Tegangan PLN 20 kV'],['GEN','Pembangkit'],['QA','ACB QA (PLN)'],['QB','ACB QB (pembangkit)'],['ATS','Controller ATS'],['IM','Cubicle IM'],['QM','Cubicle QM / fuse'],['TR','Suhu trafo']].forEach(([k,t],i)=>{
+    el(g,'circle',{cx:1124,cy:98+i*30,r:7,fill:'#2ecc71',id:'st_'+k});el(g,'text',{x:1138,y:103+i*30,fill:MU,'font-size':12},t);
+    el(g,'text',{x:1372,y:103+i*30,fill:W,'font-size':12,'font-weight':700,'text-anchor':'end',id:'sv_'+k},'')});
+  el(g,'rect',{x:270,y:120,width:340,height:30,rx:5,fill:'#3a0d10',stroke:R,id:'ban',style:'display:none'});
+  el(g,'text',{x:440,y:140,fill:'#fff','font-size':13,'font-weight':700,'text-anchor':'middle',id:'bant',class:'blink',style:'display:none'},'PLN PADAM');
+}
+// ---------- ATS 2 sumber (simulasi) ----------
+const ATS={pln:true,auto:true,qa:true,qb:false,gen:'STANDBY',src:'PLN',bus:true,t:0,phase:'',msg:''};
+function atsPLN(){ATS.pln=!ATS.pln;ATS.t=Date.now();ATS.phase=ATS.pln?'ret':'loss';$('btnPLN').textContent=ATS.pln?'Simulasi PLN padam':'Simulasi PLN normal kembali'}
+function atsMode(){ATS.auto=!ATS.auto;$('btnMode').textContent='Mode ATS: '+(ATS.auto?'AUTO':'MANUAL')}
+function atsTick(kw,kva){const dt=(Date.now()-ATS.t)/1000;ATS.msg='';
+  if(ATS.phase==='loss'){ATS.qa=false;
+    if(!ATS.auto){ATS.gen='STANDBY';ATS.msg='PLN padam · mode MANUAL, operator start pembangkit'}
+    else if(dt<4){ATS.gen='START';ATS.msg=`PLN padam · QA OPEN · start pembangkit (${(4-dt).toFixed(0)} s)`}
+    else if(dt<6){ATS.gen='RUNNING';ATS.msg='Pembangkit stabil · tunggu close QB'}
+    else{ATS.gen='RUNNING';ATS.qb=true;ATS.phase='gen'}}
+  else if(ATS.phase==='ret'){
+    if(!ATS.auto){ATS.msg='PLN kembali · mode MANUAL, operator pindah sumber'}
+    else if(dt<5){ATS.msg=`PLN kembali · cek stabil ${(5-dt).toFixed(0)} s`}
+    else if(dt<6){ATS.qb=false;ATS.msg='QB OPEN · jeda transfer'}
+    else{ATS.qb=false;ATS.qa=true;ATS.phase='cool';ATS.t=Date.now()}}
+  else if(ATS.phase==='cool'){ATS.gen=dt<8?'COOLDOWN':'STANDBY';if(dt>=8)ATS.phase=''}
+  ATS.src=ATS.qa?'PLN':ATS.qb?'PEMBANGKIT':'TIDAK ADA';ATS.bus=ATS.qa||ATS.qb;
+  const ia=ATS.bus?kva*1000/(1.732*400):0,spd=Math.max(.35,2.2-kva/900)+'s',on=(id,c)=>{const e=$(id);e.classList.toggle('off',!c);e.style.setProperty('--spd',spd)};
+  ['f_mv0','f_mv1','f_mv2'].forEach(id=>on(id,ATS.pln&&kva>20));on('f_lv0',ATS.pln&&ATS.qa&&kva>20);on('f_lv1',ATS.qa&&kva>20);on('f_g0',ATS.qb&&kva>20);on('f_g1',ATS.qb&&kva>20);
+  const cb=(id,c)=>{$(id).setAttribute('stroke',c?'#2ecc71':'#ff3b3b');$(id+'_k').setAttribute('x2',c?(+$(id).getAttribute('x')+30):(+$(id).getAttribute('x')+34));$(id+'_k').setAttribute('y2',c?(+$(id).getAttribute('y')+8):(+$(id).getAttribute('y')+18))};
+  cb('cb_ACB',ATS.qa);cb('cb_QB',ATS.qb);
+  $('cb_ACB_s').textContent='PLN · '+(ATS.qa?'CLOSE':'OPEN');$('cb_QB_s').textContent='Pembangkit · '+(ATS.qb?'CLOSE':'OPEN');
+  $('sl_acb').textContent=(ATS.qa?ia:0).toFixed(0)+' A';$('sl_qb').textContent=(ATS.qb?ia:0).toFixed(0)+' A';
+  const gc={STANDBY:'#a3a3ad',START:'#f5a623',RUNNING:'#2ecc71',COOLDOWN:'#f5a623'}[ATS.gen];$('sl_gen').textContent=ATS.gen;$('sl_gen').setAttribute('fill',gc);$('b_gen').classList.toggle('blink',ATS.gen==='START');
+  $('b_pln').setAttribute('stroke',ATS.pln?'#dc2028':'#55555c');$('b_pln').setAttribute('fill',ATS.pln?'#2a1214':'#1c1c20');
+  $('sl_atsm').textContent='Mode '+(ATS.auto?'AUTO':'MANUAL')+' · open transition';$('sl_atsa').textContent='SUMBER: '+ATS.src;$('sl_atsa').setAttribute('fill',ATS.qa?'#2ecc71':ATS.qb?'#f5a623':'#ff3b3b');$('sl_atst').textContent=ATS.msg;
+  const bad=!ATS.pln;$('ban').style.display=bad?'':'none';$('bant').style.display=bad?'':'none';$('bant').textContent=ATS.qb?'PLN PADAM · SUPLAI DARI PEMBANGKIT':'PLN PADAM';
+  $('bus').setAttribute('stroke',ATS.bus?'#dc2028':'#55555c');
+  const v=(401-kw/250);
+  $('sl_pm').textContent=ATS.pln?`V L-L = ${v.toFixed(0)} V · f = 50,0 Hz`:'V L-L = 0 V · PLN PADAM';
+  $('sl_pm2').textContent=ATS.qa?`P = ${kw.toFixed(0)} kW · S = ${kva.toFixed(0)} kVA · I = ${ia.toFixed(0)} A`:'P = 0 kW · QA OPEN';
+  $('sl_pg').textContent=ATS.gen==='STANDBY'?'V = 0 V · pembangkit standby':`V L-L = ${(ATS.gen==='START'?380:399).toFixed(0)} V · f = ${ATS.gen==='START'?'48,7':'50,0'} Hz`;
+  $('sl_pm3').textContent=ATS.qb?`P = ${kw.toFixed(0)} kW · S = ${kva.toFixed(0)} kVA · I = ${ia.toFixed(0)} A`:`Energi PLN hari ini = ${(kwhTot()).toFixed(0)} kWh`;
+  const st=(k,c,t)=>{$('st_'+k).setAttribute('fill',c);$('sv_'+k).textContent=t};
+  st('PLN',ATS.pln?'#2ecc71':'#ff3b3b',ATS.pln?'NORMAL':'PADAM');st('GEN',gc,ATS.gen);st('QA',ATS.qa?'#2ecc71':'#6b6b75',ATS.qa?'CLOSE':'OPEN');st('QB',ATS.qb?'#2ecc71':'#6b6b75',ATS.qb?'CLOSE':'OPEN');
+  st('ATS',ATS.auto?'#2ecc71':'#f5a623',(ATS.auto?'AUTO':'MANUAL')+' · '+ATS.src);st('IM','#2ecc71','CLOSE');st('QM','#2ecc71','CLOSE · fuse OK');
+  $('atsMsg').textContent='Sumber aktif: '+ATS.src+(ATS.msg?' · '+ATS.msg:'');$('e_ia').innerHTML=ia.toFixed(0)+' <span class="u">A</span>';
 }
 buildSLD();
 
@@ -551,10 +617,10 @@ function tick(){t0++;const r=id=>ST[id].st==='run';
   $('e_kw').innerHTML=kw.toFixed(0)+' <span class="u">kW</span>';$('e_pf').textContent=pf.toFixed(2);$('e_thd').innerHTML=(kw>100?6.5+1.5*Math.sin(t0/8):1.2).toFixed(1)+' <span class="u">%</span>';
   $('e_v').innerHTML=(401-kw/250+Math.sin(t0/5)).toFixed(0)+' <span class="u">V</span>';const tt=34+kva/2000*30;$('e_tt').innerHTML=tt.toFixed(0)+' <span class="u">°C</span>';
   $('sl_tr').textContent=`${(kva/2000*100).toFixed(0)} % · minyak ${tt.toFixed(0)} °C`;$('sl_acb').textContent=`${(kva*1000/(1.732*400)).toFixed(0)} A`;
-  const ia=kva*1000/(1.732*400),spd=(kva>20?Math.max(.35,2.2-kva/900):0);['f_mv0','f_mv1','f_mv2','f_lv0','f_lv1'].forEach(id=>{const e=$(id);e.classList.toggle('off',kva<=20);e.style.setProperty('--spd',spd+'s')});$('e_ia').innerHTML=ia.toFixed(0)+' <span class="u">A</span>';$('st_TR').setAttribute('fill',tt>85?'#ff3b3b':tt>75?'#f5a623':'#2ecc71');
-  $('sl_pm').textContent=`P = ${kw.toFixed(0)} kW   Q = ${(kw*0.33).toFixed(0)} kVAr   S = ${kva.toFixed(0)} kVA`;$('sl_pm2').textContent=`V L-L = ${(401-kw/250).toFixed(0)} V   f = 50,0 Hz   THD-V = 2,1 %`;$('sl_pm3').textContent=`Energi hari ini = ${(kwhTot()).toFixed(0)} kWh`;
-  FEED.forEach(([f,n,ids])=>{let p=0;ids.forEach(id=>{if(id==='util')p+=48;else if(id==='ups')p+=6;else if(ST[id]&&ST[id].st==='run')p+=EQ.find(e=>e.id===id).kw*0.8});
-    if(f.startsWith('SP')){return}$('fk_'+f).textContent=p.toFixed(0)+' kW';$('fb_'+f).setAttribute('stroke',p>0?'#2ecc71':'#6b6b75');['fl_','fm_'].forEach(k=>{const e=$(k+f);e.classList.toggle('off',!(p>0));e.style.setProperty('--spd',Math.max(.3,1.6-p/200)+'s')});kwhDay[f]=(kwhDay[f]||BASE[f]||0)+p/1800});
+  $('st_TR').setAttribute('fill',tt>85?'#ff3b3b':tt>75?'#f5a623':'#2ecc71');$('sv_TR').textContent=tt.toFixed(0)+' °C';
+  $('sl_pm').textContent=`P = ${kw.toFixed(0)} kW   Q = ${(kw*0.33).toFixed(0)} kVAr   S = ${kva.toFixed(0)} kVA`;$('sl_pm2').textContent=`V L-L = ${(401-kw/250).toFixed(0)} V   f = 50,0 Hz   THD-V = 2,1 %`;$('sl_pm3').textContent=`Energi hari ini = ${(kwhTot()).toFixed(0)} kWh`;atsTick(kw,kva);
+  FEED.forEach(([f,n,ids])=>{let p=0;ids.forEach(id=>{if(id==='util')p+=48;else if(id==='c100')p+=(ST.hm1&&ST.hm1.st==='run'?80:0);else if(id==='kantor')p+=22;else if(id==='belt')p+=(ST.pm1&&ST.pm1.st==='run'?44:0);else if(id==='ups')p+=6;else if(ST[id]&&ST[id].st==='run')p+=EQ.find(e=>e.id===id).kw*0.8});
+    if(f.startsWith('SP')){return}if(!ATS.bus)p=0;$('fk_'+f).textContent=p.toFixed(0)+' kW';$('fb_'+f).setAttribute('stroke',ATS.bus?'#2ecc71':'#ff3b3b');['fl_','fm_'].forEach(k=>{const e=$(k+f);e.classList.toggle('off',!(p>0));e.style.setProperty('--spd',Math.max(.3,1.6-p/200)+'s')});kwhDay[f]=(kwhDay[f]||BASE[f]||0)+p/1800});
   updP3({tph,boil,tout,moi,kw,kva,pf});
   // history
   hist.push([tph*10,tout,isNaN(moi)?0:moi*5,kw/10]);if(hist.length>60)hist.shift();if($('tr').classList.contains('on'))drawTrend();
@@ -563,7 +629,7 @@ function tick(){t0++;const r=id=>ST[id].st==='run';
   if(t0%37==0&&r('pm3'))addAl(2,'Pellet mill','Pellet mill 3: suhu die tinggi 78 °C');
   if(t0%53==0&&dryRun)addAl(3,'Dryer','Moisture outlet '+moi.toFixed(1)+' % (target 12-14 %)');
 }
-const BASE={Q1:360,Q2:590,Q3:580,Q4:340,Q5:470,Q6:470,Q7:460,Q8:480,Q9:500};
+const BASE={Q1:360,Q2:590,Q3:580,Q4:340,Q5:470,Q6:470,Q7:460,Q8:480,Q9:500,Q10:640,Q11:180,Q12:350};
 function kwhTot(){return Object.values(kwhDay).reduce((a,b)=>a+b,0)}
 function renderEnergy(tph,kw){const rows=FEED.filter(f=>kwhDay[f[0]]>1);const mx=Math.max(...rows.map(f=>kwhDay[f[0]]));
   $('enbars').innerHTML=rows.map(([f,n])=>`<div style="display:flex;align-items:center;gap:8px;margin:4px 0"><div style="width:150px;color:var(--mu)">${f} ${n}</div><div style="flex:1;background:#22313f"><div class="bar" style="width:${(kwhDay[f]/mx*100).toFixed(1)}%"></div></div><div style="width:80px;text-align:right">${kwhDay[f].toFixed(0)} kWh</div></div>`).join('');
