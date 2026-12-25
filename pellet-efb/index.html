@@ -803,7 +803,7 @@ function drawKwh(){KROWS=buildRows(KPER);const c=$('kwcv');if(!c||!c.clientWidth
   for(let i=0;i<=4;i++){const y=T+(B-T)*i/4;x.beginPath();x.moveTo(L,y);x.lineTo(Rr,y);x.stroke();x.fillText(fN(mx*(1-i/4)),4,y+4)}
   x.fillText('kWh',L+4,T+10);x.textAlign='left';
   KROWS.forEach((r,i)=>{const x0=L+i*bw+bw*.15,ww=bw*.7;let y=B;[[r.lwbp,'#8a8a94'],[r.wbp,'#dc2028'],[r.gen,'#f5a623']].forEach(([v,col])=>{const hh=(B-T)*v/mx;x.fillStyle=col;x.fillRect(x0,y-hh,ww,hh);y-=hh});
-    if(n<=31||i%2===0){x.save();x.fillStyle='#a3a3ad';x.translate(x0+ww/2,B+12);x.textAlign='center';x.fillText(r.label,0,0);x.restore()}});
+    const stp=Math.max(1,Math.ceil(n*34/Math.max(200,w-80)));if(i%stp===0){x.save();x.fillStyle='#a3a3ad';x.translate(x0+ww/2,B+12);x.textAlign='center';x.fillText(r.label,0,0);x.restore()}});
   // garis biaya
   x.strokeStyle='#3fa9f5';x.lineWidth=2;x.beginPath();KROWS.forEach((r,i)=>{const px=L+i*bw+bw/2,py=B-(B-T)*r.rp/mr;i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke();
   // cos phi (skala kanan 0.75-1.0)
@@ -848,7 +848,45 @@ setInterval(()=>{const r=kwKPI();const low=r.pf<KP.pfmin;pfLow=low?pfLow+1:0;
 // ---------- mode layar penuh TV (fit on screen) ----------
 (function(){const st=document.createElement('style');st.textContent='.foot{display:none}#p3>div[style*="font-size:11px"]{display:none}main>section.on{margin-left:auto;margin-right:auto}#ar.on{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:8px;align-items:start}#ar>.row{display:flex;flex-direction:column;gap:8px;margin:0}#ar>.row>.card{margin:0}#ar table{font-size:11px}#ar table td,#ar table th{padding:3px 5px}';document.head.appendChild(st);
  function rd(){if(typeof drawKwh==='function'&&$('kwh')&&$('kwh').classList.contains('on'))drawKwh();if(typeof drawTrend==='function'&&$('tr')&&$('tr').classList.contains('on'))drawTrend()}
- function fit(){const sec=document.querySelector('main>section.on');document.querySelectorAll('main>section').forEach(x=>x.style.maxWidth='');
+ const mst=document.createElement('style');mst.textContent=`
+body.mob header{flex-wrap:wrap!important;gap:5px 6px!important;padding:6px 8px!important}
+body.mob header .logo{height:30px;width:auto}
+body.mob header>div:not(.mscroll){flex:1 1 calc(100% - 50px);min-width:0}
+body.mob header .t{font-size:13px!important;line-height:1.25}
+body.mob header .s{display:none}
+body.mob header .sp{display:none}
+body.mob header #clock,body.mob header .pill.ok:not(#conn):not(#alpill){display:none!important}
+body.mob header .pill{font-size:10.5px!important;padding:2px 7px!important;white-space:nowrap}
+body.mob nav button{padding:9px 11px;white-space:nowrap}
+body.mob main{padding:6px!important}
+body.mob .kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important}
+body.mob .kpi .v{font-size:19px}
+body.mob .mscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:6px}
+body.mob .mscroll>svg,body.mob .mscroll>#p3wrap{min-width:1050px}
+body.mob .mhint{display:block!important;color:var(--mu);font-size:11px;margin:3px 2px}
+body.mob .row{flex-direction:column}
+body.mob .row>.card{min-width:0!important;flex:1 1 auto!important}
+body.mob .card{max-width:100%;box-sizing:border-box;min-width:0}
+body.mob #kwh .row>.card{width:100%}
+body.mob table{display:block;overflow-x:auto;white-space:nowrap}
+body.mob #ar.on{display:block}
+body.mob #ar>.row{margin-top:8px}
+body.mob #p3bar #p3ctl{margin-left:0}
+body.mob #p3bar #p3title{white-space:normal;font-size:12px}
+body.mob #kwh [style*="flex:0 0 330px"]{flex:1 1 100%!important}
+body.mob #kwh > div{flex-wrap:wrap}
+body.mob .foot{display:block}
+body.mob #p3>div[style*="font-size:11px"]{display:block}
+.mhint{display:none}`;document.head.appendChild(mst);
+ let wrapped=false;
+ function wrapWide(){if(wrapped)return;wrapped=true;
+  ['sld','mimic','archsvg'].forEach(id=>{});
+  const tg=[...document.querySelectorAll('#el svg#sld,#ov svg#mimic,#ar #arch>svg')];const w3=document.getElementById('p3wrap');if(w3)tg.push(w3);
+  tg.forEach(e=>{const d=document.createElement('div');d.className='mscroll';e.parentNode.insertBefore(d,e);d.appendChild(e);
+   const h=document.createElement('div');h.className='mhint';h.textContent='↔ geser ke samping untuk melihat seluruh diagram';d.after(h)})}
+ const isMob=()=>innerWidth<1000;
+ function fit(){if(isMob()){wrapWide();document.body.classList.add('mob');document.body.style.zoom='';document.querySelectorAll('main>section').forEach(x=>x.style.maxWidth='');rd();return}
+  document.body.classList.remove('mob');const sec=document.querySelector('main>section.on');document.querySelectorAll('main>section').forEach(x=>x.style.maxWidth='');
   let z=Math.max(.6,Math.min(1.3,innerWidth/1920));document.body.style.zoom=z;
   const over=()=>document.body.scrollHeight*z>innerHeight-2;
   if(sec&&over()){let lo=innerWidth/z*.35,hi=sec.clientWidth;for(let i=0;i<14;i++){const m=(lo+hi)/2;sec.style.maxWidth=m+'px';rd();if(over())hi=m;else lo=m}sec.style.maxWidth=lo+'px';rd()}
