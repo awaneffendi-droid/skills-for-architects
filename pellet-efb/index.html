@@ -406,99 +406,137 @@ const FEED=[['Q1','Shredder + CV-01',['shr','cv1']],['Q2','Hammer mill 1',['hm1'
  ['Q5','Pellet mill 1',['pm1']],['Q6','Pellet mill 2',['pm2']],['Q7','Pellet mill 3',['pm3']],['Q8','Pellet mill 4',['pm4']],['Q9','Utilitas / MCC-1',['bin','cv5','col','cvb','util','ups']],
  ['Q10','Conveyor 100 m',['c100']],['Q11','Utilitas kantor',['kantor']],['Q12','Conveyor belt',['belt']],['SP1','Space PM 5',[]],['SP2','Space PM 6',[]]];
 const S=$('sld');
+const C_MV='#dc2028',C_LV='#ff6a6a',C_GN='#f5a623',C_OFF='#4a4a52',C_W='#ececef',C_MU='#a3a3ad';
+// segmen kabel: garis dasar (warna = bertegangan / abu = mati) + garis putus bergerak (aliran daya)
+function seg(g,pts,id,col,w){el(g,'polyline',{points:pts,fill:'none',stroke:col,'stroke-width':w,id:'b_'+id,'data-c':col,'stroke-linecap':'square'});
+  el(g,'polyline',{points:pts,fill:'none',stroke:'#ffffff','stroke-width':Math.max(1.5,w-3),'stroke-opacity':.75,id,class:'fl off'})}
+// simbol IEC 60617: breaker (x di kontak tetap), LBS (lingkaran kecil), fuse, trafo, generator, CT
+function symCB(g,x,y,id,kind){const t=y+8,b=y+40;
+  el(g,'line',{x1:x,y1:y,x2:x,y2:t,stroke:C_W,'stroke-width':2.5,id:id+'_t'});el(g,'line',{x1:x,y1:b,x2:x,y2:b+6,stroke:C_W,'stroke-width':2.5,id:id+'_b'});
+  if(kind==='lbs')el(g,'circle',{cx:x,cy:t,r:3.5,fill:'#17171a',stroke:C_W,'stroke-width':2});
+  else{el(g,'line',{x1:x-6,y1:t-6,x2:x+6,y2:t+6,stroke:C_W,'stroke-width':2.5});el(g,'line',{x1:x-6,y1:t+6,x2:x+6,y2:t-6,stroke:C_W,'stroke-width':2.5})}
+  el(g,'line',{x1:x,y1:b,x2:x,y2:t+1,stroke:'#2ecc71','stroke-width':3.5,'stroke-linecap':'round',id:id+'_k'});
+  el(g,'circle',{cx:x,cy:b,r:2.5,fill:C_W});
+  el(g,'rect',{x:x-24,y:y-4,width:48,height:54,fill:'transparent',stroke:'none',id})}
+function symFuse(g,x,y){el(g,'rect',{x:x-6,y,width:12,height:24,fill:'#17171a',stroke:C_W,'stroke-width':2});el(g,'line',{x1:x,y1:y,x2:x,y2:y+24,stroke:C_W,'stroke-width':1.5})}
+function symCT(g,x,y,lab,left){el(g,'circle',{cx:x,cy:y,r:7,fill:'none',stroke:C_W,'stroke-width':1.8});el(g,'line',{x1:x+7,y1:y,x2:x+22,y2:y,stroke:C_MU,'stroke-width':1.2,'stroke-dasharray':'3 2'});
+  el(g,'rect',{x:x+22,y:y-9,width:34,height:18,rx:2,fill:'#1c1c20',stroke:C_MU});el(g,'text',{x:x+39,y:y+4,fill:C_W,'font-size':10,'text-anchor':'middle','font-weight':700},lab)}
+function lbl(g,x,y,lines,anchor){lines.forEach((t,i)=>el(g,'text',{x,y:y+i*15,fill:i?C_MU:C_W,'font-size':i?11:13,'font-weight':i?400:700,'text-anchor':anchor||'start',id:typeof t==='object'?t[1]:''},typeof t==='object'?t[0]:t))}
 function buildSLD(){
-  const g=S, R='#dc2028', W='#ececef', MU='#a3a3ad', LV='#ff6a6a', GN='#f5a623';
-  const ln=(pts,c,w,id,cls)=>el(g,'polyline',{points:pts,fill:'none',stroke:c,'stroke-width':w,id:id||'',class:cls||''});
-  const sw=(x,y,t,sub,id,left)=>{el(g,'rect',{x:x-20,y,width:40,height:34,rx:4,fill:'#26262b',stroke:'#2ecc71','stroke-width':2,id});el(g,'line',{x1:x-8,y1:y+26,x2:x+10,y2:y+8,stroke:W,'stroke-width':2,id:id+'_k'});
-    const tx=left?x-30:x+30,an=left?'end':'start';el(g,'text',{x:tx,y:y+15,fill:W,'font-size':13,'font-weight':600,'text-anchor':an},t);el(g,'text',{x:tx,y:y+30,fill:MU,'font-size':11,'text-anchor':an,id:id+'_s'},sub)};
-  el(g,'text',{x:20,y:28,fill:R,'font-size':15,'font-weight':700},'2 SUMBER: PLN 20 kV → TRAFO 2000 kVA → ACB QA  |  PEMBANGKIT 400 V → ACB QB  →  LVMDP 3200 A (ATS)');
-  // --- PLN ---
-  el(g,'rect',{x:30,y:50,width:90,height:34,rx:4,fill:'#2a1214',stroke:R,id:'b_pln'});el(g,'text',{x:75,y:72,fill:W,'font-size':13,'font-weight':700,'text-anchor':'middle'},'PLN 20 kV');
-  ln('75,84 75,110',R,4,'f_mv0','fl');
-  sw(75,110,'SM6 IM','Incoming LBS 630 A','cb_IM'); ln('75,144 75,170',R,4,'f_mv1','fl');
-  sw(75,170,'SM6 QM','LBS + fuse 100 A','cb_QM'); ln('75,204 75,228',R,4,'f_mv2','fl');
-  el(g,'circle',{cx:75,cy:244,r:16,fill:'none',stroke:R,'stroke-width':2.5});el(g,'circle',{cx:75,cy:266,r:16,fill:'none',stroke:W,'stroke-width':2.5});
-  el(g,'text',{x:102,y:248,fill:W,'font-size':13,'font-weight':700},'TRAFO 2000 kVA');el(g,'text',{x:102,y:264,fill:MU,'font-size':11},'20/0,4 kV Dyn5 · PT100 + DGPT2');
-  el(g,'text',{x:102,y:280,fill:'#ffb4b4','font-size':12,id:'sl_tr'},'-- % · -- °C');
-  ln('75,282 75,330',LV,5,'f_lv0','fl');
-  sw(75,330,'QA · ACB 4P 3200 A','PLN · motorized','cb_ACB');el(g,'text',{x:105,y:382,fill:'#ffb4b4','font-size':12,id:'sl_acb'},'-- A');
-  ln('75,364 75,420',LV,5,'f_lv1','fl');
-  // --- PEMBANGKIT ---
-  const GX=640;
-  el(g,'circle',{cx:GX,cy:230,r:30,fill:'#2a2312',stroke:GN,'stroke-width':3,id:'b_gen'});el(g,'text',{x:GX,y:238,fill:W,'font-size':22,'font-weight':700,'text-anchor':'middle'},'G');
-  el(g,'text',{x:GX+42,y:216,fill:W,'font-size':13,'font-weight':700},'PEMBANGKIT 400 V');el(g,'text',{x:GX+42,y:232,fill:MU,'font-size':11},'3P+N · start/stop dari ATS');
-  el(g,'text',{x:GX+42,y:250,fill:GN,'font-size':12,'font-weight':700,id:'sl_gen'},'STANDBY');
-  ln(`${GX},260 ${GX},330`,GN,5,'f_g0','fl off');
-  sw(GX,330,'QB · ACB 4P 3200 A','Pembangkit · motorized','cb_QB');el(g,'text',{x:GX+30,y:382,fill:'#ffd59a','font-size':12,id:'sl_qb'},'0 A');
-  ln(`${GX},364 ${GX},420`,GN,5,'f_g1','fl off');
-  // interlock + ATS
-  el(g,'line',{x1:100,y1:388,x2:GX-24,y2:388,stroke:'#8a8a94','stroke-width':1.5,'stroke-dasharray':'6 5'});
-  el(g,'text',{x:(100+GX)/2,y:404,fill:MU,'font-size':11,'text-anchor':'middle'},'INTERLOCK MEKANIS + LISTRIK (QA dan QB tidak bisa ON bersamaan)');
-  el(g,'rect',{x:300,y:205,width:230,height:96,rx:8,fill:'#1c1c20',stroke:'#4a4a52','stroke-width':2,id:'b_ats'});
-  el(g,'text',{x:415,y:226,fill:W,'font-size':13,'font-weight':700,'text-anchor':'middle'},'CONTROLLER ATS');
-  el(g,'text',{x:415,y:246,fill:MU,'font-size':12,'text-anchor':'middle',id:'sl_atsm'},'Mode AUTO');
-  el(g,'text',{x:415,y:268,fill:'#2ecc71','font-size':14,'font-weight':700,'text-anchor':'middle',id:'sl_atsa'},'SUMBER: PLN');
-  el(g,'text',{x:415,y:289,fill:MU,'font-size':10,'text-anchor':'middle',id:'sl_atst'},'');
-  el(g,'line',{x1:300,y1:280,x2:98,y2:386,stroke:'#55555c','stroke-width':1,'stroke-dasharray':'3 3'});el(g,'line',{x1:530,y1:280,x2:GX-22,y2:386,stroke:'#55555c','stroke-width':1,'stroke-dasharray':'3 3'});
-  el(g,'line',{x1:530,y1:240,x2:GX-30,y2:232,stroke:'#55555c','stroke-width':1,'stroke-dasharray':'3 3'});
-  // busbar + feeder
-  el(g,'line',{x1:40,y1:420,x2:1380,y2:420,stroke:R,'stroke-width':7,id:'bus'});el(g,'text',{x:930,y:410,fill:MU,'font-size':12,'text-anchor':'middle'},'MAIN BUSBAR 400 V · 2x(120x10) Cu per fasa · Ir 2500 A · 3 cell');
-  FEED.forEach(([f,n],i)=>{const x=110+i*92,sp=f.startsWith('SP');
-    ln(`${x},420 ${x},470`,sp?'#55555c':LV,3,'fl_'+f,sp?'':'fl off');
-    el(g,'rect',{x:x-13,y:470,width:26,height:26,rx:3,fill:'#26262b',stroke:'#6b6b75','stroke-width':2,'stroke-dasharray':sp?'4 3':'',id:'fb_'+f});
-    ln(`${x},496 ${x},545`,sp?'#55555c':LV,3,'fm_'+f,sp?'':'fl off');
-    el(g,'rect',{x:x-43,y:545,width:86,height:46,rx:6,fill:sp?'#1c1c20':'#2a1214',stroke:sp?'#3a3a41':R,'stroke-dasharray':sp?'4 3':'',id:'mc_'+f});
-    el(g,'text',{x,y:562,fill:W,'font-size':11,'text-anchor':'middle','font-weight':700},f+(sp?'':' · MCCB'));
-    el(g,'text',{x,y:578,fill:MU,'font-size':10,'text-anchor':'middle'},n);
-    el(g,'text',{x,y:610,fill:'#ffb4b4','font-size':12,'text-anchor':'middle',id:'fk_'+f},sp?'future':'0 kW');
-    if(!sp)el(g,'text',{x,y:628,fill:'#6b6b75','font-size':9,'text-anchor':'middle'},'MO remote')});
-  // power meter
-  el(g,'rect',{x:760,y:50,width:330,height:150,rx:8,fill:'#1c1c20',stroke:'#3a3a41'});
-  el(g,'text',{x:778,y:74,fill:W,'font-size':13,'font-weight':700},'PM1 · INCOMING PLN');
-  el(g,'text',{x:778,y:96,fill:MU,'font-size':12,id:'sl_pm'},'');el(g,'text',{x:778,y:116,fill:MU,'font-size':12,id:'sl_pm2'},'');
-  el(g,'text',{x:778,y:146,fill:W,'font-size':13,'font-weight':700},'PM2 · INCOMING PEMBANGKIT');
-  el(g,'text',{x:778,y:168,fill:MU,'font-size':12,id:'sl_pg'},'');el(g,'text',{x:778,y:188,fill:MU,'font-size':12,id:'sl_pm3'},'');
-  // status
-  el(g,'rect',{x:1105,y:50,width:280,height:290,rx:8,fill:'#1c1c20',stroke:'#3a3a41'});
-  el(g,'text',{x:1120,y:74,fill:W,'font-size':13,'font-weight':700},'STATUS SUMBER & GARDU');
+  const g=S;
+  el(g,'text',{x:20,y:28,fill:C_MV,'font-size':15,'font-weight':700},'SINGLE LINE DIAGRAM · INCOMING 2 SUMBER (ATS) · LVMDP 3200 A');
+  // ---------------- PLN (kolom x=230, label kiri) ----------------
+  const X=230, LX=205;
+  el(g,'text',{x:X,y:52,fill:C_W,'font-size':13,'font-weight':700,'text-anchor':'middle',id:'t_pln'},'PLN 20 kV');
+  el(g,'polygon',{points:`${X-7},58 ${X+7},58 ${X},68`,fill:C_MV,id:'b_pln'});
+  seg(g,`${X},68 ${X},96`,'f_mv0',C_MV,4);
+  symCB(g,X,96,'cb_IM','lbs');lbl(g,LX,112,['IM',['LBS 630 A · CLOSE','cb_IM_s']],'end');
+  seg(g,`${X},142 ${X},150`,'f_mv1',C_MV,4);
+  symCB(g,X,150,'cb_QM','lbs');symFuse(g,X,198);lbl(g,LX,170,['QM',['LBS + fuse 100 A','cb_QM_s']],'end');
+  seg(g,`${X},222 ${X},236`,'f_mv2',C_MV,4);
+  el(g,'circle',{cx:X,cy:252,r:16,fill:'none',stroke:C_MV,'stroke-width':2.5,id:'tr1'});el(g,'circle',{cx:X,cy:274,r:16,fill:'none',stroke:C_W,'stroke-width':2.5});
+  lbl(g,LX,252,['TRAFO 2000 kVA','20/0,4 kV · Dyn5 · uk 6%']);g.lastChild.setAttribute('text-anchor','end');g.lastChild.previousSibling.setAttribute('text-anchor','end');
+  el(g,'text',{x:LX,y:282,fill:'#ffb4b4','font-size':11,'text-anchor':'end',id:'sl_tr'},'');
+  seg(g,`${X},290 ${X},322`,'f_lv0',C_LV,5);
+  symCT(g,X,302,'PM1');
+  symCB(g,X,322,'cb_ACB','cb');lbl(g,LX,336,['QA',['ACB 4P 3200 A','cb_ACB_s']],'end');
+  el(g,'text',{x:LX,y:367,fill:'#ffb4b4','font-size':12,'text-anchor':'end','font-weight':700,id:'sl_acb'},'0 A');
+  seg(g,`${X},368 ${X},430`,'f_lv1',C_LV,5);
+  // ---------------- PEMBANGKIT (kolom x=600, label kanan) ----------------
+  const GX=600, GL=628;
+  el(g,'text',{x:GX,y:52,fill:C_W,'font-size':13,'font-weight':700,'text-anchor':'middle'},'PEMBANGKIT');
+  el(g,'text',{x:GX,y:68,fill:C_MU,'font-size':11,'text-anchor':'middle'},'400 V 3P+N · by others');
+  el(g,'circle',{cx:GX,cy:244,r:26,fill:'#17171a',stroke:C_GN,'stroke-width':3,id:'b_gen'});
+  el(g,'text',{x:GX,y:244,fill:C_W,'font-size':18,'font-weight':700,'text-anchor':'middle'},'G');
+  el(g,'path',{d:`M${GX-9},${256} q4.5,-6 9,0 t9,0`,fill:'none',stroke:C_W,'stroke-width':1.8});
+  lbl(g,GL,232,['GENSET','start / stop dari ATS']);el(g,'text',{x:GL,y:264,fill:C_GN,'font-size':12,'font-weight':700,id:'sl_gen'},'STANDBY');
+  seg(g,`${GX},270 ${GX},322`,'f_g0',C_GN,5);
+  symCT(g,GX,296,'PM2');
+  symCB(g,GX,322,'cb_QB','cb');lbl(g,GL,336,['QB',['ACB 4P 3200 A','cb_QB_s']]);
+  el(g,'text',{x:GL,y:367,fill:'#ffd59a','font-size':12,'font-weight':700,id:'sl_qb'},'0 A');
+  seg(g,`${GX},368 ${GX},430`,'f_g1',C_GN,5);
+  // ---------------- ATS controller + interlock ----------------
+  el(g,'rect',{x:305,y:300,width:220,height:80,rx:4,fill:'#1c1c20',stroke:'#6b6b75','stroke-width':1.5,id:'b_ats'});
+  el(g,'rect',{x:305,y:300,width:220,height:20,rx:4,fill:'#2a2a30'});
+  el(g,'text',{x:415,y:314,fill:C_W,'font-size':11,'font-weight':700,'text-anchor':'middle'},'ATS CONTROLLER');
+  el(g,'text',{x:415,y:338,fill:C_MU,'font-size':11,'text-anchor':'middle',id:'sl_atsm'},'AUTO');
+  el(g,'text',{x:415,y:358,fill:'#2ecc71','font-size':13,'font-weight':700,'text-anchor':'middle',id:'sl_atsa'},'SUMBER: PLN');
+  el(g,'text',{x:415,y:374,fill:C_MU,'font-size':9.5,'text-anchor':'middle',id:'sl_atst'},'');
+  // jalur kontrol ATS -> QA / QB / genset (putus-putus, ortogonal)
+  const ctl=(p)=>el(g,'polyline',{points:p,fill:'none',stroke:'#8a8a94','stroke-width':1.2,'stroke-dasharray':'4 3'});
+  ctl(`305,345 ${X+26},345`);ctl(`525,345 ${GX-26},345`);ctl(`470,300 470,244 ${GX-26},244`);
+  el(g,'text',{x:478,y:238,fill:C_MU,'font-size':9},'start/stop');
+  // interlock mekanis + listrik antara QA - QB
+  el(g,'polyline',{points:`${X+4},396 ${X+4},400 ${GX-4},400 ${GX-4},396`,fill:'none',stroke:'#c9c9d1','stroke-width':1.5,'stroke-dasharray':'8 4'});
+  el(g,'text',{x:415,y:414,fill:C_MU,'font-size':10,'text-anchor':'middle'},'INTERLOCK MEKANIS + LISTRIK QA / QB');
+  // banner
+  el(g,'rect',{x:300,y:110,width:240,height:30,rx:4,fill:'#3a0d10',stroke:C_MV,id:'ban',style:'display:none'});
+  el(g,'text',{x:420,y:130,fill:'#fff','font-size':12,'font-weight':700,'text-anchor':'middle',id:'bant',style:'display:none'},'PLN PADAM');
+  // ---------------- busbar + feeder ----------------
+  el(g,'line',{x1:40,y1:430,x2:1380,y2:430,stroke:C_MV,'stroke-width':7,id:'bus'});
+  el(g,'text',{x:1380,y:420,fill:C_MU,'font-size':11,'text-anchor':'end'},'MAIN BUSBAR 400 V · 2x(120x10) Cu/fasa + N · Ir 2500 A');
+  FEED.forEach(([f,n],i)=>{const x=110+i*92,sp=f.startsWith('SP'),y0=430;
+    el(g,'line',{x1:x,y1:y0,x2:x,y2:y0+30,stroke:sp?'#55555c':C_LV,'stroke-width':3,id:'fl_'+f,class:sp?'':'fl off'});
+    if(sp){el(g,'rect',{x:x-12,y:y0+30,width:24,height:40,fill:'none',stroke:'#55555c','stroke-dasharray':'4 3'})}
+    else symCB(g,x,y0+30,'fb_'+f,'cb');
+    el(g,'line',{x1:x,y1:y0+76,x2:x,y2:y0+115,stroke:sp?'#55555c':C_LV,'stroke-width':3,id:'fm_'+f,class:sp?'':'fl off'});
+    el(g,'polygon',{points:`${x-5},${y0+113} ${x+5},${y0+113} ${x},${y0+121}`,fill:sp?'#55555c':C_LV});
+    el(g,'rect',{x:x-43,y:y0+124,width:86,height:42,rx:4,fill:sp?'#1c1c20':'#221416',stroke:sp?'#3a3a41':'#5a2a2e','stroke-dasharray':sp?'4 3':'',id:'mc_'+f});
+    el(g,'text',{x,y:y0+140,fill:C_W,'font-size':11,'text-anchor':'middle','font-weight':700},f+(sp?'':' · MCCB'));
+    el(g,'text',{x,y:y0+156,fill:C_MU,'font-size':10,'text-anchor':'middle'},n);
+    el(g,'text',{x,y:y0+186,fill:'#ffb4b4','font-size':12,'text-anchor':'middle',id:'fk_'+f},sp?'future':'0 kW');
+    if(!sp)el(g,'text',{x,y:y0+202,fill:'#6b6b75','font-size':9,'text-anchor':'middle'},'MO remote')});
+  // ---------------- power meter ----------------
+  el(g,'rect',{x:760,y:50,width:330,height:150,rx:6,fill:'#1c1c20',stroke:'#3a3a41'});
+  el(g,'text',{x:778,y:74,fill:C_W,'font-size':13,'font-weight':700},'PM1 · INCOMING PLN');
+  el(g,'text',{x:778,y:96,fill:C_MU,'font-size':12,id:'sl_pm'},'');el(g,'text',{x:778,y:116,fill:C_MU,'font-size':12,id:'sl_pm2'},'');
+  el(g,'text',{x:778,y:146,fill:C_W,'font-size':13,'font-weight':700},'PM2 · INCOMING PEMBANGKIT');
+  el(g,'text',{x:778,y:168,fill:C_MU,'font-size':12,id:'sl_pg'},'');el(g,'text',{x:778,y:188,fill:C_MU,'font-size':12,id:'sl_pm3'},'');
+  // ---------------- status ----------------
+  el(g,'rect',{x:1105,y:50,width:280,height:290,rx:6,fill:'#1c1c20',stroke:'#3a3a41'});
+  el(g,'text',{x:1120,y:74,fill:C_W,'font-size':13,'font-weight':700},'STATUS SUMBER & GARDU');
   [['PLN','Tegangan PLN 20 kV'],['GEN','Pembangkit'],['QA','ACB QA (PLN)'],['QB','ACB QB (pembangkit)'],['ATS','Controller ATS'],['IM','Cubicle IM'],['QM','Cubicle QM / fuse'],['TR','Suhu trafo']].forEach(([k,t],i)=>{
-    el(g,'circle',{cx:1124,cy:98+i*30,r:7,fill:'#2ecc71',id:'st_'+k});el(g,'text',{x:1138,y:103+i*30,fill:MU,'font-size':12},t);
-    el(g,'text',{x:1372,y:103+i*30,fill:W,'font-size':12,'font-weight':700,'text-anchor':'end',id:'sv_'+k},'')});
-  el(g,'rect',{x:270,y:120,width:340,height:30,rx:5,fill:'#3a0d10',stroke:R,id:'ban',style:'display:none'});
-  el(g,'text',{x:440,y:140,fill:'#fff','font-size':13,'font-weight':700,'text-anchor':'middle',id:'bant',class:'blink',style:'display:none'},'PLN PADAM');
+    el(g,'circle',{cx:1124,cy:98+i*30,r:7,fill:'#2ecc71',id:'st_'+k});el(g,'text',{x:1138,y:103+i*30,fill:C_MU,'font-size':12},t);
+    el(g,'text',{x:1372,y:103+i*30,fill:C_W,'font-size':12,'font-weight':700,'text-anchor':'end',id:'sv_'+k},'')});
+  [['Simbol IEC 60617 · garis warna = bertegangan, abu = padam',0],['Garis putih bergerak = aliran daya',1],['Breaker hijau tegak = CLOSE · merah miring = OPEN',2]].forEach(([t,i])=>el(g,'text',{x:760,y:224+i*15,fill:C_MU,'font-size':10},t));
 }
 // ---------- ATS 2 sumber (simulasi) ----------
 const ATS={pln:true,auto:true,qa:true,qb:false,gen:'STANDBY',src:'PLN',bus:true,t:0,phase:'',msg:''};
 function atsPLN(){ATS.pln=!ATS.pln;ATS.t=Date.now();ATS.phase=ATS.pln?'ret':'loss';$('btnPLN').textContent=ATS.pln?'Simulasi PLN padam':'Simulasi PLN normal kembali'}
 function atsMode(){ATS.auto=!ATS.auto;$('btnMode').textContent='Mode ATS: '+(ATS.auto?'AUTO':'MANUAL')}
+function setCB(id,closed,ener){const k=$(id+'_k'),x=+k.getAttribute('x1'),b=+k.getAttribute('y1');
+  k.setAttribute('x2',closed?x:x-15);k.setAttribute('y2',closed?b-31:b-27);k.setAttribute('stroke',closed?'#2ecc71':'#ff3b3b')}
+function energ(id,on,flow,spd){const b=$('b_'+id);b.setAttribute('stroke',on?b.dataset.c:C_OFF);const e=$(id);e.classList.toggle('off',!flow);e.style.setProperty('--spd',spd);e.style.display=flow?'':'none'}
 function atsTick(kw,kva){const dt=(Date.now()-ATS.t)/1000;ATS.msg='';
   if(ATS.phase==='loss'){ATS.qa=false;
-    if(!ATS.auto){ATS.gen='STANDBY';ATS.msg='PLN padam · mode MANUAL, operator start pembangkit'}
-    else if(dt<4){ATS.gen='START';ATS.msg=`PLN padam · QA OPEN · start pembangkit (${(4-dt).toFixed(0)} s)`}
-    else if(dt<6){ATS.gen='RUNNING';ATS.msg='Pembangkit stabil · tunggu close QB'}
+    if(!ATS.auto){ATS.gen='STANDBY';ATS.msg='PLN padam · MANUAL: operator start genset'}
+    else if(dt<4){ATS.gen='START';ATS.msg=`QA OPEN · start genset ${(4-dt).toFixed(0)} s`}
+    else if(dt<6){ATS.gen='RUNNING';ATS.msg='genset stabil · close QB'}
     else{ATS.gen='RUNNING';ATS.qb=true;ATS.phase='gen'}}
   else if(ATS.phase==='ret'){
-    if(!ATS.auto){ATS.msg='PLN kembali · mode MANUAL, operator pindah sumber'}
+    if(!ATS.auto){ATS.msg='PLN kembali · MANUAL'}
     else if(dt<5){ATS.msg=`PLN kembali · cek stabil ${(5-dt).toFixed(0)} s`}
     else if(dt<6){ATS.qb=false;ATS.msg='QB OPEN · jeda transfer'}
     else{ATS.qb=false;ATS.qa=true;ATS.phase='cool';ATS.t=Date.now()}}
   else if(ATS.phase==='cool'){ATS.gen=dt<8?'COOLDOWN':'STANDBY';if(dt>=8)ATS.phase=''}
   ATS.src=ATS.qa?'PLN':ATS.qb?'PEMBANGKIT':'TIDAK ADA';ATS.bus=ATS.qa||ATS.qb;
-  const ia=ATS.bus?kva*1000/(1.732*400):0,spd=Math.max(.35,2.2-kva/900)+'s',on=(id,c)=>{const e=$(id);e.classList.toggle('off',!c);e.style.setProperty('--spd',spd)};
-  ['f_mv0','f_mv1','f_mv2'].forEach(id=>on(id,ATS.pln&&kva>20));on('f_lv0',ATS.pln&&ATS.qa&&kva>20);on('f_lv1',ATS.qa&&kva>20);on('f_g0',ATS.qb&&kva>20);on('f_g1',ATS.qb&&kva>20);
-  const cb=(id,c)=>{$(id).setAttribute('stroke',c?'#2ecc71':'#ff3b3b');$(id+'_k').setAttribute('x2',c?(+$(id).getAttribute('x')+30):(+$(id).getAttribute('x')+34));$(id+'_k').setAttribute('y2',c?(+$(id).getAttribute('y')+8):(+$(id).getAttribute('y')+18))};
-  cb('cb_ACB',ATS.qa);cb('cb_QB',ATS.qb);
-  $('cb_ACB_s').textContent='PLN · '+(ATS.qa?'CLOSE':'OPEN');$('cb_QB_s').textContent='Pembangkit · '+(ATS.qb?'CLOSE':'OPEN');
+  const ia=ATS.bus?kva*1000/(1.732*400):0,spd=Math.max(.35,2.2-kva/900)+'s',ld=kva>20,genV=ATS.gen==='RUNNING'||ATS.gen==='START'||ATS.gen==='COOLDOWN';
+  ['f_mv0','f_mv1','f_mv2'].forEach(id=>energ(id,ATS.pln,ATS.pln&&ATS.qa&&ld,spd));energ('f_lv0',ATS.pln,ATS.pln&&ATS.qa&&ld,spd);energ('f_lv1',ATS.bus,ATS.qa&&ld,spd);
+  energ('f_g0',genV,ATS.qb&&ld,spd);energ('f_g1',ATS.bus,ATS.qb&&ld,spd);
+  setCB('cb_IM',true);setCB('cb_QM',true);setCB('cb_ACB',ATS.qa);setCB('cb_QB',ATS.qb);
+  $('cb_ACB_s').textContent='ACB 4P 3200 A · '+(ATS.qa?'CLOSE':'OPEN');$('cb_QB_s').textContent='ACB 4P 3200 A · '+(ATS.qb?'CLOSE':'OPEN');
   $('sl_acb').textContent=(ATS.qa?ia:0).toFixed(0)+' A';$('sl_qb').textContent=(ATS.qb?ia:0).toFixed(0)+' A';
-  const gc={STANDBY:'#a3a3ad',START:'#f5a623',RUNNING:'#2ecc71',COOLDOWN:'#f5a623'}[ATS.gen];$('sl_gen').textContent=ATS.gen;$('sl_gen').setAttribute('fill',gc);$('b_gen').classList.toggle('blink',ATS.gen==='START');
-  $('b_pln').setAttribute('stroke',ATS.pln?'#dc2028':'#55555c');$('b_pln').setAttribute('fill',ATS.pln?'#2a1214':'#1c1c20');
-  $('sl_atsm').textContent='Mode '+(ATS.auto?'AUTO':'MANUAL')+' · open transition';$('sl_atsa').textContent='SUMBER: '+ATS.src;$('sl_atsa').setAttribute('fill',ATS.qa?'#2ecc71':ATS.qb?'#f5a623':'#ff3b3b');$('sl_atst').textContent=ATS.msg;
-  const bad=!ATS.pln;$('ban').style.display=bad?'':'none';$('bant').style.display=bad?'':'none';$('bant').textContent=ATS.qb?'PLN PADAM · SUPLAI DARI PEMBANGKIT':'PLN PADAM';
-  $('bus').setAttribute('stroke',ATS.bus?'#dc2028':'#55555c');
+  const gc={STANDBY:'#a3a3ad',START:'#f5a623',RUNNING:'#2ecc71',COOLDOWN:'#f5a623'}[ATS.gen];$('sl_gen').textContent=ATS.gen;$('sl_gen').setAttribute('fill',gc);
+  $('b_gen').setAttribute('stroke',genV?C_GN:C_OFF);$('b_gen').classList.toggle('blink',ATS.gen==='START');
+  $('b_pln').setAttribute('fill',ATS.pln?C_MV:C_OFF);$('tr1').setAttribute('stroke',ATS.pln?C_MV:C_OFF);
+  $('sl_atsm').textContent=(ATS.auto?'AUTO':'MANUAL')+' · open transition';$('sl_atsa').textContent='SUMBER: '+ATS.src;$('sl_atsa').setAttribute('fill',ATS.qa?'#2ecc71':ATS.qb?'#f5a623':'#ff3b3b');$('sl_atst').textContent=ATS.msg;
+  const bad=!ATS.pln;$('ban').style.display=bad?'':'none';$('bant').style.display=bad?'':'none';$('bant').textContent=ATS.qb?'PLN PADAM · SUPLAI DARI GENSET':'PLN PADAM';
+  $('bus').setAttribute('stroke',ATS.bus?C_MV:C_OFF);
+  FEED.forEach(([f])=>{if(!f.startsWith('SP'))setCB('fb_'+f,true)});
   const v=(401-kw/250);
   $('sl_pm').textContent=ATS.pln?`V L-L = ${v.toFixed(0)} V · f = 50,0 Hz`:'V L-L = 0 V · PLN PADAM';
   $('sl_pm2').textContent=ATS.qa?`P = ${kw.toFixed(0)} kW · S = ${kva.toFixed(0)} kVA · I = ${ia.toFixed(0)} A`:'P = 0 kW · QA OPEN';
-  $('sl_pg').textContent=ATS.gen==='STANDBY'?'V = 0 V · pembangkit standby':`V L-L = ${(ATS.gen==='START'?380:399).toFixed(0)} V · f = ${ATS.gen==='START'?'48,7':'50,0'} Hz`;
+  $('sl_pg').textContent=ATS.gen==='STANDBY'?'V = 0 V · genset standby':`V L-L = ${(ATS.gen==='START'?380:399).toFixed(0)} V · f = ${ATS.gen==='START'?'48,7':'50,0'} Hz`;
   $('sl_pm3').textContent=ATS.qb?`P = ${kw.toFixed(0)} kW · S = ${kva.toFixed(0)} kVA · I = ${ia.toFixed(0)} A`:`Energi PLN hari ini = ${(kwhTot()).toFixed(0)} kWh`;
   const st=(k,c,t)=>{$('st_'+k).setAttribute('fill',c);$('sv_'+k).textContent=t};
   st('PLN',ATS.pln?'#2ecc71':'#ff3b3b',ATS.pln?'NORMAL':'PADAM');st('GEN',gc,ATS.gen);st('QA',ATS.qa?'#2ecc71':'#6b6b75',ATS.qa?'CLOSE':'OPEN');st('QB',ATS.qb?'#2ecc71':'#6b6b75',ATS.qb?'CLOSE':'OPEN');
@@ -620,7 +658,7 @@ function tick(){t0++;const r=id=>ST[id].st==='run';
   $('st_TR').setAttribute('fill',tt>85?'#ff3b3b':tt>75?'#f5a623':'#2ecc71');$('sv_TR').textContent=tt.toFixed(0)+' °C';
   $('sl_pm').textContent=`P = ${kw.toFixed(0)} kW   Q = ${(kw*0.33).toFixed(0)} kVAr   S = ${kva.toFixed(0)} kVA`;$('sl_pm2').textContent=`V L-L = ${(401-kw/250).toFixed(0)} V   f = 50,0 Hz   THD-V = 2,1 %`;$('sl_pm3').textContent=`Energi hari ini = ${(kwhTot()).toFixed(0)} kWh`;atsTick(kw,kva);
   FEED.forEach(([f,n,ids])=>{let p=0;ids.forEach(id=>{if(id==='util')p+=48;else if(id==='c100')p+=(ST.hm1&&ST.hm1.st==='run'?80:0);else if(id==='kantor')p+=22;else if(id==='belt')p+=(ST.pm1&&ST.pm1.st==='run'?44:0);else if(id==='ups')p+=6;else if(ST[id]&&ST[id].st==='run')p+=EQ.find(e=>e.id===id).kw*0.8});
-    if(f.startsWith('SP')){return}if(!ATS.bus)p=0;$('fk_'+f).textContent=p.toFixed(0)+' kW';$('fb_'+f).setAttribute('stroke',ATS.bus?'#2ecc71':'#ff3b3b');['fl_','fm_'].forEach(k=>{const e=$(k+f);e.classList.toggle('off',!(p>0));e.style.setProperty('--spd',Math.max(.3,1.6-p/200)+'s')});kwhDay[f]=(kwhDay[f]||BASE[f]||0)+p/1800});
+    if(f.startsWith('SP')){return}if(!ATS.bus)p=0;$('fk_'+f).textContent=p.toFixed(0)+' kW';['fl_','fm_'].forEach(k=>{const e=$(k+f);e.classList.toggle('off',!(p>0));e.style.setProperty('--spd',Math.max(.3,1.6-p/200)+'s')});kwhDay[f]=(kwhDay[f]||BASE[f]||0)+p/1800});
   updP3({tph,boil,tout,moi,kw,kva,pf});
   // history
   hist.push([tph*10,tout,isNaN(moi)?0:moi*5,kw/10]);if(hist.length>60)hist.shift();if($('tr').classList.contains('on'))drawTrend();
