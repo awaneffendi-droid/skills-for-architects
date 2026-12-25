@@ -852,6 +852,27 @@ setInterval(()=>{const r=kwKPI();const low=r.pf<KP.pfmin;pfLow=low?pfLow+1:0;
   else if(!low&&r.pf<KP.pfmin+.02&&pfState===0){pfState=1;addAl(3,'LVMDP / PLN',`cos φ ${r.pf.toFixed(2)} mendekati batas 0,85`)}
   if(r.pf>=KP.pfmin+.03)pfState=0;
   if(r.ratio>0.62&&!window._kvAl){window._kvAl=1;addAl(2,'LVMDP / PLN','kVArh bulan ini melebihi 0,62 x kWh: estimasi denda kelebihan daya reaktif')}},2000);
+
+// ---------- mode layar penuh TV (fit on screen) ----------
+(function(){let TV=false;const h=document.querySelector('header');const b=document.createElement('button');b.className='btn b';b.id='btnTV';b.textContent='⛶ Layar penuh TV';
+ b.style.cssText='margin-left:8px;white-space:nowrap;flex:0 0 auto';h.appendChild(b);
+ const st=document.createElement('style');st.textContent='body.tv .foot{display:none}body.tv{overflow:hidden}body.tv main{padding-bottom:0}';document.head.appendChild(st);
+ function fit(){if(!TV){document.body.style.zoom='';return}let z=1;document.body.style.zoom=1;
+  for(let i=0;i<6;i++){document.body.style.zoom=z;const hh=document.body.scrollHeight*z;const nz=z*Math.min(1.6,innerHeight/hh);if(Math.abs(nz-z)<.004)break;z=Math.max(.35,Math.min(2.2,nz))}
+  document.body.style.zoom=z;const rd=()=>{if(typeof drawKwh==='function'&&$('kwh').classList.contains('on'))drawKwh();if(typeof drawTrend==='function'&&$('tr').classList.contains('on'))drawTrend()};rd();
+  for(let i=0;i<30&&document.body.scrollHeight*z>innerHeight-2;i++){z*=.985;document.body.style.zoom=z;rd()}}
+ window.tvFit=fit;
+ function set(on){TV=on;document.body.classList.toggle('tv',on);b.textContent=on?'✕ Keluar layar penuh':'⛶ Layar penuh TV';
+  if(on&&!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});
+  if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});setTimeout(fit,250)}
+ b.onclick=()=>set(!TV);
+ document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&TV){TV=false;document.body.classList.remove('tv');b.textContent='⛶ Layar penuh TV';fit()}else setTimeout(fit,200)});
+ window.addEventListener('resize',()=>setTimeout(fit,150));
+ document.querySelectorAll('nav button').forEach(x=>x.addEventListener('click',()=>{setTimeout(fit,80);setTimeout(fit,450);setTimeout(fit,1300)}));
+ document.addEventListener('keydown',e=>{if((e.key==='f'||e.key==='F')&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName))set(!TV)});
+ if(/[?&]tv=1/.test(location.search)){TV=true;document.body.classList.add('tv');b.textContent='✕ Keluar layar penuh';setTimeout(fit,600)}
+ setInterval(()=>{if(TV)fit()},5000);
+})();
 </script>
 </body>
 </html>
