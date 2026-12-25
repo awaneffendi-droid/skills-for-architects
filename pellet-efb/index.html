@@ -77,7 +77,7 @@ canvas{width:100%;display:block}
   <span class="pill" id="clock">--:--:--</span>
 </header>
 <nav id="nav">
-  <button data-t="el" class="on">Gardu &amp; Aliran Energi</button><button data-t="p3">Proses Mesin 3D</button><button data-t="ov">Overview Proses</button><button data-t="ar">Arsitektur Sistem</button><button data-t="en">Energi & Produksi</button>
+  <button data-t="el" class="on">Gardu &amp; Aliran Energi</button><button data-t="kwh">Energi &amp; Biaya Listrik</button><button data-t="p3">Proses Mesin 3D</button><button data-t="ov">Overview Proses</button><button data-t="ar">Arsitektur Sistem</button><button data-t="en">Energi & Produksi</button>
   <button data-t="tr">Trend</button><button data-t="alarm">Alarm</button><button data-t="rp">Laporan</button><button data-t="mt">Maintenance</button>
 </nav>
 <main>
@@ -144,6 +144,25 @@ Motor RUN tetapi pulsa sensor hilang &gt; 3 detik = alarm <b>BELT SLIP / PUTUS</
 <tr><td>IoT SCADA gateway</td><td>monitoring &amp; kontrol jarak jauh via HP</td><td>4G / internet, opsional</td></tr></table></div>
 <div class="card"><h3>Catatan</h3><div style="color:var(--mu);line-height:1.6">Semua sinyal di atas adalah arus lemah, ditarik ke hub switch di setiap area lalu diteruskan ke controller (PLC). Control room memakai PC + monitor sebagai layar HMI ini.
 IoT SCADA gateway dipakai bila owner ingin memantau atau mengontrol dari jarak jauh lewat HP; kontrol jarak jauh sebaiknya dibatasi (start/stop dengan konfirmasi, login 2 lapis).</div></div></div>
+</section>
+<!-- KWH -->
+<section id="kwh">
+ <div id="kvbanner" style="display:none;background:#3a0d10;border:1px solid #dc2028;color:#fff;padding:8px 12px;border-radius:6px;margin-bottom:8px;font-weight:700"></div>
+ <div class="kpis" id="kwkpi" style="display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:8px"></div>
+ <div class="card" style="padding:8px">
+  <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px">
+   <b style="color:#fff;margin-right:6px">HISTORY PEMAKAIAN LISTRIK</b>
+   <button class="btn kp b" data-p="h">Per jam</button><button class="btn kp" data-p="d">Per hari</button><button class="btn kp" data-p="w">Per minggu</button><button class="btn kp" data-p="m">Per bulan</button><button class="btn kp" data-p="y">Per tahun</button>
+   <span style="flex:1"></span><button class="btn" onclick="kwCSV()">⬇ CSV</button><button class="btn" id="btnPF" onclick="pfSim()">Simulasi cos φ turun</button>
+  </div>
+  <canvas id="kwcv" height="300"></canvas>
+  <div class="legend" style="margin-top:4px"><span style="color:#dc2028">■ kWh WBP (PLN 17-22)</span><span style="color:#8a8a94">■ kWh LWBP (PLN)</span><span style="color:#f5a623">■ kWh pembangkit</span><span style="color:#3fa9f5">— biaya Rp</span><span style="color:#ff6a6a">┅ cos φ (skala kanan, batas 0,85)</span></div>
+ </div>
+ <div class="row">
+  <div class="card" style="flex:2"><h3 id="kwtt">Rincian</h3><div style="max-height:330px;overflow:auto"><table id="kwtab" style="white-space:nowrap;font-size:12px"></table></div></div>
+  <div class="card" style="flex:0 0 330px"><h3>Parameter tarif (bisa diubah)</h3><table id="kwpar"></table>
+   <div style="color:var(--mu);font-size:11px;line-height:1.5;margin-top:6px">Golongan I-3/TM (industri &gt; 200 kVA, TM 20 kV). Tarif dasar Rp1.114,74/kWh, WBP = K x LWBP. Kelebihan kVArh ditagih bila cos φ rata-rata bulanan &lt; 0,85: kVArh lebih = kVArh - 0,62 x kWh. Cek angka di rekening PLN pabrik. Biaya per jam / hari dihitung proporsional (tagihan PLN per bulan).</div></div>
+ </div>
 </section>
 <!-- ENERGI -->
 <section id="en">
@@ -640,7 +659,7 @@ function tick(){t0++;const r=id=>ST[id].st==='run';
   const tph=line?nPM*2.45*(0.95+0.05*Math.sin(t0/7)):0; const boil=r('cvb')?tph*0.98:0; dayTon+=tph/3600*2;
   const dryRun=r('dry')&&r('fur'); const tout=dryRun?88+4*Math.sin(t0/11):35; const moi=dryRun?12.8+0.7*Math.sin(t0/13):NaN;
   const kw=EQ.reduce((a,e)=>a+(ST[e.id].st==='run'?e.kw*0.8:ST[e.id].st==='start'?e.kw*0.3:0),0)+62; const kva=kw/0.96;
-  const steps=Math.min(8,Math.round((kw*0.35)/50)); const pf=kw>100?0.95+0.02*Math.sin(t0/17):0.9;
+  const steps=Math.min(8,Math.round((kw*0.35)/50)); const pf=Math.max(0.7,(kw>100?0.89+0.015*Math.sin(t0/17):0.87)-(window.PFDROP||0));window.PFNOW=pf;
   // KPIs
   $('k_tph').innerHTML=tph.toFixed(1)+' <span class="u">t/h</span>';$('k_day').innerHTML=dayTon.toFixed(1)+' <span class="u">ton</span>';$('k_boil').innerHTML=boil.toFixed(1)+' <span class="u">t/h</span>';
   $('k_moi').innerHTML=(isNaN(moi)?'--':moi.toFixed(1))+' <span class="u">%</span>';$('k_kwht').innerHTML=(tph>0.5?(kw/tph).toFixed(0):'--')+' <span class="u">kWh/t</span>';$('k_tr').innerHTML=(kva/2000*100).toFixed(0)+' <span class="u">%</span>';
@@ -759,6 +778,80 @@ setTimeout(seqStart,1500);
  lg.forEach(([c,d,t],i)=>{const x=40+i*330;el(g,'line',{x1:x,y1:668,x2:x+50,y2:668,stroke:c,'stroke-width':3,'stroke-dasharray':d});el(g,'text',{x:x+60,y:672,fill:MU,'font-size':11},t)});
  el(g,'text',{x:40,y:692,fill:'#6b6b75','font-size':10},'Titik bergerak = paket data. Kabel komunikasi dipisah dari kabel daya (rak kontrol terpisah di trench / tray).');
 })();
+
+// ---------- energi & biaya listrik (history + alarm kVAr) ----------
+const KP={lwbp:1114.74,k:1.4,kvarh:1114.74,pfmin:0.85,gen:2200,wbp0:17,wbp1:22};
+let KPER='h',KROWS=[];
+function rnd(seed){let x=Math.sin(seed*9301+49297)*233280;return x-Math.floor(x)}
+function hourRec(t){// t = timestamp jam (ms). data simulasi
+  const d=new Date(t),h=d.getHours(),dow=d.getDay(),sd=Math.floor(t/3600000);
+  let kw=(dow===0?520:1080)+180*Math.sin(h/24*6.28)+90*(rnd(sd)-.5);if([7,15,23].includes(h))kw*=.72;
+  const out=(rnd(Math.floor(sd/24)*7)<.06)&&h>=9&&h<13;// hari dgn PLN padam 4 jam -> pembangkit
+  const mo=d.getFullYear()*12+d.getMonth();const pf=Math.min(.97,Math.max(.78,.875+.05*(rnd(sd+3)-.5)-(h>=8&&h<=16?.012:0)-(rnd(mo*13)<.3?.04:0)));
+  const kvarh=kw*Math.tan(Math.acos(pf)),wbp=h>=KP.wbp0&&h<KP.wbp1;
+  return {kwh:kw,pln:out?0:kw,gen:out?kw:0,wbp:out?0:(wbp?kw:0),lwbp:out?0:(wbp?0:kw),kvarh:out?0:kvarh}}
+function agg(list,label){const r={label,kwh:0,pln:0,gen:0,wbp:0,lwbp:0,kvarh:0};list.forEach(x=>{for(const k in x)if(k in r&&k!=='label')r[k]+=x[k]});
+  r.pf=r.pln?r.pln/Math.hypot(r.pln,r.kvarh):1;r.kvex=Math.max(0,r.kvarh-0.62*r.pln);
+  r.rpE=r.lwbp*KP.lwbp+r.wbp*KP.lwbp*KP.k;r.rpK=r.kvex*KP.kvarh;r.rpG=r.gen*KP.gen;r.rp=r.rpE+r.rpK+r.rpG;return r}
+function hoursOf(t0,n){const a=[];for(let i=0;i<n;i++)a.push(hourRec(t0+i*3600000));return a}
+function buildRows(p){const now=new Date();const H=3600000;const tH=new Date(now.getFullYear(),now.getMonth(),now.getDate(),now.getHours()).getTime();const rows=[];
+  const fmtD=d=>d.toLocaleDateString('id-ID',{day:'2-digit',month:'short'});
+  if(p==='h'){const d0=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime();for(let h=0;h<=now.getHours();h++){const r=hourRec(d0+h*H);if(h===now.getHours()){const f=now.getMinutes()/60;for(const k in r)r[k]*=f}rows.push(agg([r],String(h).padStart(2,'0')+':00'))}}
+  else if(p==='d'){for(let i=29;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i);rows.push(agg(hoursOf(d.getTime(),24),fmtD(d)))}}
+  else if(p==='w'){for(let i=11;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-now.getDay()+1-7*i);rows.push(agg(hoursOf(d.getTime(),168),'Mg '+fmtD(d)))}}
+  else if(p==='m'){for(let i=11;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1),n=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
+     const sm=[];for(let k=0;k<n;k+=3)sm.push(...hoursOf(d.getTime()+k*24*H,24));const r=agg(sm,d.toLocaleDateString('id-ID',{month:'short',year:'2-digit'}));for(const k of ['kwh','pln','gen','wbp','lwbp','kvarh','kvex','rpE','rpK','rpG','rp'])r[k]*=n/Math.ceil(n/3);rows.push(r)}}
+  else{for(let i=4;i>=0;i--){const y=now.getFullYear()-i;const sm=[];for(let m=0;m<12;m++)for(let k=0;k<28;k+=7)sm.push(...hoursOf(new Date(y,m,1+k).getTime(),24));const r=agg(sm,String(y));const f=8760/sm.length;for(const k of ['kwh','pln','gen','wbp','lwbp','kvarh','kvex','rpE','rpK','rpG','rp'])r[k]*=f;r.label+=i===0?' (s/d skrg)':'';rows.push(r)}}
+  return rows}
+const fR=v=>'Rp '+Math.round(v).toLocaleString('id-ID'),fN=v=>Math.round(v).toLocaleString('id-ID');
+function drawKwh(){KROWS=buildRows(KPER);const c=$('kwcv');if(!c||!c.clientWidth)return;const w=c.clientWidth,h=300;c.width=w;const x=c.getContext('2d');
+  x.fillStyle='#17171a';x.fillRect(0,0,w,h);const L=70,Rr=w-50,T=14,B=h-34,n=KROWS.length,bw=(Rr-L)/n;
+  const mx=Math.max(...KROWS.map(r=>r.kwh))*1.12||1,mr=Math.max(...KROWS.map(r=>r.rp))*1.12||1;
+  x.strokeStyle='#2c2c32';x.fillStyle='#8a8a94';x.font='11px Segoe UI';
+  for(let i=0;i<=4;i++){const y=T+(B-T)*i/4;x.beginPath();x.moveTo(L,y);x.lineTo(Rr,y);x.stroke();x.fillText(fN(mx*(1-i/4)),4,y+4)}
+  x.fillText('kWh',L+4,T+10);x.textAlign='left';
+  KROWS.forEach((r,i)=>{const x0=L+i*bw+bw*.15,ww=bw*.7;let y=B;[[r.lwbp,'#8a8a94'],[r.wbp,'#dc2028'],[r.gen,'#f5a623']].forEach(([v,col])=>{const hh=(B-T)*v/mx;x.fillStyle=col;x.fillRect(x0,y-hh,ww,hh);y-=hh});
+    if(n<=31||i%2===0){x.save();x.fillStyle='#a3a3ad';x.translate(x0+ww/2,B+12);x.textAlign='center';x.fillText(r.label,0,0);x.restore()}});
+  // garis biaya
+  x.strokeStyle='#3fa9f5';x.lineWidth=2;x.beginPath();KROWS.forEach((r,i)=>{const px=L+i*bw+bw/2,py=B-(B-T)*r.rp/mr;i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke();
+  // cos phi (skala kanan 0.75-1.0)
+  const pyf=v=>B-(B-T)*(v-.75)/.25;x.strokeStyle='#ff6a6a';x.setLineDash([4,3]);x.lineWidth=1.5;x.beginPath();KROWS.forEach((r,i)=>{const px=L+i*bw+bw/2;i?x.lineTo(px,pyf(r.pf)):x.moveTo(px,pyf(r.pf))});x.stroke();
+  x.strokeStyle='#ff3b3b';x.setLineDash([8,4]);x.beginPath();x.moveTo(L,pyf(KP.pfmin));x.lineTo(Rr,pyf(KP.pfmin));x.stroke();x.setLineDash([]);x.lineWidth=1;
+  x.fillStyle='#ff6a6a';x.textAlign='left';['1,00','0,85','0,75'].forEach((t,i)=>x.fillText(t,Rr+6,[pyf(1),pyf(.85),pyf(.75)][i]+4));x.fillText('cos φ',Rr-40,T+10);
+  const tot=agg([],'TOTAL');KROWS.forEach(r=>{for(const k of ['kwh','pln','gen','wbp','lwbp','kvarh','kvex','rpE','rpK','rpG','rp'])tot[k]+=r[k]});tot.pf=tot.pln?tot.pln/Math.hypot(tot.pln,tot.kvarh):1;
+  $('kwtt').textContent='Rincian '+{h:'per jam (hari ini)',d:'per hari (30 hari)',w:'per minggu (12 minggu)',m:'per bulan (12 bulan)',y:'per tahun (5 tahun)'}[KPER];
+  $('kwtab').innerHTML='<tr><th>Periode</th><th>kWh LWBP</th><th>kWh WBP</th><th>kWh pembangkit</th><th>kVArh</th><th>cos φ</th><th>kVArh lebih</th><th>Rp energi PLN</th><th>Rp denda kVArh</th><th>Rp pembangkit</th><th>Total Rp</th></tr>'+
+   [...KROWS,tot].map(r=>`<tr${r===tot?' style="font-weight:700;background:#26262b"':''}><td>${r.label}</td><td>${fN(r.lwbp)}</td><td>${fN(r.wbp)}</td><td>${fN(r.gen)}</td><td>${fN(r.kvarh)}</td><td style="color:${r.pf<KP.pfmin?'#ff3b3b':'#2ecc71'}">${r.pf.toFixed(2).replace('.',',')}</td><td style="color:${r.kvex>0?'#ff3b3b':''}">${fN(r.kvex)}</td><td>${fR(r.rpE)}</td><td style="color:${r.rpK>0?'#ff3b3b':''}">${fR(r.rpK)}</td><td>${fR(r.rpG)}</td><td><b>${fR(r.rp)}</b></td></tr>`).join('')}
+function kwKPI(){const now=new Date();const d0=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime();
+  const today=agg(hoursOf(d0,now.getHours()).concat([(()=>{const r=hourRec(d0+now.getHours()*3600000);for(const k in r)r[k]*=now.getMinutes()/60;return r})()]),'today');
+  const m0=new Date(now.getFullYear(),now.getMonth(),1).getTime();const mon=agg(hoursOf(m0,(now.getDate()-1)*24+now.getHours()),'mon');
+  const pf=window.PFNOW||.9,lim=0.62*mon.pln,ratio=mon.pln?mon.kvarh/mon.pln:0;
+  const t=(l,v,c)=>`<div class="kpi"><div class="l">${l}</div><div class="v" style="font-size:20px;${c?'color:'+c:''}">${v}</div></div>`;
+  $('kwkpi').innerHTML=t('cos φ sekarang',pf.toFixed(2).replace('.',','),pf<KP.pfmin?'#ff3b3b':pf<KP.pfmin+.02?'#f5a623':'#2ecc71')+t('kWh hari ini',fN(today.kwh))+t('Biaya hari ini',fR(today.rp))+
+    t('kWh bulan ini',fN(mon.kwh))+t('Biaya bulan ini (est.)',fR(mon.rp))+t('kVArh bulan / batas',fN(mon.kvarh)+' / '+fN(lim),ratio>0.62?'#ff3b3b':ratio>0.58?'#f5a623':'#2ecc71');
+  const b=$('kvbanner');let msg='';
+  if(pf<KP.pfmin)msg=`⚠ cos φ ${pf.toFixed(2)} di bawah 0,85: pemakaian kVArh berlebih, berisiko denda PLN. Cek beban motor / pasang kapasitor bank.`;
+  else if(ratio>0.62)msg=`⚠ kVArh bulan ini ${fN(mon.kvarh)} melebihi batas ${fN(lim)} (0,62 x kWh). Estimasi denda ${fR(mon.kvex*KP.kvarh)}.`;
+  else if(ratio>0.58||pf<KP.pfmin+.02)msg=`Peringatan dini: cos φ mendekati batas 0,85 (rasio kVArh/kWh bulan ini ${ratio.toFixed(2)}, batas 0,62).`;
+  b.style.display=msg?'':'none';b.textContent=msg;b.style.background=pf<KP.pfmin||ratio>0.62?'#3a0d10':'#3a2a0d';b.style.borderColor=pf<KP.pfmin||ratio>0.62?'#dc2028':'#f5a623';
+  return {pf,ratio,mon}}
+let pfState=0,pfLow=0;
+function pfSim(){window.PFDROP=window.PFDROP?0:.08;$('btnPF').textContent=window.PFDROP?'Normalkan cos φ':'Simulasi cos φ turun'}
+function kwParams(){const P=[['lwbp','Tarif LWBP (Rp/kWh)'],['k','Faktor K (WBP = K x LWBP)'],['wbp0','Jam WBP mulai'],['wbp1','Jam WBP selesai'],['kvarh','Tarif kelebihan kVArh (Rp)'],['pfmin','Batas cos φ'],['gen','Biaya pembangkit (Rp/kWh, isi sendiri)']];
+  $('kwpar').innerHTML=P.map(([k,l])=>`<tr><td>${l}</td><td><input data-k="${k}" value="${KP[k]}" style="width:90px;background:#26262b;color:#fff;border:1px solid #3a3a41;padding:3px"></td></tr>`).join('');
+  document.querySelectorAll('#kwpar input').forEach(i=>i.onchange=()=>{KP[i.dataset.k]=parseFloat(i.value.replace(',','.'))||KP[i.dataset.k];drawKwh();kwKPI()})}
+function kwCSV(){const h='Periode;kWh LWBP;kWh WBP;kWh pembangkit;kVArh;cos phi;kVArh lebih;Rp energi PLN;Rp denda kVArh;Rp pembangkit;Total Rp\n';
+  const b=h+KROWS.map(r=>[r.label,r.lwbp,r.wbp,r.gen,r.kvarh,r.pf.toFixed(3),r.kvex,r.rpE,r.rpK,r.rpG,r.rp].map((v,i)=>i&&i!==5?Math.round(v):v).join(';')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([b],{type:'text/csv'}));a.download='energi_'+KPER+'.csv';a.click()}
+document.querySelectorAll('.kp').forEach(b=>b.onclick=()=>{KPER=b.dataset.p;document.querySelectorAll('.kp').forEach(z=>z.classList.toggle('b',z===b));drawKwh()});
+document.querySelector('nav button[data-t="kwh"]').addEventListener('click',()=>setTimeout(()=>{drawKwh();kwKPI()},30));
+window.addEventListener('resize',()=>{if($('kwh').classList.contains('on'))drawKwh()});
+kwParams();
+setInterval(()=>{const r=kwKPI();const low=r.pf<KP.pfmin;pfLow=low?pfLow+1:0;
+  if(pfLow===3&&pfState!==2){pfState=2;addAl(2,'LVMDP / PLN',`cos φ ${r.pf.toFixed(2)} < 0,85 selama > 5 detik: kVArh berlebih, risiko denda PLN`)}
+  else if(!low&&r.pf<KP.pfmin+.02&&pfState===0){pfState=1;addAl(3,'LVMDP / PLN',`cos φ ${r.pf.toFixed(2)} mendekati batas 0,85`)}
+  if(r.pf>=KP.pfmin+.03)pfState=0;
+  if(r.ratio>0.62&&!window._kvAl){window._kvAl=1;addAl(2,'LVMDP / PLN','kVArh bulan ini melebihi 0,62 x kWh: estimasi denda kelebihan daya reaktif')}},2000);
 </script>
 </body>
 </html>
