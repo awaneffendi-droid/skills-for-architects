@@ -49,11 +49,11 @@ body.video #cap{display:block}
 </head>
 <body>
 <header>
-  <div><h1>Pabrik Pellet EFB 10 TPH · Model 3D sesuai DED</h1><div class="sub">PLTBm Kuala Mandor, Kubu Raya · PT. Thana Energy International · PT. Megah Amerta Perkasa · Rev.0</div></div>
+  <div><h1>Pabrik Pellet EFB 10 TPH · Model 3D sesuai DED</h1><div class="sub">PLTBm Kuala Mandor, Kubu Raya · PT. Thana Energy International · PT. Megah Amerta Perkasa · Rev.1 Layout U</div></div>
 </header>
 <main>
   <div id="view"><div id="pick"></div><div id="hint">Seret untuk memutar · scroll untuk zoom · klik objek untuk info</div>
-    <div id="cap"><div class="brand">PT. MEGAH AMERTA PERKASA<small>Pabrik Pellet EFB 10 TPH · Model 5D DED Rev.0</small></div>
+    <div id="cap"><div class="brand">PT. MEGAH AMERTA PERKASA<small>Pabrik Pellet EFB 10 TPH · Model 5D DED Rev.1 Layout U</small></div>
       <div class="capbar"><div class="capL"><div class="k" id="cK"></div><div class="t" id="cT"></div><div class="d" id="cD"></div></div>
       <div class="capR" id="cR"></div></div></div>
     <div id="title"><div><h2 id="tH"></h2><p id="tP1"></p><p id="tP2"></p></div></div>
@@ -61,6 +61,8 @@ body.video #cap{display:block}
   <aside>
     <h2 style="margin-top:0">Tahap pembangunan</h2>
     <div class="seg" id="phases"></div>
+    <h2>Jalur kabel (2 versi)</h2>
+    <div class="seg" id="vers"></div>
     <h2>Sudut pandang</h2>
     <div class="seg" id="views"></div>
     <h2>Tampilan</h2>
@@ -1365,11 +1367,11 @@ THREE.OrbitControls=OrbitControls;})();
 
 </script>
 <script>
-const G={"hall": {"x0": 0.0, "y0": 0.0, "L": 80.0, "W": 20.0, "bay": 8.0, "clear_h": 8.0}, "gridx": [0.0, 8.0, 16.0, 24.0, 32.0, 40.0, 48.0, 56.0, 64.0, 72.0, 80.0], "gable": [6.666666666666667, 13.333333333333334], "raw": {"x0": 80.0, "y0": -3.0, "x1": 110.0, "y1": 22.0}, "gardu": {"x0": -18.0, "y0": 3.0, "x1": -3.0, "y1": 15.0}, "ctrl": {"x0": 0.3, "y0": 0.3, "x1": 8.0, "y1": 7.0}, "mach": [{"id": "M-01", "tag": "PD-1000", "name": "Primary Shredder (Integrated Crusher)", "kw": 104.0, "rpm": 600, "kind": "I", "wt": 14.0, "size": [6.0, 2.15, 1.75], "at": [82.0, 7.0], "fdn": "F-01"}, {"id": "M-02", "tag": "CV-01", "name": "Belt Conveyor TD75-800 (Shredder - Hammer Mill)", "kw": 4.0, "rpm": 0, "kind": "S", "wt": 3.0, "size": [11.0, 1.2, 0.0], "at": [70.0, 9.4], "fdn": "P-CV", "conv": [[81.0, 10.0], [70.0, 10.0]]}, {"id": "M-03A", "tag": "VDZ-SC1000 #1", "name": "Secondary Hammer Mill (Water-Drop) #1", "kw": 167.5, "rpm": 1480, "kind": "I", "wt": 9.0, "size": [3.0, 1.84, 4.0], "at": [66.0, 5.5], "fdn": "F-03"}, {"id": "M-03B", "tag": "VDZ-SC1000 #2", "name": "Secondary Hammer Mill (Water-Drop) #2", "kw": 167.5, "rpm": 1480, "kind": "I", "wt": 9.0, "size": [3.0, 1.84, 4.0], "at": [66.0, 12.66], "fdn": "F-03"}, {"id": "M-04", "tag": "CV-02", "name": "Collecting Belt Conveyor (Hammer Mill - Dryer)", "kw": 4.0, "rpm": 0, "kind": "S", "wt": 3.0, "size": [11.0, 1.2, 0.0], "at": [54.0, 9.4], "fdn": "P-CV", "conv": [[65.0, 10.0], [54.0, 10.0]]}, {"id": "M-05", "tag": "VDZ-2200++", "name": "Rotary Drum Dryer DIA 2,2 x 18 m", "kw": 90.0, "rpm": 5, "kind": "S", "wt": 45.0, "size": [18.0, 2.2, 4.2], "at": [33.5, 8.9], "fdn": "F-05"}, {"id": "M-05F", "tag": "HBF", "name": "Hot Blast Furnace (bata tahan api)", "kw": 0.0, "rpm": 0, "kind": "S", "wt": 25.0, "size": [4.5, 4.5, 4.5], "at": [51.0, 13.0], "fdn": "F-06"}, {"id": "M-05C", "tag": "CYC+IDF", "name": "Cyclone Dust Collector + ID Fan 55 kW", "kw": 55.0, "rpm": 1480, "kind": "R", "wt": 7.0, "size": [5.5, 2.5, 9.0], "at": [29.5, 13.0], "fdn": "F-07"}, {"id": "M-06", "tag": "CV-03", "name": "Enclosed Drapery Conveyor (Dryer - Bin)", "kw": 5.5, "rpm": 0, "kind": "S", "wt": 3.0, "size": [11.0, 0.8, 0.0], "at": [22.0, 9.6], "fdn": "P-CV", "conv": [[33.0, 10.0], [22.0, 10.0]]}, {"id": "M-07", "tag": "BIN-6P", "name": "Material Storage Bin 6-Port (20 m3)", "kw": 23.0, "rpm": 0, "kind": "S", "wt": 14.0, "size": [5.5, 2.4, 4.2], "at": [16.5, 8.8], "fdn": "F-08"}, {"id": "M-08", "tag": "VDZ-RP560 x6", "name": "Biomass Pellet Mill (4 aktif + 2 future)", "kw": 548.0, "rpm": 1480, "kind": "R", "wt": 54.0, "size": [2.5, 1.4, 1.6], "at": [10.75, 3.9], "fdn": "F-09"}, {"id": "M-09", "tag": "CV-05", "name": "Collecting Belt Conveyor (Pelletizer - Cooler)", "kw": 4.0, "rpm": 0, "kind": "S", "wt": 3.0, "size": [14.0, 1.0, 0.0], "at": [8.5, 3.0], "fdn": "P-CV", "conv": [[9.0, 3.0], [9.0, 14.9], [6.8, 14.9]]}, {"id": "M-10", "tag": "CFC-10", "name": "Counter-Flow Cooler + Screening Unit", "kw": 22.0, "rpm": 960, "kind": "R", "wt": 10.0, "size": [3.8, 2.6, 4.8], "at": [3.0, 13.6], "fdn": "F-10", "iso": true}], "pmy": [4.6, 7.2, 9.8, 12.4, 15.0, 17.6], "pmx": 12.0, "fdn": [{"id": "F-01", "name": "Pondasi Primary Shredder", "pos": [81.2, 6.25], "dim": [7.6, 3.6, 1.5], "piles": [[81.7, 6.75], [83.9, 6.75], [86.10000000000001, 6.75], [88.3, 6.75], [81.7, 9.35], [83.9, 9.35], [86.10000000000001, 9.35], [88.3, 9.35]]}, {"id": "F-03A", "name": "Pondasi Hammer Mill #1", "pos": [65.2, 4.72], "dim": [4.6, 3.4, 1.5], "piles": [[65.7, 5.22], [67.5, 5.22], [69.3, 5.22], [65.7, 7.619999999999999], [67.5, 7.619999999999999], [69.3, 7.619999999999999]]}, {"id": "F-03B", "name": "Pondasi Hammer Mill #2", "pos": [65.2, 11.88], "dim": [4.6, 3.4, 1.5], "piles": [[65.7, 12.38], [67.5, 12.38], [69.3, 12.38], [65.7, 14.780000000000001], [67.5, 14.780000000000001], [69.3, 14.780000000000001]]}, {"id": "F-05R1", "name": "Pondasi Roller Station Dryer #1", "pos": [36.4, 7.9], "dim": [2.2, 4.2, 1.2], "piles": [[36.9, 8.4], [38.1, 8.4], [36.9, 10.0], [38.1, 10.0], [36.9, 11.600000000000001], [38.1, 11.600000000000001]]}, {"id": "F-05R2", "name": "Pondasi Roller Station Dryer #2", "pos": [47.4, 7.9], "dim": [2.2, 4.2, 1.2], "piles": [[47.9, 8.4], [49.1, 8.4], [47.9, 10.0], [49.1, 10.0], [47.9, 11.600000000000001], [49.1, 11.600000000000001]]}, {"id": "F-05D", "name": "Pondasi Drive Girth Gear Dryer", "pos": [41.6, 5.6], "dim": [2.8, 2.0, 1.0], "piles": [[42.1, 6.1], [43.9, 6.1], [42.1, 7.1], [43.9, 7.1]]}, {"id": "F-06", "name": "Pondasi Hot Blast Furnace", "pos": [50.5, 12.5], "dim": [5.5, 5.5, 0.7], "piles": [[51.0, 13.0], [53.25, 13.0], [55.5, 13.0], [51.0, 15.25], [53.25, 15.25], [55.5, 15.25], [51.0, 17.5], [53.25, 17.5], [55.5, 17.5]]}, {"id": "F-07", "name": "Pondasi ID Fan + Cyclone", "pos": [29.0, 12.5], "dim": [6.5, 3.5, 1.0], "piles": [[29.5, 13.0], [32.25, 13.0], [35.0, 13.0], [29.5, 15.5], [32.25, 15.5], [35.0, 15.5]]}, {"id": "F-08", "name": "Pondasi Storage Bin 6-Port", "pos": [16.0, 8.3], "dim": [6.5, 3.4, 0.8], "piles": [[16.5, 8.8], [19.25, 8.8], [22.0, 8.8], [16.5, 11.200000000000001], [19.25, 11.200000000000001], [22.0, 11.200000000000001]]}, {"id": "F-09", "name": "Raft Pondasi Pellet Mill (6 posisi)", "pos": [10.0, 3.3], "dim": [4.0, 15.9, 1.5], "piles": [[10.5, 3.8], [13.5, 3.8], [10.5, 5.6625], [13.5, 5.6625], [10.5, 7.5249999999999995], [13.5, 7.5249999999999995], [10.5, 9.3875], [13.5, 9.3875], [10.5, 11.25], [13.5, 11.25], [10.5, 13.1125], [13.5, 13.1125], [10.5, 14.975000000000001], [13.5, 14.975000000000001], [10.5, 16.8375], [13.5, 16.8375], [10.5, 18.7], [13.5, 18.7]]}, {"id": "F-10", "name": "Pondasi Cooler + Screener", "pos": [2.5, 13.1], "dim": [4.8, 3.6, 1.0], "piles": [[3.0, 13.6], [6.8, 13.6], [3.0, 16.2], [6.8, 16.2]]}], "cols": [["PC1", 0.0, 0.0], ["PC1", 0.0, 20.0], ["PC1", 8.0, 0.0], ["PC1", 8.0, 20.0], ["PC1", 16.0, 0.0], ["PC1", 16.0, 20.0], ["PC1", 24.0, 0.0], ["PC1", 24.0, 20.0], ["PC1", 32.0, 0.0], ["PC1", 32.0, 20.0], ["PC1", 40.0, 0.0], ["PC1", 40.0, 20.0], ["PC1", 48.0, 0.0], ["PC1", 48.0, 20.0], ["PC1", 56.0, 0.0], ["PC1", 56.0, 20.0], ["PC1", 64.0, 0.0], ["PC1", 64.0, 20.0], ["PC1", 72.0, 0.0], ["PC1", 72.0, 20.0], ["PC1", 80.0, 0.0], ["PC1", 80.0, 20.0], ["PC2", 0.0, 6.666666666666667], ["PC2", 0.0, 13.333333333333334], ["PC2", 80.0, 6.666666666666667], ["PC2", 80.0, 13.333333333333334]], "pads": [[81.0, 10.0], [78.25, 10.0], [75.5, 10.0], [72.75, 10.0], [70.0, 10.0], [65.0, 10.0], [62.25, 10.0], [59.5, 10.0], [56.75, 10.0], [54.0, 10.0], [33.0, 10.0], [30.25, 10.0], [27.5, 10.0], [24.75, 10.0], [22.0, 10.0], [9.0, 3.0], [9.0, 5.975], [9.0, 8.95], [9.0, 11.925], [9.0, 14.9], [6.8, 14.9]], "elec": [{"id": "E-TR", "name": "Trafo 2000 kVA 20/0,4 kV (ONAN)", "at": [-15.5, 8.0], "size": [2.3, 1.6], "plinth": "Pad trafo + bak minyak"}, {"id": "E-CUB", "name": "Cubicle 20 kV IM + QM (kiosk)", "at": [-11.4, 12.2], "size": [0.75, 0.94], "plinth": "Plinth +200 + trench TM"}, {"id": "E-LV", "name": "LVMDP 2200x2200x800 ACB 3200A 4P", "at": [-8.6, 6.0], "size": [2.2, 0.8], "plinth": "Plinth +200 (outdoor kanopi)"}, {"id": "E-MCC", "name": "MCC multi-bay (user) 2400x800x2200", "at": [1.0, 4.9], "size": [5.6, 0.8], "plinth": "Plinth +150 ruang MCC"}, {"id": "E-PLC", "name": "Panel PLC + HMI (SCADA)", "at": [1.0, 1.0], "size": [1.6, 0.6], "plinth": "Plinth +150 ruang MCC"}, {"id": "E-LP1", "name": "Local panel Shredder (vendor)", "at": [84.0, 4.6], "size": [1.2, 0.5], "plinth": "Plinth +200"}, {"id": "E-LP2", "name": "Local panel Hammer Mill (vendor)", "at": [72.0, 3.0], "size": [1.2, 0.5], "plinth": "Plinth +200"}], "trench": [{"id": "T-0", "name": "Trench LV utama (Trafo - LVMDP - MCC)", "w": 1.0, "d": 1.0, "pts": [[-13.0, 8.8], [-7.5, 8.8], [-7.5, 5.3], [6.8, 5.3]]}, {"id": "T-1", "name": "Trench utama proses", "w": 0.8, "d": 0.8, "pts": [[6.8, 5.3], [6.8, 2.0], [80.0, 2.0]]}, {"id": "T-2a", "name": "Cabang Cooler", "w": 0.6, "d": 0.6, "pts": [[1.5, 5.3], [1.5, 14.9], [2.5, 14.9]]}, {"id": "T-2b", "name": "Cabang Bin + feeder", "w": 0.6, "d": 0.6, "pts": [[19.2, 2.4], [19.2, 8.3]]}, {"id": "T-2c", "name": "Cabang Cyclone + ID Fan", "w": 0.6, "d": 0.6, "pts": [[28.5, 2.4], [28.5, 13.5]]}, {"id": "T-2d", "name": "Cabang Drive Dryer", "w": 0.6, "d": 0.6, "pts": [[43.0, 2.4], [43.0, 5.6]]}, {"id": "T-2e", "name": "Cabang Furnace + burner", "w": 0.6, "d": 0.6, "pts": [[56.5, 2.4], [56.5, 14.0]]}, {"id": "T-2f", "name": "Cabang Hammer Mill #1 & #2", "w": 0.6, "d": 0.6, "pts": [[71.0, 2.4], [71.0, 13.6], [69.8, 13.6]]}, {"id": "T-TM", "name": "Trench TM 20 kV (Cubicle - Trafo)", "w": 0.6, "d": 1.0, "pts": [[-11.0, 12.2], [-11.0, 10.6], [-14.4, 10.6], [-14.4, 9.6]]}], "duct": [{"id": "DB-1", "name": "Duct bank 6 x HDPE 4\" ke Shredder", "pts": [[80.0, 2.0], [84.6, 2.0], [84.6, 4.6]]}], "cost": {}};
+const G={"hall": {"x0": 0.0, "y0": 0.0, "L": 80.0, "W": 20.0, "bay": 8.0, "clear_h": 8.0}, "gridx": [0.0, 8.0, 16.0, 24.0, 32.0, 40.0, 48.0, 56.0, 64.0, 72.0, 80.0], "gable": [6.666666666666667, 13.333333333333334], "raw": {"x0": 80.0, "y0": -3.0, "x1": 110.0, "y1": 22.0}, "gardu": {"x0": -18.0, "y0": 3.0, "x1": -3.0, "y1": 15.0}, "ctrl": {"x0": 0.3, "y0": 0.3, "x1": 8.0, "y1": 7.0}, "mach": [{"id": "M-01", "tag": "PD-1000", "name": "Primary Drum Chipper/Shredder + feeding conveyor", "kw": 104.0, "rpm": 600, "kind": "I", "wt": 14.0, "size": [6.0, 2.15, 1.75], "at": [2.0, 15.5], "fdn": "F-01"}, {"id": "M-02", "tag": "CV-01", "name": "Belt Conveyor CV-01 + magnet (Shredder - Hammer Mill)", "kw": 4.0, "rpm": 0, "kind": "S", "wt": 3.0, "size": [5.5, 1.0, 0.0], "at": [8.8, 15.07], "fdn": "P-CV", "conv": [[8.8, 15.57], [14.3, 15.57]]}, {"id": "M-03A", "tag": "VDZ-SC1000 #1", "name": "Secondary Hammer Mill (Water-Drop) #1", "kw": 167.5, "rpm": 1480, "kind": "I", "wt": 9.0, "size": [3.0, 1.84, 4.0], "at": [15.5, 16.4], "fdn": "F-03"}, {"id": "M-03B", "tag": "VDZ-SC1000 #2", "name": "Secondary Hammer Mill (Water-Drop) #2", "kw": 167.5, "rpm": 1480, "kind": "I", "wt": 9.0, "size": [3.0, 1.84, 4.0], "at": [15.5, 12.9], "fdn": "F-03"}, {"id": "M-04", "tag": "CV-02", "name": "Collecting Belt Conveyor CV-02 (Hammer Mill - Dryer)", "kw": 4.0, "rpm": 0, "kind": "S", "wt": 3.0, "size": [6.2, 1.0, 0.0], "at": [18.8, 15.07], "fdn": "P-CV", "conv": [[19.3, 15.57], [25.0, 15.57]]}, {"id": "M-05", "tag": "VDZ-2200++", "name": "Rotary Drum Dryer DIA 2,2 x 18 m", "kw": 90.0, "rpm": 5, "kind": "S", "wt": 45.0, "size": [18.0, 2.2, 4.2], "at": [31.5, 15.5], "fdn": "F-05"}, {"id": "M-05F", "tag": "HBF", "name": "Hot Blast Furnace (bata tahan api)", "kw": 0.0, "rpm": 0, "kind": "S", "wt": 25.0, "size": [4.5, 4.5, 4.5], "at": [25.5, 14.6], "fdn": "F-06"}, {"id": "M-05C", "tag": "CYC+IDF", "name": "Cyclone Dust Collector + ID Fan 55 kW", "kw": 55.0, "rpm": 1480, "kind": "R", "wt": 7.0, "size": [5.5, 2.5, 9.0], "at": [52.3, 13.7], "fdn": "F-07"}, {"id": "M-06S", "tag": "SC-01", "name": "Screw Conveyor Dryer - Bucket Elevator", "kw": 5.5, "rpm": 0, "kind": "S", "wt": 1.5, "size": [8.3, 0.5, 0.0], "at": [51.2, 17.35], "fdn": "P-CV", "conv": [[51.2, 17.6], [59.4, 17.6]]}, {"id": "M-06B", "tag": "BE-01", "name": "Vertical Bucket Elevator BE-01 (H 10 m)", "kw": 7.5, "rpm": 0, "kind": "S", "wt": 4.0, "size": [0.9, 0.9, 10.0], "at": [59.55, 16.85], "fdn": "F-11"}, {"id": "M-06", "tag": "CV-03", "name": "Elevated Crossover Conveyor CV-03 (gantry, clearance 4,5 m)", "kw": 5.5, "rpm": 0, "kind": "S", "wt": 4.0, "size": [13.3, 0.8, 0.0], "at": [61.2, 4.0], "fdn": "P-CV", "conv": [[61.6, 17.3], [61.6, 4.0]], "span": 14.0}, {"id": "M-07", "tag": "BIN-6P", "name": "Custom 6-Port Storage Bin (20 m3)", "kw": 23.0, "rpm": 0, "kind": "S", "wt": 14.0, "size": [5.5, 2.4, 4.2], "at": [54.5, 2.8], "fdn": "F-08"}, {"id": "M-08", "tag": "VDZ-RP560 x6", "name": "Biomass Pellet Mill (4 aktif + 2 future)", "kw": 548.0, "rpm": 1480, "kind": "R", "wt": 54.0, "size": [1.4, 2.5, 1.6], "at": [37.9, 1.8], "fdn": "F-09"}, {"id": "M-09", "tag": "CV-05", "name": "Collecting Conveyor CV-05 (di bawah pelletizer, datar)", "kw": 4.0, "rpm": 0, "kind": "S", "wt": 3.0, "size": [19.0, 0.8, 0.0], "at": [33.5, 5.1], "fdn": "P-CV", "conv": [[52.5, 5.5], [33.5, 5.5]]}, {"id": "M-09B", "tag": "CV-06", "name": "Inclined Pellet Elevator Conveyor (ke cooler)", "kw": 4.0, "rpm": 0, "kind": "S", "wt": 2.5, "size": [6.0, 0.8, 0.0], "at": [27.5, 5.1], "fdn": "P-CV", "conv": [[33.5, 5.5], [27.5, 5.5]]}, {"id": "M-10", "tag": "CFC-10", "name": "Counter-Flow Cooler + Screening Unit", "kw": 22.0, "rpm": 960, "kind": "R", "wt": 10.0, "size": [3.8, 2.6, 4.8], "at": [23.0, 3.0], "fdn": "F-10", "iso": true}, {"id": "M-11", "tag": "CV-07", "name": "Drapery Output Elevator Conveyor (cooler - CV 100 m)", "kw": 5.5, "rpm": 0, "kind": "S", "wt": 3.0, "size": [10.5, 0.8, 0.0], "at": [12.5, 3.9], "fdn": "P-CV", "conv": [[23.0, 4.3], [12.5, 4.3]]}], "pmc": [[51.6, 3.05], [49.0, 3.05], [46.4, 3.05], [43.8, 3.05], [41.2, 3.05], [38.6, 3.05]], "cvout": [[12.5, 4.3], [12.5, 22.5], [76.0, 22.5], [76.0, 30.0]], "fdn": [{"id": "F-01", "name": "Pondasi Primary Shredder", "pos": [1.2, 14.75], "dim": [7.6, 3.6, 1.5], "piles": [[1.7, 15.25], [3.8999999999999995, 15.25], [6.1, 15.25], [8.299999999999999, 15.25], [1.7, 17.85], [3.8999999999999995, 17.85], [6.1, 17.85], [8.299999999999999, 17.85]]}, {"id": "F-03A", "name": "Pondasi Hammer Mill #1", "pos": [14.7, 15.62], "dim": [4.6, 3.4, 1.5], "piles": [[15.2, 16.119999999999997], [17.0, 16.119999999999997], [18.799999999999997, 16.119999999999997], [15.2, 18.52], [17.0, 18.52], [18.799999999999997, 18.52]]}, {"id": "F-03B", "name": "Pondasi Hammer Mill #2", "pos": [14.7, 12.12], "dim": [4.6, 3.4, 1.5], "piles": [[15.2, 12.62], [17.0, 12.62], [18.799999999999997, 12.62], [15.2, 15.02], [17.0, 15.02], [18.799999999999997, 15.02]]}, {"id": "F-05R1", "name": "Pondasi Roller Station Dryer #1", "pos": [34.4, 14.5], "dim": [2.2, 4.2, 1.2], "piles": [[34.9, 15.0], [36.1, 15.0], [34.9, 16.6], [36.1, 16.6], [34.9, 18.2], [36.1, 18.2]]}, {"id": "F-05R2", "name": "Pondasi Roller Station Dryer #2", "pos": [45.4, 14.5], "dim": [2.2, 4.2, 1.2], "piles": [[45.9, 15.0], [47.1, 15.0], [45.9, 16.6], [47.1, 16.6], [45.9, 18.2], [47.1, 18.2]]}, {"id": "F-05D", "name": "Pondasi Drive Girth Gear Dryer", "pos": [39.6, 12.9], "dim": [2.8, 2.0, 1.0], "piles": [[40.1, 13.4], [41.9, 13.4], [40.1, 14.4], [41.9, 14.4]]}, {"id": "F-06", "name": "Pondasi Hot Blast Furnace", "pos": [25.0, 14.1], "dim": [5.5, 5.5, 0.7], "piles": [[25.5, 14.6], [27.75, 14.6], [30.0, 14.6], [25.5, 16.85], [27.75, 16.85], [30.0, 16.85], [25.5, 19.1], [27.75, 19.1], [30.0, 19.1]]}, {"id": "F-07", "name": "Pondasi ID Fan + Cyclone", "pos": [51.8, 13.2], "dim": [6.5, 3.5, 1.0], "piles": [[52.3, 13.7], [55.05, 13.7], [57.8, 13.7], [52.3, 16.2], [55.05, 16.2], [57.8, 16.2]]}, {"id": "F-11", "name": "Pondasi Bucket Elevator BE-01", "pos": [59.0, 16.3], "dim": [2.0, 2.0, 0.8], "piles": [[59.5, 16.8], [60.5, 16.8], [59.5, 17.8], [60.5, 17.8]]}, {"id": "F-08", "name": "Pondasi Storage Bin 6-Port", "pos": [54.0, 2.3], "dim": [6.5, 3.4, 0.8], "piles": [[54.5, 2.8], [57.25, 2.8], [60.0, 2.8], [54.5, 5.199999999999999], [57.25, 5.199999999999999], [60.0, 5.199999999999999]]}, {"id": "F-09", "name": "Raft Pondasi Pellet Mill (6 posisi)", "pos": [37.0, 1.0], "dim": [15.9, 4.0, 1.5], "piles": [[37.5, 1.5], [39.3625, 1.5], [41.225, 1.5], [43.0875, 1.5], [44.95, 1.5], [46.8125, 1.5], [48.675, 1.5], [50.5375, 1.5], [52.4, 1.5], [37.5, 4.5], [39.3625, 4.5], [41.225, 4.5], [43.0875, 4.5], [44.95, 4.5], [46.8125, 4.5], [48.675, 4.5], [50.5375, 4.5], [52.4, 4.5]]}, {"id": "F-10", "name": "Pondasi Cooler + Screener", "pos": [22.5, 2.5], "dim": [4.8, 3.6, 1.0], "piles": [[23.0, 3.0], [26.8, 3.0], [23.0, 5.6], [26.8, 5.6]]}], "cols": [["PC1", 0.0, 0.0], ["PC1", 0.0, 20.0], ["PC1", 8.0, 0.0], ["PC1", 8.0, 20.0], ["PC1", 16.0, 0.0], ["PC1", 16.0, 20.0], ["PC1", 24.0, 0.0], ["PC1", 24.0, 20.0], ["PC1", 32.0, 0.0], ["PC1", 32.0, 20.0], ["PC1", 40.0, 0.0], ["PC1", 40.0, 20.0], ["PC1", 48.0, 0.0], ["PC1", 48.0, 20.0], ["PC1", 56.0, 0.0], ["PC1", 56.0, 20.0], ["PC1", 64.0, 0.0], ["PC1", 64.0, 20.0], ["PC1", 72.0, 0.0], ["PC1", 72.0, 20.0], ["PC1", 80.0, 0.0], ["PC1", 80.0, 20.0], ["PC2", 0.0, 6.666666666666667], ["PC2", 0.0, 13.333333333333334], ["PC2", 80.0, 6.666666666666667], ["PC2", 80.0, 13.333333333333334]], "pads": [[8.8, 15.57], [11.55, 15.57], [14.3, 15.57], [19.3, 15.57], [22.15, 15.57], [25.0, 15.57], [51.2, 17.6], [53.93333333333334, 17.6], [56.666666666666664, 17.6], [59.4, 17.6], [61.6, 17.3], [61.6, 4.0], [52.5, 5.5], [49.333333333333336, 5.5], [46.166666666666664, 5.5], [43.0, 5.5], [39.833333333333336, 5.5], [36.666666666666664, 5.5], [33.5, 5.5], [33.5, 5.5], [30.5, 5.5], [27.5, 5.5], [23.0, 4.3], [20.375, 4.3], [17.75, 4.3], [15.125, 4.3], [12.5, 4.3]], "elec": [{"id": "E-TR", "name": "Trafo 2000 kVA 20/0,4 kV (ONAN)", "at": [-15.5, 8.0], "size": [2.3, 1.6], "plinth": "Pad trafo + bak minyak"}, {"id": "E-CUB", "name": "Cubicle 20 kV IM + QM (kiosk)", "at": [-11.4, 12.2], "size": [0.75, 0.94], "plinth": "Plinth +200 + trench TM"}, {"id": "E-LV", "name": "LVMDP 2200x2200x800 ACB 3200A 4P", "at": [-8.6, 6.0], "size": [2.2, 0.8], "plinth": "Plinth +200 (outdoor kanopi)"}, {"id": "E-MCC", "name": "MCC multi-bay (user) 2400x800x2200", "at": [1.0, 4.9], "size": [5.6, 0.8], "plinth": "Plinth +150 ruang MCC"}, {"id": "E-PLC", "name": "Panel PLC + HMI (SCADA)", "at": [1.0, 1.0], "size": [1.6, 0.6], "plinth": "Plinth +150 ruang MCC"}, {"id": "E-LP1", "name": "Local panel Shredder (vendor)", "at": [9.0, 18.9], "size": [1.2, 0.5], "plinth": "Plinth +200"}, {"id": "E-LP2", "name": "Local panel Hammer Mill (vendor)", "at": [19.8, 18.9], "size": [1.2, 0.5], "plinth": "Plinth +200"}], "ver": {"A": {"cost": {}, "tot": {"a_slab": 1357.3, "l_trench": 29.3, "piles": 179}, "trench": [{"id": "T-0", "name": "Trench LV utama (Trafo - LVMDP - MCC)", "w": 1.0, "d": 1.0, "pts": [[-13.0, 8.8], [-7.5, 8.8], [-7.5, 5.3], [6.8, 5.3]]}, {"id": "T-TM", "name": "Trench TM 20 kV (Cubicle - Trafo)", "w": 0.6, "d": 1.0, "pts": [[-11.0, 12.2], [-11.0, 10.6], [-14.4, 10.6], [-14.4, 9.6]]}], "duct": [], "tray": [{"id": "TR-0", "name": "Tray ruang MCC + riser vertikal", "w": 0.6, "pts": [[3.8, 5.3, 2.6], [7.5, 5.3, 2.6], [7.5, 5.3, 5.5]]}, {"id": "TR-1", "name": "Tray melintang lorong (as x 7,5)", "w": 0.6, "pts": [[7.5, 0.6, 5.5], [7.5, 19.4, 5.5]]}, {"id": "TR-2", "name": "Tray utama sisi selatan (bracket kolom)", "w": 0.6, "pts": [[7.5, 0.6, 5.5], [62.0, 0.6, 5.5]]}, {"id": "TR-3", "name": "Tray utama sisi utara (bracket kolom)", "w": 0.6, "pts": [[7.5, 19.4, 5.5], [62.0, 19.4, 5.5]]}, {"id": "TR-4", "name": "Cabang drive dryer", "w": 0.3, "pts": [[41.0, 19.4, 5.5], [41.0, 14.1, 5.5]]}, {"id": "TR-5", "name": "Cabang cyclone + ID fan", "w": 0.3, "pts": [[56.5, 19.4, 5.5], [56.5, 14.1, 5.5]]}, {"id": "TR-6", "name": "Cabang cooler", "w": 0.3, "pts": [[24.9, 0.6, 5.5], [24.9, 2.8, 5.5]]}, {"id": "TR-7", "name": "Cabang bin 6-port + CV-03", "w": 0.3, "pts": [[57.25, 0.6, 5.5], [57.25, 2.6, 5.5]]}], "drops": [[9.6, 19.4, 5.5], [19.8, 19.4, 5.5], [27.0, 19.4, 5.5], [41.0, 14.1, 5.5], [56.5, 14.1, 5.5], [60.0, 19.4, 5.5], [24.9, 2.8, 5.5], [57.25, 2.6, 5.5], [23.0, 0.6, 5.5], [33.5, 0.6, 5.5], [52.5, 0.6, 5.5], [51.6, 0.6, 5.5], [49.0, 0.6, 5.5], [46.4, 0.6, 5.5], [43.8, 0.6, 5.5], [41.2, 0.6, 5.5], [38.6, 0.6, 5.5]]}, "B": {"cost": {}, "tot": {"a_slab": 1258.1499999999999, "l_trench": 126.60000000000001, "piles": 179}, "trench": [{"id": "T-0", "name": "Trench LV utama (Trafo - LVMDP - MCC)", "w": 1.0, "d": 1.0, "pts": [[-13.0, 8.8], [-7.5, 8.8], [-7.5, 5.3], [6.8, 5.3]]}, {"id": "T-1", "name": "Trench utama proses (lorong tengah)", "w": 0.8, "d": 0.8, "pts": [[6.8, 5.3], [6.8, 8.0], [62.0, 8.0]]}, {"id": "T-2a", "name": "Cabang Shredder + LP1", "w": 0.6, "d": 0.6, "pts": [[10.5, 8.4], [10.5, 18.6], [9.6, 18.6]]}, {"id": "T-2b", "name": "Cabang Hammer Mill #1 & #2 + LP2", "w": 0.6, "d": 0.6, "pts": [[19.8, 8.4], [19.8, 18.6]]}, {"id": "T-2c", "name": "Cabang Furnace + burner", "w": 0.6, "d": 0.6, "pts": [[27.0, 8.4], [27.0, 13.7]]}, {"id": "T-2d", "name": "Cabang Drive Dryer", "w": 0.6, "d": 0.6, "pts": [[41.0, 8.4], [41.0, 12.6]]}, {"id": "T-2e", "name": "Cabang Cyclone + ID Fan + BE-01 + SC-01", "w": 0.6, "d": 0.6, "pts": [[58.8, 8.4], [58.8, 12.9]]}, {"id": "T-2f", "name": "Cabang Pellet Mill (raft) + CV-05", "w": 0.6, "d": 0.6, "pts": [[45.0, 7.6], [45.0, 6.3]]}, {"id": "T-2g", "name": "Cabang Cooler + CV-06/CV-07", "w": 0.6, "d": 0.6, "pts": [[24.9, 7.6], [24.9, 6.4]]}, {"id": "T-2h", "name": "Cabang Bin 6-port + CV-03", "w": 0.6, "d": 0.6, "pts": [[57.0, 7.6], [57.0, 6.0]]}, {"id": "T-TM", "name": "Trench TM 20 kV (Cubicle - Trafo)", "w": 0.6, "d": 1.0, "pts": [[-11.0, 12.2], [-11.0, 10.6], [-14.4, 10.6], [-14.4, 9.6]]}], "duct": [{"id": "DB-1", "name": "Duct bank 6 x HDPE 4\" ke drive CV 100 m / hopper boiler", "pts": [[12.5, 8.4], [12.5, 21.5]]}], "tray": [], "drops": []}}};
 
 </script>
 <script>
-/* Model 3D / 5D pabrik pellet EFB 10 TPH - dibangun dari geom.js (export data.py DED). Koordinat data: x timur, y utara, z atas (m). */
+/* Model 3D / 5D pabrik pellet EFB 10 TPH - dibangun dari geom.js (export data.py DED). Rev.1 layout huruf U, 2 versi jalur kabel (A tray atas / B trench). Koordinat data: x timur, y utara, z atas (m). */
 (function () {
 'use strict';
 const T = THREE;
@@ -1481,19 +1483,23 @@ G.pads.forEach(p => { box(L.pondasi, p[0] - .5, p[1] - .5, -.6, 1, 1, .4, C.conc
 /* ---------- 3 lantai + trench ---------- */
 const slab = box(L.lantai, 0, 0, -0.2, 80, 20, 0.2, C.slab, I('Lantai cor t = 200 mm', 'fc\' 25 MPa, wiremesh M8-150 2 lapis, hardener'), 1, true);
 const gravel = box(L.lantai, -18, 3, -0.25, 15, 12, 0.1, 0xb3aea5, I('Area gardu', 'Kerikil 40/60 t = 100'), 1, true);
-const trenchSegs = [];
-G.trench.forEach(t => {
-  for (let i = 0; i < t.pts.length - 1; i++) {
-    const [a, b] = [t.pts[i], t.pts[i + 1]];
-    const x0 = Math.min(a[0], b[0]) - t.w / 2, x1 = Math.max(a[0], b[0]) + t.w / 2, y0 = Math.min(a[1], b[1]) - t.w / 2, y1 = Math.max(a[1], b[1]) + t.w / 2;
-    const info = I(t.id + ' ' + t.name, `Trench ${t.w * 1000} x ${t.d * 1000} mm, beton bertulang, tutup checker plate`);
-    box(L.lantai, x0 - .12, y0 - .12, -t.d - .12, x1 - x0 + .24, y1 - y0 + .24, .12, C.trench, info, 1, true);
-    if (a[1] === b[1]) { box(L.lantai, x0, y0 - .12, -t.d, x1 - x0, .12, t.d, C.trench, info); box(L.lantai, x0, y1, -t.d, x1 - x0, .12, t.d, C.trench, info); }
-    else { box(L.lantai, x0 - .12, y0, -t.d, .12, y1 - y0, t.d, C.trench, info); box(L.lantai, x1, y0, -t.d, .12, y1 - y0, t.d, C.trench, info); }
-    box(L.cover, x0, y0, -0.006, x1 - x0, y1 - y0, .006, C.cover, I('Tutup checker plate', t.id), 1, true);
-    trenchSegs.push(t);
-  }
-});
+const trB = new T.Group(), cvB = new T.Group(); L.lantai.add(trB); L.cover.add(cvB);
+function buildTrench(list, g, gc) {
+  list.forEach(t => {
+    for (let i = 0; i < t.pts.length - 1; i++) {
+      const [a, b] = [t.pts[i], t.pts[i + 1]];
+      const x0 = Math.min(a[0], b[0]) - t.w / 2, x1 = Math.max(a[0], b[0]) + t.w / 2, y0 = Math.min(a[1], b[1]) - t.w / 2, y1 = Math.max(a[1], b[1]) + t.w / 2;
+      const info = I(t.id + ' ' + t.name, `Trench ${t.w * 1000} x ${t.d * 1000} mm, beton bertulang, tutup checker plate`);
+      box(g, x0 - .12, y0 - .12, -t.d - .12, x1 - x0 + .24, y1 - y0 + .24, .12, C.trench, info, 1, true);
+      if (a[1] === b[1]) { box(g, x0, y0 - .12, -t.d, x1 - x0, .12, t.d, C.trench, info); box(g, x0, y1, -t.d, x1 - x0, .12, t.d, C.trench, info); }
+      else { box(g, x0 - .12, y0, -t.d, .12, y1 - y0, t.d, C.trench, info); box(g, x1, y0, -t.d, .12, y1 - y0, t.d, C.trench, info); }
+      box(gc, x0, y0, -0.006, x1 - x0, y1 - y0, .006, C.cover, I('Tutup checker plate', t.id), 1, true);
+    }
+  });
+}
+const idsA = G.ver.A.trench.map(t => t.id);
+buildTrench(G.ver.A.trench, L.lantai, L.cover);
+buildTrench(G.ver.B.trench.filter(t => !idsA.includes(t.id)), trB, cvB);
 
 /* ---------- 4 baja ---------- */
 const eave = 8.0, rise = 10 * Math.tan(10 * Math.PI / 180), ridge = eave + rise;
@@ -1527,56 +1533,75 @@ box(L.atap, .3, 6.85, 0, 7.7, .15, 3.6, C.brick, I('Ruang MCC + PLC', 'Dinding b
 box(L.atap, 7.85, .3, 0, .15, 6.55, 3.6, C.brick, I('Ruang MCC + PLC', 'Dinding bata'));
 box(L.atap, .3, .3, 3.6, 7.7, 6.7, .15, 0xc0c0bb, I('Pelat atap ruang MCC', 'Beton'));
 
-/* ---------- 6 mesin ---------- */
+/* ---------- 6 mesin (layout huruf U) ---------- */
 const g6 = L.mesin;
 function M(id) { return G.mach.find(m => m.id === id); }
 const mi = id => { const m = M(id); return I(m.id + ' ' + m.name, `${m.tag} · ${m.kw ? m.kw + ' kW' : 'non-motor'}`); };
-// shredder
-box(g6, 79, 5.9, .1, 6, 2.15, .8, C.dark, mi('M-01')); box(g6, 79.5, 6, .9, 4.2, 1.95, 2.2, C.mGreen, mi('M-01')); box(g6, 79.3, 5.8, 3.1, 4.6, 2.35, 1.2, C.mYellow, mi('M-01')); box(g6, 83.8, 6.3, .9, 1.1, 1, 1, C.motor, mi('M-01'));
-// hammer mills
-[['M-03A', 5.5], ['M-03B', 12.66]].forEach(([id, yc]) => {
-  box(g6, 64.5, yc - .92, .1, 3, 1.84, .6, C.dark, mi(id)); cyl(g6, 65.6, yc, 1.6, .9, 1.2, 'y', C.mGreen, mi(id));
-  box(g6, 65.2, yc - .4, 2.4, .8, .8, 1.6, C.mYellow, mi(id)); box(g6, 66.8, yc - .5, .7, 1.5, 1, 1, C.motor, mi(id));
-});
-// dryer
-cyl(g6, 42.5, 10, 2.6, 1.1, 18, 'x', C.mGrey, mi('M-05'), 32);
-[37.5, 48.5].forEach(xr => { cyl(g6, xr, 10, 2.6, 1.25, .3, 'x', C.dark, mi('M-05')); [9.0, 10.6].forEach(yy => box(g6, xr - .4, yy - .2, .1, .8, .6, 1.3, C.dark, mi('M-05'))); });
-cyl(g6, 43.0, 10, 2.6, 1.4, .25, 'x', C.dark, mi('M-05')); box(g6, 42.2, 7.6, .1, 1.6, 1.4, 1.1, C.motor, mi('M-05'));
-box(g6, 51.5, 8.6, .1, 1.5, 2.8, 4, C.dark, mi('M-05')); box(g6, 31.8, 8.7, .1, 1.7, 2.6, 3.8, C.dark, mi('M-05'));
-// furnace
-box(g6, 48.75, 10.75, .1, 4.5, 4.5, 4, C.fire, mi('M-05F')); box(g6, 48, 11.8, 1, .8, 1.4, 1.2, C.mYellow, mi('M-05F'));
-cyl(g6, 51, 13, 7.1, .35, 6, 'z', C.dark, mi('M-05F')); box(g6, 51, 9.4, 2, 1.2, 1.4, 1.2, C.dark, mi('M-05F'));
-// cyclone + ID fan
-cyl(g6, 30, 14, 6, 1, 3, 'z', C.mGrey, mi('M-05C')); cone(g6, 30, 14, 3.25, 1, .25, 2.5, C.mGrey, mi('M-05C'));
-for (let k = 0; k < 4; k++) box(g6, 29 + (k % 2) * 1.8, 13 + Math.floor(k / 2) * 1.8, .1, .15, .15, 4.4, C.dark);
-box(g6, 29.8, 13.8, 1.4, .4, .4, .6, C.mYellow); box(g6, 30, 10.3, 6.5, .8, 3.7, .8, C.mGrey, I('Duct dryer - cyclone', 'Gas buang'));
-box(g6, 32, 13.5, .1, 1.8, 1.4, 1.8, C.motor, mi('M-05C')); cyl(g6, 32.9, 14.2, 6.9, .4, 10, 'z', C.dark, I('Cerobong ID fan', 'Tinggi +11,9 m'));
-// bin + distributor
-box(g6, 13.75, 7.6, 3, 5.5, 2.4, 4.2, C.mYellow, mi('M-07'));
-for (let k = 0; k < 4; k++) box(g6, 13.8 + (k % 2) * 5.25, 7.65 + Math.floor(k / 2) * 2.15, .1, .2, .2, 2.9, C.dark);
-box(g6, 11.2, 4, 2.6, .5, 14, .4, C.mGrey, I('Screw distributor ke pellet mill', 'Dari bin 6-port'));
-// pellet mills
-G.pmy.forEach((yc, i) => {
-  const fut = i >= 4, op = fut ? .35 : 1, info = I('M-08 Pellet Mill PM' + (i + 1) + (fut ? ' (FUTURE)' : ''), 'VDZ-RP560, 137 kW per unit');
-  box(g6, 10.8, yc - .8, .1, 2.4, 1.6, .6, C.dark, info, op); cyl(g6, 11.6, yc, 1.6, .75, .9, 'x', C.mGreen, info, 24, op);
-  box(g6, 11.2, yc - .3, 2.4, 1.6, .6, .5, C.mGreen, info, op); box(g6, 12.6, yc - .5, .7, 1.6, 1, 1, C.motor, info, op);
-});
-// CV-05 + bucket elevator + cooler
-box(g6, 8.6, 3, 1, .8, 11.9, .35, C.belt, mi('M-09')); box(g6, 6.4, 14.5, .1, .8, .8, 7, C.orange, I('Bucket elevator', 'Ke cooler'));
-box(g6, 3.5, 14.7, 6.5, 2.9, .4, .4, C.mGrey);
-box(g6, 1.1, 12.3, 1, 3.8, 2.6, 3.8, C.mGrey, mi('M-10')); box(g6, 1, 12.2, .1, 4, 2.8, .9, C.dark, I('Rangka pegas isolasi', 'Screener di atas pegas'));
-box(g6, 1.2, 11, .3, 3, 1.2, .6, C.mYellow, mi('M-10'));
-// inclined belt conveyors
-function conv(id, x0, x1, y, z0, z1, w, info) {
-  const a = V(x0, y, z0 + .17), b = V(x1, y, z1 + .17), len = a.distanceTo(b);
-  const m = new T.Mesh(new T.BoxGeometry(len, .35, w), mat(C.belt)); m.position.copy(a.clone().add(b).multiplyScalar(.5));
-  m.rotation.z = Math.atan2(z1 - z0, x1 - x0); if (x1 < x0) m.rotation.z = Math.atan2(z1 - z0, x1 - x0) - Math.PI;
+function conv3(a, b, w, info, step, col) {   // conveyor lurus 3D a -> b (titik atas belt), kaki tiap 'step' m
+  const A = V(a[0], a[1], a[2]), B = V(b[0], b[1], b[2]), len = A.distanceTo(B);
+  const m = new T.Mesh(new T.BoxGeometry(w, .35, len), mat(col || C.belt)); m.position.copy(A.clone().add(B).multiplyScalar(.5)); m.lookAt(B);
   m.add(new T.LineSegments(new T.EdgesGeometry(m.geometry), edgeM)); reg(m, info); g6.add(m);
-  const n = Math.round(Math.abs(x1 - x0) / 3);
-  for (let k = 0; k <= n; k++) { const xx = x0 + (x1 - x0) * k / n, zz = z0 + (z1 - z0) * k / n; [-1, 1].forEach(s => box(g6, xx - .08, y + s * (w / 2 + .02) - .08, .1, .16, .16, Math.max(zz - .1, .3), C.dark)); }
+  if (!step) return m;
+  const dx = b[0] - a[0], dy = b[1] - a[1], lp = Math.hypot(dx, dy) || 1, px = -dy / lp, py = dx / lp, n = Math.max(1, Math.round(lp / step));
+  for (let k = 0; k <= n; k++) { const xx = a[0] + dx * k / n, yy = a[1] + dy * k / n, zz = a[2] + (b[2] - a[2]) * k / n;
+    [-1, 1].forEach(s => box(g6, xx + s * px * (w / 2 + .05) - .07, yy + s * py * (w / 2 + .05) - .07, .1, .14, .14, Math.max(zz - .3, .3), C.dark)); }
+  return m;
 }
-conv('M-02', 81, 70, 10, 1.6, 5.5, .9, mi('M-02')); conv('M-04', 65, 54, 10, .8, 4, .9, mi('M-04')); conv('M-06', 33, 22, 10, .8, 7.3, .8, mi('M-06'));
-conv('OUT', 6.8, -3, 16.5, 1, 6, .9, I('Conveyor keluar 100 kW (indikatif)', 'Ke gudang / boiler'));
+// M-01 shredder + belt infeed (dari raw storage)
+box(g6, 2, 15.5, .1, 6, 2.15, .8, C.dark, mi('M-01')); box(g6, 2.5, 15.6, .9, 4.2, 1.95, 2.2, C.mGreen, mi('M-01'));
+box(g6, 2.3, 15.4, 3.1, 4.6, 2.35, 1.2, C.mYellow, mi('M-01')); box(g6, 6.9, 15.9, .9, 1.1, 1, 1, C.motor, mi('M-01'));
+conv3([-6, 16.6, .9], [3.2, 16.6, 4.4], 1.0, I('Belt infeed EFB', 'Dari raw material storage ke hopper shredder'), 3);
+// CV-01 + splitter + hammer mill A/B
+conv3([8.8, 15.57, .8], [14.3, 15.57, 4.3], .8, mi('M-02'), 3);
+box(g6, 14.2, 15.0, 4.0, 1.2, 1.1, .7, C.mGrey, I('Flap splitter', 'Bagi ke HM-A / HM-B'));
+[['M-03A', 16.4, 1], ['M-03B', 12.9, -1]].forEach(([id, y0, s]) => {
+  const yc = y0 + .92;
+  box(g6, 15.5, y0, .1, 3, 1.84, .6, C.dark, mi(id)); cyl(g6, 16.8, yc, 1.6, .9, 1.2, 'y', C.mGreen, mi(id));
+  box(g6, 16.4, yc - .4, 2.4, .8, .8, 1.6, C.mYellow, mi(id)); box(g6, 15.8, s > 0 ? y0 + 1.84 : y0 - 1.0, .7, 1.5, 1, 1, C.motor, mi(id));
+});
+conv3([19.3, 15.57, .8], [25.0, 15.57, 5.0], .8, mi('M-04'), 3);
+box(g6, 25.0, 15.37, 4.7, 5.8, .4, .4, C.mGrey, I('Screw feeder dryer', 'CV-02 ke inlet dryer'));
+// M-05F furnace
+box(g6, 25.5, 14.6, .1, 4.5, 4.5, 4, C.fire, mi('M-05F')); box(g6, 26.2, 18.4, .9, 1.4, .7, 1.2, C.mYellow, I('Feeder bahan bakar furnace', 'Cangkang / reject'));
+cyl(g6, 28, 18.5, 7.1, .35, 6, 'z', C.dark, I('Cerobong darurat furnace', '')); box(g6, 29.9, 16.1, 1.8, .4, 1, 1.2, C.dark, I('Duct gas panas', 'Furnace ke dryer'));
+// M-05 rotary dryer
+cyl(g6, 40.5, 16.6, 2.6, 1.1, 18, 'x', C.mGrey, mi('M-05'), 32);
+[35.5, 46.5].forEach(xr => { cyl(g6, xr, 16.6, 2.6, 1.25, .3, 'x', C.dark, mi('M-05')); [15.6, 17.0].forEach(yy => box(g6, xr - .4, yy - .1, .1, .8, .6, 1.3, C.dark, mi('M-05'))); });
+cyl(g6, 41, 16.6, 2.6, 1.4, .25, 'x', C.dark, mi('M-05')); box(g6, 40.2, 13.4, .1, 1.6, 1.4, 1.1, C.motor, mi('M-05'));
+box(g6, 30.0, 15.2, .1, 1.5, 2.8, 4, C.dark, mi('M-05')); box(g6, 49.5, 15.3, .1, 1.7, 2.6, 3.8, C.dark, mi('M-05'));
+// M-05C cyclone + ID fan
+cyl(g6, 53.5, 14.9, 6, 1, 3, 'z', C.mGrey, mi('M-05C')); cone(g6, 53.5, 14.9, 3.25, 1, .25, 2.5, C.mGrey, mi('M-05C'));
+for (let k = 0; k < 4; k++) box(g6, 52.5 + (k % 2) * 1.85, 13.9 + Math.floor(k / 2) * 1.85, .1, .15, .15, 4.4, C.dark);
+box(g6, 53.3, 14.7, 1.4, .4, .4, .6, C.mYellow, I('Rotary airlock cyclone', ''));
+tube(g6, [[50.3, 16.6, 3.9], [50.3, 16.6, 7.4], [53.5, 16.6, 7.4], [53.5, 15.6, 7.4]], .4, C.mGrey, I('Duct dryer - cyclone', 'Gas buang'), 0);
+box(g6, 55.8, 13.4, .1, 1.8, 1.4, 1.8, C.motor, mi('M-05C')); cyl(g6, 57.3, 16.0, 5.1, .4, 10, 'z', C.dark, I('Cerobong ID fan', 'Tinggi +10 m'));
+// SC-01 + BE-01 + CV-03 crossover
+box(g6, 51.2, 17.35, .7, 8.2, .5, .4, C.mGrey, mi('M-06S'));
+box(g6, 59.55, 16.85, .1, .9, .9, 10, C.orange, mi('M-06B')); box(g6, 59.4, 16.7, 10.1, 1.2, 1.2, .6, C.orange, mi('M-06B'));
+box(g6, 60.4, 17.1, 9.8, 1.3, .4, .3, C.mGrey, I('Chute BE-01 ke CV-03', ''));
+conv3([61.6, 17.3, 9.6], [61.6, 4.0, 9.6], .8, mi('M-06'), 0);
+[-1, 1].forEach(s => box(g6, 61.6 + s * .55 - .05, 4.0, 9.0, .1, 13.3, .9, C.steel, I('Truss gantry CV-03', 'Bentang 14 m, clearance lorong >= 4,5 m')));
+[17.3, 4.0].forEach(yy => [-1, 1].forEach(sx => [-1, 1].forEach(sy => box(g6, 61.6 + sx * .55 - .08, yy + sy * .4 - .08, 0, .16, .16, 9.1, C.steel, I('Tower gantry CV-03', 'Kaki di pad P-CV')))));
+tube(g6, [[61.6, 4.0, 9.5], [59.4, 4.0, 7.4]], .25, C.mGrey, I('Chute CV-03 ke bin', ''), 0);
+// M-07 bin 6-port + screw distributor
+box(g6, 54.5, 2.8, 3.0, 5.5, 2.4, 4.2, C.mYellow, mi('M-07'));
+for (let k = 0; k < 4; k++) box(g6, 54.55 + (k % 2) * 5.25, 2.85 + Math.floor(k / 2) * 2.15, .1, .2, .2, 2.9, C.dark);
+box(g6, 37.9, 2.8, 3.3, 16.6, .5, .4, C.mGrey, I('Screw distributor ke pellet mill', 'Dari bin 6-port'));
+// M-08 pellet mill x6
+G.pmc.forEach(([cx, cy], i) => {
+  const fut = i >= 4, op = fut ? .35 : 1, info = I('M-08 Pellet Mill PM' + (i + 1) + (fut ? ' (FUTURE)' : ''), 'VDZ-RP560, 137 kW per unit');
+  box(g6, cx - .7, cy - 1.25, .1, 1.4, 2.5, .6, C.dark, info, op); cyl(g6, cx, cy + .45, 1.6, .75, .9, 'y', C.mGreen, info, 24, op);
+  box(g6, cx - .3, cy - .4, 2.4, .6, 1.4, .5, C.mGreen, info, op); box(g6, cx - .5, cy - 1.2, .7, 1, 1, 1, C.motor, info, op);
+});
+// CV-05, CV-06, cooler, CV-07, conveyor keluar
+conv3([52.5, 5.5, .8], [33.5, 5.5, .8], .8, mi('M-09'), 3);
+conv3([33.5, 5.5, .8], [27.5, 5.5, 5.6], .8, mi('M-09B'), 3);
+tube(g6, [[27.5, 5.5, 5.7], [26.0, 4.3, 5.0]], .2, C.mGrey, I('Chute CV-06 ke cooler', ''), 0);
+box(g6, 23, 3, 1, 3.8, 2.6, 3.8, C.mGrey, mi('M-10')); box(g6, 22.9, 2.9, .1, 4, 2.8, .9, C.dark, I('Rangka pegas isolasi', 'Cooler + screener di atas pegas'));
+box(g6, 23.4, 1.6, .3, 3, 1.2, .6, C.mYellow, I('Screener pellet', 'Fines kembali ke proses'));
+conv3([23.0, 4.3, .8], [12.5, 4.3, 6.0], .8, mi('M-11'), 3);
+for (let i = 0; i < G.cvout.length - 1; i++) { const a = G.cvout[i], b = G.cvout[i + 1];
+  conv3([a[0], a[1], 6.2], [b[0], b[1], 6.2], .9, I('Conveyor pellet ke boiler 100 kW (indikatif)', 'Rute luar gedung, rangka gallery'), i === 0 ? 8 : 6); }
 
 /* ---------- 7 gardu + panel ---------- */
 const g7 = L.gardu;
@@ -1600,37 +1625,80 @@ box(fence, -3.05, 2.9, 0, .05, 4, 2, C.fence, iF, .5); box(fence, -3.05, 10, 0, 
 box(g7, 1, 4.9, .1, 5.6, .8, 2.2, C.panel, I('MCC multi-bay (user)', '5,6 m x 0,8 m x 2,2 m'));
 box(g7, 1, 1, .1, .8, .6, 2, C.panel, I('Panel PLC + HMI SCADA', 'Ruang MCC'));
 box(g7, 3, 1.2, 0, 2, .8, .75, 0xa07850, I('Meja operator SCADA', 'PC + monitor')); box(g7, 3.6, 1.4, .75, .8, .05, .5, C.dark);
-box(g7, 84, 4.6, .1, .8, .4, 1.8, C.panel, I('Local panel shredder', 'Vendor')); box(g7, 72, 3, .1, .8, .4, 1.8, C.panel, I('Local panel hammer mill', 'Vendor'));
+G.elec.filter(e => e.id.startsWith('E-LP')).forEach(e => box(g7, e.at[0], e.at[1], .1, e.size[0], e.size[1], 1.8, C.panel, I(e.id + ' ' + e.name, 'Plinth +200')));
 
-/* ---------- 8 kabel ---------- */
+/* ---------- 8 kabel: umum (gardu - MCC) + versi A (tray atas) / versi B (trench bawah) ---------- */
 const g8 = L.kabel;
+const KB = { A: new T.Group(), B: new T.Group() }; g8.add(KB.A, KB.B);
 const sh = (pts, dx, dy, z) => pts.map(p => [p[0] + dx, p[1] + dy, z]);
-const T0 = G.trench.find(t => t.id === 'T-0').pts;
+const TRb = id => G.ver.B.trench.find(t => t.id === id);
+const T0 = TRb('T-0').pts;
 [[C.l1, 'L1'], [C.l2, 'L2'], [C.l3, 'L3'], [C.n, 'N']].forEach(([c, nm], j) => {
   const s = (j - 1.5) * .17, p = sh(T0, s, -s, -.78);
-  tube(g8, [[-15.5 + s, 8 - .0, 2.2], [-15.5 + s, 8.8 - s, 2.2], [-15.5 + s, 8.8 - s, -.78]].concat(p).concat([[6.8 + s, 5.3 - s, .3]]), .07, c, I('Kabel NYY 1 x 300 mm2 fasa ' + nm, 'Trafo - LVMDP - MCC, 9 per fasa (digambar 1)'));
+  tube(g8, [[-15.5 + s, 8, 2.2], [-15.5 + s, 8.8 - s, 2.2], [-15.5 + s, 8.8 - s, -.78]].concat(p).concat([[6.8 + s, 5.3 - s, .3]]), .07, c, I('Kabel NYY 1 x 300 mm2 fasa ' + nm, 'Trafo - LVMDP - MCC, 9 per fasa (digambar 1), trench T-0'));
 });
-tube(g8, [[-11.5, 12.2, .3], [-11.0, 12.2, -.8]].concat(sh(G.trench.find(t => t.id === 'T-TM').pts.slice(1), 0, 0, -.8)).concat([[-14.4, 8.4, -.8], [-15.6, 7.6, 2.4]]), .06, C.mv, I('Kabel TM N2XSEFGbY 3 x 95 mm2', 'Cubicle QM - trafo'));
-const T1 = G.trench.find(t => t.id === 'T-1').pts;
-tube(g8, sh(T1, .1, .1, -.6), .09, C.pwr, I('Kabel daya feeder motor (NYY/NYFGbY)', 'MCC ke mesin, di cable tray trench T-1'));
-tube(g8, sh(T1, -.14, -.14, -.6), .065, C.ctl, I('Kabel kontrol & sinyal SCADA', 'Instrumen, zero speed, pull cord, RS485'));
-G.trench.filter(t => t.id.startsWith('T-2')).forEach(t => {
-  const e = t.pts[t.pts.length - 1];
-  tube(g8, sh(t.pts, .06, 0, -.4).concat([[e[0] + .06, e[1], .9]]), .075, C.pwr, I('Kabel daya ' + t.name, t.id));
-  tube(g8, sh(t.pts, -.08, 0, -.42).concat([[e[0] - .08, e[1], .9]]), .055, C.ctl, I('Kabel kontrol ' + t.name, t.id));
-});
-tube(g8, [[80, 2.08, -.6], [84.6, 2.08, -.6], [84.6, 4.6, -.6], [84.4, 4.8, .5]], .06, C.pwr, I('Duct bank DB-1 6 x HDPE 4"', 'Ke local panel shredder'));
-// cable tray dalam trench T-1
-for (let i = 0; i < T1.length - 1; i++) { const [a, b] = [T1[i], T1[i + 1]];
-  box(g8, Math.min(a[0], b[0]) - .25, Math.min(a[1], b[1]) - .25, -.67, Math.abs(b[0] - a[0]) + .5, Math.abs(b[1] - a[1]) + .5, .02, 0x9aa5ad, I('Cable tray HDG 500 mm', 'Dalam trench T-1'), .8, true); }
+tube(g8, [[-11.5, 12.2, .3], [-11.0, 12.2, -.8]].concat(sh(TRb('T-TM').pts.slice(1), 0, 0, -.8)).concat([[-14.4, 8.4, -.8], [-15.6, 7.6, 2.4]]), .06, C.mv, I('Kabel TM N2XSEFGbY 3 x 95 mm2', 'Cubicle QM - trafo'));
+// ----- versi B: trench
+(function () {
+  const g = KB.B, T1 = TRb('T-1').pts;
+  tube(g, sh(T1, .1, .1, -.6), .09, C.pwr, I('Kabel daya feeder motor (NYY/NYFGbY)', 'Versi B: MCC ke mesin, cable tray di trench T-1'));
+  tube(g, sh(T1, -.14, -.14, -.6), .065, C.ctl, I('Kabel kontrol & sinyal SCADA', 'Versi B: trench T-1'));
+  G.ver.B.trench.filter(t => t.id.startsWith('T-2')).forEach(t => {
+    const e = t.pts[t.pts.length - 1];
+    tube(g, sh(t.pts, .06, 0, -.4).concat([[e[0] + .06, e[1], .9]]), .075, C.pwr, I('Kabel daya ' + t.name, t.id));
+    tube(g, sh(t.pts, -.08, 0, -.42).concat([[e[0] - .08, e[1], .9]]), .055, C.ctl, I('Kabel kontrol ' + t.name, t.id));
+  });
+  G.ver.B.duct.forEach(d => tube(g, sh(d.pts, 0, 0, -.6), .08, C.pwr, I(d.id + ' ' + d.name, 'Duct bank 6 x HDPE 4"')));
+  for (let i = 0; i < T1.length - 1; i++) { const [a, b] = [T1[i], T1[i + 1]];
+    box(g, Math.min(a[0], b[0]) - .25, Math.min(a[1], b[1]) - .25, -.67, Math.abs(b[0] - a[0]) + .5, Math.abs(b[1] - a[1]) + .5, .02, 0x9aa5ad, I('Cable tray HDG 500 mm', 'Dalam trench T-1'), .8, true); }
+})();
+// ----- versi A: cable tray atas
+(function () {
+  const g = KB.A, TRAYC = 0xc7ccd1;
+  G.ver.A.tray.forEach(t => {
+    const two = t.w >= .6;
+    for (let i = 0; i < t.pts.length - 1; i++) {
+      const a = t.pts[i], b = t.pts[i + 1], w = t.w;
+      const info = I(t.id + ' ' + t.name, `Cable tray ladder HDG W${w * 1000} el. +${b[2].toFixed(2)} m` + (two ? ', 2 tingkat (daya bawah, kontrol atas)' : ''));
+      if (a[2] !== b[2]) {   // riser vertikal
+        box(g, a[0] - w / 2, a[1] - .08, Math.min(a[2], b[2]), w, .16, Math.abs(b[2] - a[2]), TRAYC, info);
+        tube(g, [[a[0] + .1, a[1], a[2]], [b[0] + .1, b[1], b[2] + .12]], .09, C.pwr, I('Kabel daya riser MCC', t.id));
+        tube(g, [[a[0] - .15, a[1], a[2]], [b[0] - .15, b[1], b[2] + .47]], .065, C.ctl, I('Kabel kontrol riser MCC', t.id));
+        continue;
+      }
+      const x0 = Math.min(a[0], b[0]) - (a[0] === b[0] ? w / 2 : 0), x1 = Math.max(a[0], b[0]) + (a[0] === b[0] ? w / 2 : 0);
+      const y0 = Math.min(a[1], b[1]) - (a[1] === b[1] ? w / 2 : 0), y1 = Math.max(a[1], b[1]) + (a[1] === b[1] ? w / 2 : 0);
+      box(g, x0, y0, a[2], x1 - x0, y1 - y0, .1, TRAYC, info, 1);
+      if (two) box(g, x0, y0, a[2] + .35, x1 - x0, y1 - y0, .1, TRAYC, info, 1);
+      tube(g, [[a[0], a[1], a[2] + .14], [b[0], b[1], b[2] + .14]], two ? .1 : .07, C.pwr, I('Kabel daya feeder motor (NYY/NYFGbY)', 'Versi A: di ' + t.id));
+      tube(g, two ? [[a[0], a[1], a[2] + .49], [b[0], b[1], b[2] + .49]] : [[a[0] + (a[0] === b[0] ? .1 : 0), a[1] + (a[1] === b[1] ? .1 : 0), a[2] + .16], [b[0] + (a[0] === b[0] ? .1 : 0), b[1] + (a[1] === b[1] ? .1 : 0), b[2] + .16]],
+        .065, C.ctl, I('Kabel kontrol & sinyal SCADA', 'Versi A: di ' + t.id));
+      // bracket / penggantung tiap 2 m
+      const L2 = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(L2 / 2));
+      for (let k = 0; k <= n; k++) { const xx = a[0] + (b[0] - a[0]) * k / n, yy = a[1] + (b[1] - a[1]) * k / n;
+        if (t.id === 'TR-2' || t.id === 'TR-3') { const yw = t.id === 'TR-2' ? 0.15 : 19.85, ys = Math.min(yw, yy + w / 2 * (t.id === 'TR-2' ? 1 : -1));
+          box(g, xx - .05, Math.min(yw, yy + (t.id === 'TR-2' ? w / 2 : -w / 2)), a[2] - .1, .1, Math.abs(yw - yy) + w / 2, .1, C.steel, I('Bracket tray UNP100', 'Ke kolom / girt dinding, tiap 2 m'));
+          box(g, xx - .05, Math.min(yw, yy + (t.id === 'TR-2' ? w / 2 : -w / 2)), a[2] + .25, .1, Math.abs(yw - yy) + w / 2, .08, C.steel); }
+        else { [-1, 1].forEach(s => box(g, xx + (a[0] === b[0] ? s * (w / 2 + .04) : 0) - .02, yy + (a[1] === b[1] ? s * (w / 2 + .04) : 0) - .02, a[2] - .05, .04, .04, 8.6 - a[2], C.steel)); }
+      }
+    }
+  });
+  G.ver.A.drops.forEach(([x, y, z]) => {
+    tube(g, [[x + .06, y, z + .14], [x + .06, y, 1.0]], .07, C.pwr, I('Drop kabel daya ke motor', 'Tray vertikal / conduit RSC + flexible'));
+    tube(g, [[x - .08, y, z + .3], [x - .08, y, 1.2]], .05, C.ctl, I('Drop kabel kontrol / sensor', 'Conduit RSC'));
+  });
+})();
 
 /* ---------- aliran material (partikel) ---------- */
-const FP = [[83, 7, 3.4], [81, 10, 2], [70, 10, 5.9], [66.2, 10, 4.2], [65, 10, 1.2], [54, 10, 4.4], [52.2, 10, 3.6], [51.5, 10, 2.6], [33.5, 10, 2.6], [33, 10, 1.2], [22, 10, 7.7], [16.5, 10, 7.3], [16.5, 10, 3.2], [11.45, 9.8, 2.9], [11.6, 9.8, 1.6], [9, 9.8, 1.5], [9, 14.9, 1.5], [6.8, 14.9, 1.5], [6.8, 14.9, 7.2], [3.5, 14.9, 6.9], [3, 13.6, 5], [3, 13.6, 1.3], [6.8, 16.5, 1.45], [-3, 16.5, 6.45]].map(p => V(...p));
+const FP = [[-6, 16.6, 1.2], [3.2, 16.6, 4.7], [4.5, 16.6, 2.0], [7.6, 15.57, 1.0], [8.8, 15.57, 1.1], [14.3, 15.57, 4.6], [15.0, 15.57, 4.6], [17, 17.3, 4.4], [17, 17.3, 1.0],
+  [19.3, 15.57, 1.1], [25.0, 15.57, 5.3], [30.7, 15.57, 5.0], [30.7, 16.6, 3.5], [31.5, 16.6, 2.6], [49.5, 16.6, 2.6], [50.3, 16.6, 1.0], [51.2, 17.6, 1.1], [59.4, 17.6, 1.1],
+  [60, 17.3, 1.0], [60, 17.3, 10.3], [61.6, 17.3, 10.0], [61.6, 4, 10.0], [59.2, 4, 7.4], [57.25, 4, 7.0], [57.25, 4, 3.2], [57.25, 3.05, 3.5], [46.4, 3.05, 3.5], [46.4, 3.5, 1.8],
+  [46.4, 5.5, 1.2], [33.5, 5.5, 1.2], [27.5, 5.5, 6.0], [26.0, 4.3, 5.2], [24.9, 4.3, 1.6], [23.0, 4.3, 1.2], [12.5, 4.3, 6.4], [12.5, 22.5, 6.6], [40, 22.5, 6.6]].map(p => V(...p));
 const segL = []; let FL = 0; for (let i = 0; i < FP.length - 1; i++) { const d = FP[i].distanceTo(FP[i + 1]); segL.push(d); FL += d; }
-const NP = 220, flowIM = new T.InstancedMesh(new T.BoxGeometry(.2, .15, .2), new T.MeshStandardMaterial({ color: 0xffffff, roughness: .8 }), NP);
+const NP = 300, flowIM = new T.InstancedMesh(new T.BoxGeometry(.2, .15, .2), new T.MeshStandardMaterial({ color: 0xffffff, roughness: .8 }), NP);
 flowIM.frustumCulled = false; L.flow.add(flowIM);
 const cRaw = new T.Color(0x6f7f3a), cDry = new T.Color(0xc9a25e), cPel = new T.Color(0x5a3a1e);
-const sDry = segL.slice(0, 8).reduce((a, b) => a + b, 0), sPel = segL.slice(0, 15).reduce((a, b) => a + b, 0);
+const sDry = segL.slice(0, 14).reduce((a, b) => a + b, 0), sPel = segL.slice(0, 27).reduce((a, b) => a + b, 0);
 function flowAt(t) {
   for (let i = 0; i < NP; i++) {
     let s = ((i / NP) * FL + t * 2.2) % FL, k = 0; const s0 = s;
@@ -1643,39 +1711,50 @@ function flowAt(t) {
 flowAt(0);
 
 /* ---------- label ---------- */
-[['Shredder', 82, 8, 6], ['Hammer mill', 66, 9, 7], ['Rotary dryer 18 m', 42.5, 10, 5.6], ['Furnace', 51, 13, 6.5], ['Cyclone + ID fan', 30.5, 14, 9.5], ['Bin 6-port', 16.5, 9, 8.6], ['Pellet mill x6', 12, 11, 4.5],
- ['Cooler', 3, 13.6, 6.6], ['Ruang MCC + PLC', 4, 3.5, 5], ['Trafo 2000 kVA', -15.5, 8, 4.4], ['Cubicle 20 kV', -11, 12.5, 4.4], ['LVMDP 3200 A', -8.6, 6, 4.6]].forEach(a => sprite(L.label, a[0], a[1], a[2], a[3]));
+[['Shredder', 4.5, 16.6, 6.2], ['Hammer mill A/B', 17, 14.8, 6.6], ['Rotary dryer 18 m', 40.5, 16.6, 5.6], ['Furnace', 27.7, 16.8, 6.0], ['Cyclone + ID fan', 54, 14.9, 9.6],
+ ['Bucket elevator', 60, 17.3, 12.2], ['CV-03 crossover', 61.6, 10.6, 11.4], ['Bin 6-port', 57.2, 4, 8.8], ['Pellet mill x6', 45, 3, 4.8], ['Cooler', 24.9, 4.3, 6.6],
+ ['Ruang MCC + PLC', 4, 3.5, 5], ['Ke boiler', 40, 22.5, 8.4], ['Trafo 2000 kVA', -15.5, 8, 4.4], ['Cubicle 20 kV', -11, 12.5, 4.4], ['LVMDP 3200 A', -8.6, 6, 4.6]].forEach(a => sprite(L.label, a[0], a[1], a[2], a[3]));
 
 /* ---------- state ---------- */
-const PH = [
+const st = { phase: 8, roof: true, xray: false, cut: false, flow: true, label: false, ver: 'A' };
+const VN = { A: 'Versi A · cable tray atas', B: 'Versi B · trench bawah' };
+const fmt0 = v => Math.round(v).toLocaleString('id-ID');
+function PHS() {
+  const v = G.ver[st.ver], A_ = st.ver === 'A';
+  return [
   { n: 'Eksisting', t: 'Kondisi lahan eksisting', d: 'Lahan di samping PLTBm, raw material storage dan boiler eksisting', w: 'Minggu 0', k: [] },
   { n: 'Tiang', t: 'Tiang pancang mini pile', d: piles.length + ' titik 250 x 250, L = 12 m (bangunan + 11 pondasi mesin)', w: 'Minggu 1 - 6', k: ['PERSIAPAN', 'TIANG'] },
-  { n: 'Pondasi', t: 'Pondasi mesin, pile cap & sloof', d: '11 blok pondasi mesin, pile cap PC1/PC2, sloof 300 x 500, pad conveyor', w: 'Minggu 6 - 10', k: ['TANAH', 'BETON', 'BESI', 'BEKISTING', 'PONDASI MESIN'] },
-  { n: 'Lantai', t: 'Lantai cor & trench kabel', d: 'Lantai t = 200 mm 1.255 m2, trench 157 m, drainase U-ditch', w: 'Minggu 10 - 13', k: ['LANTAI', 'TRENCH', 'DRAINASE'] },
+  { n: 'Pondasi', t: 'Pondasi mesin, pile cap & sloof', d: '11 blok pondasi mesin layout U, pile cap PC1/PC2, sloof 300 x 500, pad conveyor', w: 'Minggu 6 - 10', k: ['TANAH', 'BETON', 'BESI', 'BEKISTING', 'PONDASI MESIN'] },
+  { n: 'Lantai', t: A_ ? 'Lantai cor (tanpa trench di hall)' : 'Lantai cor & trench kabel', d: `Lantai t = 200 mm ${fmt0(v.tot.a_slab)} m2, trench ${fmt0(v.tot.l_trench)} m` + (A_ ? ' (hanya gardu - MCC)' : '') + ', drainase U-ditch', w: 'Minggu 10 - 13', k: ['LANTAI', 'TRENCH', 'DRAINASE'] },
   { n: 'Baja', t: 'Struktur baja portal', d: 'Kolom WF 300, rafter WF 450 bentang 20 m, 11 as @ 8 m', w: 'Minggu 11 - 16', k: [], x: 'Paket struktur baja (di luar RAB sipil)' },
   { n: 'Atap', t: 'Atap, dinding & ruang MCC', d: 'Atap metal + translucent, dinding bata 1,5 m + metal sheet', w: 'Minggu 15 - 18', k: [], x: 'Paket arsitektur (di luar RAB sipil)' },
-  { n: 'Mesin', t: 'Pemasangan mesin proses 10 TPH', d: 'Shredder - hammer mill - dryer - bin - 6 pellet mill - cooler', w: 'Minggu 17 - 24', k: [], x: 'Paket mesin (supply Thana)' },
+  { n: 'Mesin', t: 'Mesin proses 10 TPH, layout huruf U', d: 'Utara: shredder - hammer mill - furnace - dryer - cyclone. Crossover CV-03. Selatan: bin - 6 pellet mill - cooler - conveyor ke boiler', w: 'Minggu 17 - 24', k: [], x: 'Paket mesin (supply Thana)' },
   { n: 'Gardu', t: 'Gardu 20 kV, trafo 2000 kVA & LVMDP', d: 'Cubicle IM + QM, trafo 2000 kVA, LVMDP ACB 3200 A, MCC, PLC', w: 'Minggu 18 - 22', k: ['GARDU'], x: 'Elektrikal: paket terpisah' },
-  { n: 'Kabel', t: 'Kabel daya & kontrol', d: 'Merah = daya, biru = kontrol, NYY 1 x 300 trafo-LVMDP-MCC, TM ungu', w: 'Minggu 22 - 26', k: [], x: 'Paket elektrikal (terpisah)' },
-];
-const tot = Object.values(G.cost).reduce((a, b) => a + b, 0);
-const st = { phase: 8, roof: true, xray: false, cut: false, flow: true, label: false };
+  { n: 'Kabel', t: A_ ? 'Kabel daya & kontrol di cable tray atas +5,5 m' : 'Kabel daya & kontrol di trench bawah', d: (A_ ? 'Tray ladder 2 tingkat di bracket kolom, turun ke motor. ' : 'Trench T-1 di lorong + cabang T-2. ') + 'Merah = daya, biru = kontrol, ungu = TM', w: 'Minggu 22 - 26', k: A_ ? ['CABLE TRAY'] : [], x: 'Paket elektrikal (terpisah)' },
+  ];
+}
+let PH = PHS();
+const totOf = m => Object.values(G.ver[m].cost).reduce((a, b) => a + b, 0);
 function apply() {
+  PH = PHS();
   const ord = ['tiang', 'pondasi', 'lantai', 'baja', 'atap', 'mesin', 'gardu', 'kabel'];
   ord.forEach((k, i) => L[k].visible = st.phase >= i + 1);
   L.cover.visible = st.phase >= 3 && !st.cut;
   if (st.phase >= 5 && !st.roof) L.atap.visible = false;
   slab.visible = !st.cut; fence.visible = !st.cut; gravel.visible = !st.cut;
+  trB.visible = cvB.visible = st.ver === 'B'; KB.A.visible = st.ver === 'A'; KB.B.visible = st.ver === 'B';
   const x = st.xray || st.cut || (st.phase >= 1 && st.phase <= 2);
   ground.material.transparent = x; ground.material.opacity = x ? .14 : 1; ground.material.depthWrite = !x; ground.material.needsUpdate = true;
   L.flow.visible = st.flow && st.phase >= 6; L.label.visible = st.label;
+  if (window.updInfo) window.updInfo();
 }
 function rp(v) { return 'Rp ' + (v / 1e6).toLocaleString('id-ID', { maximumFractionDigits: 0 }) + ' jt'; }
 function caption(i, extraK) {
-  const p = PH[i]; document.getElementById('cK').textContent = extraK || ((i ? 'Tahap ' + i + ' · ' : '') + p.w + ' (estimasi)');
+  const p = PH[i], cost = G.ver[st.ver].cost, tot = totOf(st.ver);
+  document.getElementById('cK').textContent = extraK || ((i ? 'Tahap ' + i + ' · ' : '') + p.w + ' (estimasi) · ' + VN[st.ver]);
   document.getElementById('cT').textContent = p.t; document.getElementById('cD').textContent = p.d;
-  let cum = 0; for (let j = 0; j <= i; j++) PH[j].k.forEach(k => cum += G.cost[k] || 0);
-  let own = 0; p.k.forEach(k => own += G.cost[k] || 0);
+  let cum = 0; for (let j = 0; j <= i; j++) PH[j].k.forEach(k => cum += cost[k] || 0);
+  let own = 0; p.k.forEach(k => own += cost[k] || 0);
   if (!tot) { document.getElementById('cR').style.display = 'none'; return; }
   document.getElementById('cR').innerHTML = '<div style="font-weight:650;margin-bottom:3px">5D · Biaya sipil (RAB estimasi, excl. PPN)</div>' +
     (own ? `<div class="row"><span>Tahap ini</span><b>${rp(own)}</b></div>` : `<div class="row"><span>${p.x || 'Persiapan'}</span><b>-</b></div>`) +
@@ -1683,24 +1762,31 @@ function caption(i, extraK) {
 }
 
 /* ---------- kamera ---------- */
-const CAM = { overview: [[-35, -62, 46], [38, 8, 0]], proses: [[-6, -18, 15], [28, 10, 2]], dalam: [[86, 4, 4.5], [40, 10, 2.5]], gardu: [[-30, -12, 14], [-10, 9, 1]], trench: [[12, -10, 7], [28, 6, -.6]], atas: [[33, -4, 125], [33, 9, 0]] };
+const CAM = { overview: [[-35, -62, 46], [38, 8, 0]], proses: [[-8, -20, 20], [34, 10, 2]], dalam: [[4, 9.5, 5], [40, 10, 2.5]], gardu: [[-30, -12, 14], [-10, 9, 1]],
+  kabelA: [[4, 7, 7.5], [34, 1, 5.2]], kabelB: [[12, 4, 7], [28, 8, -.6]], atas: [[33, -4, 125], [33, 9, 0]] };
 function setCam(e, t) { camera.position.copy(V(...e)); ctl.target.copy(V(...t)); camera.lookAt(ctl.target); }
 
 /* ---------- UI ---------- */
 if (!VIDEO) {
   const ph = document.getElementById('phases');
   PH.forEach((p, i) => { const b = document.createElement('button'); b.textContent = (i ? i + '. ' : '') + p.n; b.onclick = () => { st.phase = i; apply(); upd(); }; ph.appendChild(b); });
+  const vs = document.getElementById('vers');
+  [['A', 'A: Tray atas'], ['B', 'B: Trench bawah']].forEach(([k, n]) => { const b = document.createElement('button'); b.textContent = n; b.dataset.v = k; b.onclick = () => { st.ver = k; if (k === 'A') st.cut = false; apply(); upd(); }; vs.appendChild(b); });
   const vw = document.getElementById('views');
-  [['overview', 'Overview'], ['proses', 'Proses'], ['dalam', 'Dalam gedung'], ['gardu', 'Gardu'], ['trench', 'Trench & kabel'], ['atas', 'Atas']].forEach(([k, n]) => {
-    const b = document.createElement('button'); b.textContent = n; b.onclick = () => { setCam(...CAM[k]); if (k === 'trench') { st.cut = true; apply(); upd(); } }; vw.appendChild(b); });
+  [['overview', 'Overview'], ['proses', 'Proses'], ['dalam', 'Dalam gedung'], ['gardu', 'Gardu'], ['kabel', 'Jalur kabel'], ['atas', 'Atas']].forEach(([k, n]) => {
+    const b = document.createElement('button'); b.textContent = n; b.onclick = () => {
+      if (k === 'kabel') { setCam(...CAM['kabel' + st.ver]); st.phase = 8; st.cut = st.ver === 'B'; if (st.ver === 'A') st.roof = false; apply(); upd(); } else setCam(...CAM[k]); }; vw.appendChild(b); });
   const tl = document.getElementById('tools');
-  const tg = [['roof', 'Atap & dinding'], ['xray', 'Tanah tembus'], ['cut', 'Potong lantai (kabel)'], ['flow', 'Aliran material'], ['label', 'Label']];
+  const tg = [['roof', 'Atap & dinding'], ['xray', 'Tanah tembus'], ['cut', 'Potong lantai (trench)'], ['flow', 'Aliran material'], ['label', 'Label']];
   tg.forEach(([k, n]) => { const b = document.createElement('button'); b.textContent = n; b.dataset.k = k; b.onclick = () => { st[k] = !st[k]; apply(); upd(); }; tl.appendChild(b); });
-  function upd() { [...ph.children].forEach((b, i) => b.classList.toggle('on', i === st.phase)); [...tl.children].forEach(b => b.classList.toggle('on', !!st[b.dataset.k])); }
+  function upd() { [...ph.children].forEach((b, i) => b.classList.toggle('on', i === st.phase)); [...tl.children].forEach(b => b.classList.toggle('on', !!st[b.dataset.k])); [...vs.children].forEach(b => b.classList.toggle('on', b.dataset.v === st.ver)); }
   window.upd = upd; upd();
-  document.getElementById('legend').innerHTML = [['#d62828', 'Kabel daya'], ['#1f62d8', 'Kabel kontrol / SCADA'], ['#8e3fb5', 'Kabel TM 20 kV'], ['#7a4a1e', 'NYY 1x300 L1 / L2 / L3 / N'], ['#a9b4bf', 'Pondasi blok mesin'], ['#b9b8b1', 'Pile cap, sloof, pad'], ['#9c9c96', 'Tiang pancang'], ['#2d5f9a', 'Struktur baja']]
+  document.getElementById('legend').innerHTML = [['#d62828', 'Kabel daya'], ['#1f62d8', 'Kabel kontrol / SCADA'], ['#8e3fb5', 'Kabel TM 20 kV'], ['#7a4a1e', 'NYY 1x300 L1 / L2 / L3 / N'], ['#c7ccd1', 'Cable tray (versi A)'], ['#a9b4bf', 'Pondasi blok mesin'], ['#b9b8b1', 'Pile cap, sloof, pad'], ['#9c9c96', 'Tiang pancang'], ['#2d5f9a', 'Struktur baja']]
     .map(a => `<div><i style="background:${a[0]}"></i>${a[1]}</div>`).join('');
-  document.getElementById('info').innerHTML = `Bangunan 80 x 20 m, tinggi kolom 8 m<br>${piles.length} tiang pancang 250 x 250 L 12 m<br>11 pondasi blok mesin<br>Lantai cor t 200 mm<br>Trench kabel 9 ruas (T-0, T-1, T-2a s/d T-2f, T-TM)`;
+  window.updInfo = () => { const v = G.ver[st.ver];
+    document.getElementById('info').innerHTML = `Bangunan 80 x 20 m, layout huruf U<br>${piles.length} tiang pancang 250 x 250 L 12 m<br>11 pondasi blok mesin<br>Lantai cor t 200 mm<br>` +
+      (st.ver === 'A' ? `<b>Versi A:</b> kabel di cable tray atas +5,5 m (${v.tray.length} ruas tray), trench hanya gardu - MCC ${fmt0(v.tot.l_trench)} m` : `<b>Versi B:</b> kabel di trench bawah ${fmt0(v.tot.l_trench)} m (T-0, T-1, T-2a s/d T-2h, T-TM)`); };
+  window.updInfo();
   const ray = new T.Raycaster(), mv = new T.Vector2(), pk = document.getElementById('pick'); let down = null;
   renderer.domElement.addEventListener('pointerdown', e => down = [e.clientX, e.clientY]);
   renderer.domElement.addEventListener('pointerup', e => {
@@ -1712,28 +1798,32 @@ if (!VIDEO) {
   });
 }
 
+
 /* ---------- video timeline ---------- */
 const SEG = [
   { t: 4, ph: 8, f: { roof: true, flow: true }, c: [[[-40, -70, 52], [38, 8, 0]], [[-25, -60, 40], [36, 9, 0]]], title: true },
   { t: 5, ph: 0, c: [[[-25, -60, 40], [36, 9, 0]], [[-10, -55, 36], [34, 9, 0]]] },
-  { t: 5.5, ph: 1, c: [[[52, -16, 6], [68, 8, -5]], [[40, -18, 8], [58, 8, -5]]] },
+  { t: 5.5, ph: 1, c: [[[8, -12, 6], [22, 12, -5]], [[20, -14, 8], [34, 12, -5]]] },
   { t: 5.5, ph: 2, c: [[[10, -42, 18], [40, 8, -3]], [[30, -40, 20], [42, 8, -2]]] },
   { t: 5, ph: 3, c: [[[30, -40, 22], [40, 8, -1]], [[50, -40, 26], [38, 9, 0]]] },
   { t: 5, ph: 4, c: [[[95, -35, 28], [40, 10, 3]], [[100, -20, 30], [40, 10, 3]]] },
   { t: 5, ph: 5, c: [[[100, -20, 30], [40, 10, 3]], [[95, -40, 32], [38, 10, 3]]] },
-  { t: 6, ph: 6, f: { roof: false, flow: true, label: true }, c: [[[-8, -22, 22], [30, 10, 2]], [[12, -24, 24], [45, 10, 2]]] },
+  { t: 7, ph: 6, f: { roof: false, flow: true, label: true }, c: [[[-10, -24, 26], [32, 10, 2]], [[22, -28, 28], [48, 10, 2]]] },
   { t: 5, ph: 7, f: { roof: false, flow: true, label: true }, c: [[[-34, -16, 16], [-10, 9, 1]], [[-26, -18, 12], [-9, 9, 1]]] },
-  { t: 4.5, ph: 8, f: { roof: false, cut: true, flow: false }, c: [[[-16, 4.5, 3.4], [-9, 8, -.8]], [[-3, 3, 3.0], [6, 5.3, -.8]]] },
-  { t: 5, ph: 8, f: { roof: false, cut: true, flow: false }, c: [[[3, .3, 3.0], [13, 2.1, -.7]], [[36, .3, 3.0], [46, 2.1, -.7]]] },
-  { t: 9, ph: 8, f: { roof: true, flow: true }, c: [[[88, 3.2, 4.5], [70, 9, 2.8]], [[24, 3.0, 5.2], [4, 11, 2.2]]], k: 'Fly-through dalam gedung', tt: 'Alur proses 10 TPH', dd: 'EFB mentah - shredder - hammer mill - dryer - bin - pellet mill - cooler - pellet' },
-  { t: 5.5, ph: 8, f: { roof: true, flow: true }, c: [[[-25, -60, 40], [36, 9, 0]], [[-45, -75, 58], [38, 8, 0]]], end: true },
+  { t: 5.5, ph: 8, f: { roof: false, flow: false, ver: 'A' }, c: [[[4, -7, 10], [30, 3, 5]], [[30, -9, 11], [56, 3, 5]]], k: 'Versi A · cable tray atas', tt: 'Kabel daya & kontrol di tray +5,5 m', dd: 'Riser dari ruang MCC, tray 2 tingkat di bracket kolom sisi selatan & utara, turun ke tiap motor' },
+  { t: 5.5, ph: 8, f: { roof: true, flow: false, ver: 'A' }, c: [[[6, 9.5, 7.2], [40, 19, 5.2]], [[30, 9.5, 7.2], [64, 19, 5.2]]], k: 'Versi A · cable tray atas', tt: 'Tray utara: shredder, hammer mill, dryer, cyclone', dd: 'Lantai hall bebas trench, lorong forklift tidak terganggu' },
+  { t: 4.5, ph: 8, f: { roof: false, cut: true, flow: false, ver: 'B' }, c: [[[-16, 4.5, 3.4], [-9, 8, -.8]], [[-3, 3, 3.0], [6, 5.3, -.8]]], k: 'Versi B · trench bawah', tt: 'Trench T-0 gardu - ruang MCC', dd: 'NYY 1 x 300 mm2 9 per fasa + 5 N (trench T-0 dipakai di kedua versi)' },
+  { t: 5.5, ph: 8, f: { roof: false, cut: true, flow: false, ver: 'B' }, c: [[[3, 7.0, 4.2], [14, 8.1, -.7]], [[34, 7.0, 4.2], [45, 8.1, -.7]]], k: 'Versi B · trench bawah', tt: 'Trench T-1 di lorong + cabang T-2', dd: 'Tutup checker plate heavy duty di lintasan forklift' },
+  { t: 6.5, ph: 8, f: { roof: true, flow: true, ver: 'A' }, c: [[[3, 10.5, 4.5], [20, 14.5, 2.8]], [[44, 10.5, 4.8], [62, 15, 3]]], k: 'Fly-through dalam gedung', tt: 'Jalur utara: pengeringan', dd: 'EFB - shredder - hammer mill - furnace + rotary dryer - cyclone - bucket elevator' },
+  { t: 6.5, ph: 8, f: { roof: true, flow: true, ver: 'A' }, c: [[[66, 9.5, 6], [50, 4, 3]], [[30, 9.5, 4.8], [10, 4, 2.5]]], k: 'Fly-through dalam gedung', tt: 'Jalur selatan: pelleting', dd: 'Crossover CV-03 - bin 6-port - 6 pellet mill - cooler - conveyor ke boiler' },
+  { t: 5.5, ph: 8, f: { roof: true, flow: true, ver: 'A' }, c: [[[-25, -60, 40], [36, 9, 0]], [[-45, -75, 58], [38, 8, 0]]], end: true },
 ];
 let acc = 0; SEG.forEach(s => { s.t0 = acc; acc += s.t; }); const DUR = acc;
 const ease = x => x * x * (3 - 2 * x);
 function renderAt(t) {
   const s = SEG.find(q => t < q.t0 + q.t) || SEG[SEG.length - 1];
   const u = ease(Math.min(1, Math.max(0, (t - s.t0) / s.t)));
-  Object.assign(st, { phase: s.ph, roof: true, xray: false, cut: false, flow: false, label: false }, s.f || {});
+  Object.assign(st, { phase: s.ph, roof: true, xray: false, cut: false, flow: false, label: false, ver: 'A' }, s.f || {});
   apply();
   const e = s.c[0][0].map((v, i) => v + (s.c[1][0][i] - v) * u), tg = s.c[0][1].map((v, i) => v + (s.c[1][1][i] - v) * u);
   setCam(e, tg); flowAt(t);
@@ -1741,14 +1831,15 @@ function renderAt(t) {
   const ti = document.getElementById('title');
   if (s.title || s.end) {
     ti.style.display = 'flex'; ti.style.opacity = s.title ? Math.min(1, (s.t - (t - s.t0)) / 1.2) : Math.min(1, (t - s.t0) / 1.5);
-    document.getElementById('tH').textContent = s.title ? 'Pabrik Pellet EFB 10 TPH' : 'DED Sipil Struktur Rev.0';
-    document.getElementById('tP1').textContent = s.title ? 'PLTBm Kuala Mandor, Kubu Raya · PT. Thana Energy International' : `${tot ? 'RAB sipil estimasi ' + rp(tot) + ' (excl. PPN) · ' : ''}${piles.length} tiang pancang · 11 pondasi mesin`;
-    document.getElementById('tP2').textContent = s.title ? 'Simulasi 5D: model 3D + jadwal + biaya · PT. Megah Amerta Perkasa' : 'PT. Megah Amerta Perkasa';
+    document.getElementById('tH').textContent = s.title ? 'Pabrik Pellet EFB 10 TPH · Layout U' : 'DED Sipil Struktur Rev.1 · Layout U';
+    const tA = totOf('A'), tB = totOf('B');
+    document.getElementById('tP1').textContent = s.title ? 'PLTBm Kuala Mandor, Kubu Raya · PT. Thana Energy International' : `${tA ? 'RAB sipil estimasi: versi A tray atas ' + rp(tA) + ' · versi B trench ' + rp(tB) + ' (excl. PPN) · ' : ''}${piles.length} tiang pancang · 11 pondasi mesin`;
+    document.getElementById('tP2').textContent = s.title ? 'Simulasi 5D: model 3D + jadwal + biaya · 2 versi jalur kabel · PT. Megah Amerta Perkasa' : 'PT. Megah Amerta Perkasa';
     document.getElementById('cap').style.opacity = s.title ? 0 : 1;
   } else { ti.style.display = 'none'; document.getElementById('cap').style.opacity = 1; }
   renderer.render(scene, camera);
 }
-window.renderAt = renderAt; window.DUR = DUR; window.CAMSET = (e, t) => { setCam(e, t); renderer.render(scene, camera); }; window.DBG = () => { const bb = new T.Box3().setFromObject(L.kabel); return [L.kabel.children.length, L.kabel.visible, bb.min.toArray(), bb.max.toArray()]; };
+window.renderAt = renderAt; window.DUR = DUR; window.CAMSET = (e, t) => { setCam(e, t); renderer.render(scene, camera); }; window.ST = st; window.APPLY = apply;
 
 /* ---------- loop ---------- */
 function resize() { const w = view.clientWidth, h = view.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
