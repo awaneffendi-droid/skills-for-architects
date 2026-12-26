@@ -1487,13 +1487,21 @@ SLOT.forEach((t, i) => { const x = COLX[i % 7], y = ROWY[Math.floor(i / 7)]; slo
 box(LV, 60, W - 60, PL + 60, PL + 70, 25, 45, EPAL.pe, I('PE', 'PE bar Cu 100x10'));
 box(LV, 3180, 3360, YB[3] - 60, YB[3] + 60, 60, 100, EPAL.n, I('NB', 'N bar outgoing'));
 label(LV, ['LVMDP 3200A  2 SUMBER  -  3 CELL 3400 x 2200 x 800'], 1500, 70, W / 2, PL + H + 80, D / 2, null, '#1f5f9e');
+// jidat (header) tema BlokSeT, warna biru khas MAP, tetap (tidak ikut pintu)
+const HDR = 150, MAPB = 0x5bbdec;
+SEC.forEach(([a, b, nm], i) => {
+  box(LV, a + 8, b - 8, PL + H - HDR, PL + H - 8, D, D + 22, MAPB, I('HDR', 'Jidat panel (header) biru MAP, tema BlokSeT: nama cell'));
+  box(LV, a + 8, b - 8, PL + H - HDR - 6, PL + H - HDR, D, D + 23, 0x212155, I('HDR', 'List navy MAP'));
+  label(LV, [''], b - a - 16, HDR - 8, (a + b) / 2, PL + H - HDR / 2 - 4, D + 23, '#5bbdec', '#ffffff');
+  label(LV, [nm], Math.min(b - a - 120, 760), 70, (a + b) / 2 - (i === 2 ? 180 : 0), PL + H - HDR / 2 - 4, D + 24, null, '#212155');
+  if (i === 2) label(LV, ['PT. MEGAH AMERTA PERKASA'], 420, 44, b - 260, PL + H - HDR / 2 - 4, D + 24, null, '#212155');
+});
 // pintu (engsel kiri untuk 2 cell incoming, kanan cell feeder)
 SEC.forEach(([a, b], i) => { const g = new T.Group(), hx = i < 2 ? a + 5 : b - 5; g.position.set(hx, 0, D); LV.add(g); doorG.push([g, i < 2 ? -1 : 1]);
   const X = v => v - hx, DI = I('DOOR', ['Pintu cell PLN: escutcheon QA, PM1, lampu R-S-T', 'Pintu cell pembangkit: escutcheon QB, PM2, controller ATS + selector AUTO-0-MAN', 'Pintu cell feeder: jendela motor operator MCCB'][i]);
-  box(g, X(a + 8), X(b - 8), PL + 12, PL + H - 12, 0, 20, EPAL.body, DI);
-  for (const yy of [PL + 80, PL + H - 200]) for (let k = 0; k < 6; k++) box(g, X(a + 100), X(b - 100), yy + k * 20, yy + k * 20 + 8, 20, 24, 0x7b8086, DI);
+  box(g, X(a + 8), X(b - 8), PL + 12, PL + H - HDR - 8, 0, 20, EPAL.body, DI);
+  for (const yy of [PL + 80]) for (let k = 0; k < 6; k++) box(g, X(a + 100), X(b - 100), yy + k * 20, yy + k * 20 + 8, 20, 24, 0x7b8086, DI);
   box(g, X(i < 2 ? b - 60 : a + 40), X(i < 2 ? b - 40 : a + 60), PL + 950, PL + 1150, 20, 45, EPAL.dark, I('HDL', 'Handle pintu + kunci'));
-  label(g, [['INCOMING PLN', 'INCOMING PEMBANGKIT', 'FEEDER'][i]], 360, 50, X((a + b) / 2), i < 2 ? PL + H - 277 : PL + 380, 25, '#ffffff', '#111');
   if (i < 2) { const ax = i ? 1500 : 500, pm = i ? 'PM2' : 'PM1';
     box(g, X(ax - 200), X(ax + 200), ACBY + 20, ACBY + MVH - 10, 20, 26, 0x2d3034, ACBI[i ? 'QB' : 'QA']);
     box(g, X(ax - 48), X(ax + 48), PL + 1600, PL + 1696, 20, 60, 0x2b2b2b, I(pm, 'Power meter digital ' + (i ? 'sumber pembangkit' : 'sumber PLN') + ': V, A, kW, kWh, kVArh, pf, RS485 Modbus'));
@@ -1589,7 +1597,7 @@ const spec = [['Proyek', '10 TPH EFB Pellet Plant, PLTBm Kuala Mandor (Kalbar)']
   ['Sumber 1', 'PLN 20 kV -> cubicle IM + QM (fuse 100 A) -> trafo 2000 kVA 20/0,4 kV Dyn5 -> ACB QA'],
   ['Sumber 2', 'Pembangkit 400 V 3P+N (by others) -> ACB QB'],
   ['ATS', 'Controller ATS 2 sumber, open transition, interlock mekanis + listrik QA/QB, selector AUTO-0-MAN'],
-  ['LVMDP', '3 cell 3400 x 2200 x 800 mm + plinth 100, Form 2b, RAL 7035 (cell PLN / cell pembangkit / cell feeder)'],
+  ['LVMDP', '3 cell 3400 x 2200 x 800 mm + plinth 100, Form 2b, RAL 7035, tema BlokSeT: jidat biru MAP (cell PLN / cell pembangkit / cell feeder)'],
   ['Incoming', '2 x ACB 4P 3200 A 65 kA motorized, CT 3000/5, power meter PM1 & PM2 RS485, SPD T2'],
   ['Outgoing', '12 MCCB 50 kA + motor operator (8 x 400 A, 4 x 250 A, 1 x 63 A 4P) + 2 space'],
   ['Busbar', 'Cu 2x(120x10)/fasa + N 1x(120x10) di tengah, heatshrink, link 40x10 ke MCCB, PE 100x10'],
