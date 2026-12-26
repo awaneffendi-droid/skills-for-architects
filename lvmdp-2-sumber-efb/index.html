@@ -1423,13 +1423,13 @@ const doorG = [], sideG = [];
 const WM = new T.MeshStandardMaterial({ color: 0xffffff, emissive: 0xa4a7aa, roughness: .6, metalness: 0 });
 const white = m => { m.material = WM; return m; };
 box(LV, 0, W, 0, PL, 20, D - 20, 0x2b2d30, I('PLINTH', 'Plinth 100 mm'));
-white(box(LV, 0, W, PL, PL + H, 0, 15, 0xeef0ef, I('BODY', 'Badan panel plat 2 mm, putih (tema BlokSeT)')));
+white(box(LV, 0, W, PL, PL + H, 0, 15, 0xeef0ef, I('BODY', 'Badan panel plat 2 mm, putih RAL 9003')));
 sideG.push(white(box(LV, -15, 0, PL, PL + H, 0, D, 0xeef0ef, I('BODY', 'Dinding samping'))));
 sideG.push(white(box(LV, W, W + 15, PL, PL + H, 0, D, 0xeef0ef, I('BODY', 'Dinding samping'))));
 white(box(LV, -15, W + 15, PL + H, PL + H + 15, 0, D, 0xeef0ef, I('BODY', 'Atap panel')));
 [1000, 2000].forEach(x => box(LV, x - 5, x + 5, PL, PL + H, 15, D - 30, EPAL.body, I('SEKAT', 'Sekat antar cell (Form 2b)'), .35));
-SEC.forEach(([a, b]) => box(LV, a + 25, b - 25, PL + 25, PL + H - 25, 15, 25, 0xc3c8cc, I('PLATE', 'Pelat belakang galvanis (tema BlokSeT)')));
-// rangka galvanis: tiang berlubang tiap pojok cell + rak horizontal per kompartemen (seperti interior BlokSeT)
+SEC.forEach(([a, b]) => box(LV, a + 25, b - 25, PL + 25, PL + H - 25, 15, 25, 0xc3c8cc, I('PLATE', 'Pelat belakang galvanis')));
+// rangka galvanis: tiang berlubang tiap pojok cell + rak horizontal per kompartemen
 SEC.forEach(([a, b], i) => {
   for (const x of [a + 10, b - 50]) for (const z of [40, D - 70]) {
     box(LV, x, x + 40, PL, PL + H, z, z + 30, 0xb9bec2, I('FRAME', 'Rangka galvanis tiang berlubang'));
@@ -1496,7 +1496,7 @@ SLOT.forEach((t, i) => { const x = COLX[i % 7], y = ROWY[Math.floor(i / 7)]; slo
 box(LV, 60, W - 60, PL + 60, PL + 70, 25, 45, EPAL.pe, I('PE', 'PE bar Cu 100x10'));
 box(LV, 3180, 3360, YB[3] - 60, YB[3] + 60, 60, 100, EPAL.n, I('NB', 'N bar outgoing'));
 label(LV, ['LVMDP 3200A  2 SUMBER  -  3 CELL 3400 x 2200 x 800'], 1500, 70, W / 2, PL + H + 80, D / 2, null, '#1f5f9e');
-// jidat (header) tema BlokSeT Lean (referensi video): atas hitam berlubang pola segitiga, band biru MAP + tulisan putih
+// jidat (header): atas hitam berlubang pola segitiga, band biru MAP + tulisan putih
 const HDR = 210, LVB = 0xeef0ef;
 function texPlane(p, w, h, x, y, z, draw, info) {
   const cv = document.createElement('canvas'), px = 2; cv.width = Math.round(w * px); cv.height = Math.round(h * px);
@@ -1520,7 +1520,7 @@ function triPerf(g, x0, y0, w, h, px) {            // pola segitiga berlubang (V
 }
 SEC.forEach(([a, b, nm], i) => {
   const w = b - a - 4, yc = PL + H - HDR / 2;
-  box(LV, a + 2, b - 2, PL + H - HDR, PL + H + 2, D - 5, D + 24, 0x17191b, I('HDR', 'Jidat panel tema BlokSeT: kisi ventilasi hitam pola segitiga + band biru MAP'));
+  box(LV, a + 2, b - 2, PL + H - HDR, PL + H + 2, D - 5, D + 24, 0x17191b, I('HDR', 'Jidat panel: kisi ventilasi hitam pola segitiga + band biru MAP'));
   texPlane(LV, w, HDR, (a + b) / 2, yc + 1, D + 24.5, (g, W2, H2, px) => {
     const hb = 118 * px; triPerf(g, 0, 0, W2, hb, px);
     g.fillStyle = '#212155'; g.fillRect(0, hb, W2, 6 * px);
@@ -1533,16 +1533,55 @@ SEC.forEach(([a, b, nm], i) => {
     g.fillStyle = '#c9ccce'; [[16, 16], [W2 / px - 16, 16]].forEach(([x, y]) => { g.beginPath(); g.arc(x * px, y * px, 7 * px, 0, 6.3); g.fill(); });
   }, I('HDR', 'Jidat panel: ' + nm));
 });
-// kap ventilasi putih ber-louver di atas cell incoming (seperti BlokSeT)
+// kap ventilasi putih ber-louver di atas cell incoming
 SEC.slice(0, 2).forEach(([a, b]) => {
   white(box(LV, a + 60, b - 60, PL + H + 15, PL + H + 330, 120, D - 120, LVB, I('HOOD', 'Kap ventilasi atas cell incoming (louver)')));
   for (let k = 0; k < 9; k++) box(LV, a + 90, b - 90, PL + H + 50 + k * 30, PL + H + 62 + k * 30, D - 121, D - 116, 0x9da2a6, null, 1, true);
 });
-// plinth hitam pola segitiga (truss) seperti BlokSeT
+// plinth hitam pola segitiga (truss)
 texPlane(LV, W, PL, W / 2, PL / 2, D - 19, (g, W2, H2, px) => {
   g.fillStyle = '#141516'; g.fillRect(0, 0, W2, H2); g.strokeStyle = '#3d4145'; g.lineWidth = 6 * px;
   for (let x = 0; x < W2; x += 120 * px) { g.beginPath(); g.moveTo(x, H2 - 12 * px); g.lineTo(x + 60 * px, 12 * px); g.lineTo(x + 120 * px, H2 - 12 * px); g.stroke(); }
 }, I('PLINTH', 'Plinth hitam 100 mm pola segitiga'));
+
+function acbFace(g, x, y, w, h, z, tag, nm, info) {   // escutcheon ACB 4P motorized (generik, tanpa merk)
+  box(g, x - w / 2 - 14, x + w / 2 + 14, y - h / 2 - 14, y + h / 2 + 14, z, z + 8, 0x1d1f21, info);
+  box(g, x - w / 2, x + w / 2, y - h / 2, y + h / 2, z + 8, z + 40, 0x26292c, info);
+  texPlane(g, w - 8, h - 8, x, y, z + 40.5, (c, W2, H2, px) => {
+    const S = v => v * px; c.fillStyle = '#2a2d30'; c.fillRect(0, 0, W2, H2);
+    c.fillStyle = '#1b1d1f'; c.fillRect(S(12), S(12), W2 - S(24), S(56)); c.fillStyle = '#e8eaec'; c.font = `bold ${S(21)}px Arial`; c.textBaseline = 'middle'; c.fillText(nm, S(24), S(40));
+    c.font = `${S(12)}px Arial`; c.textAlign = 'right'; c.fillText('ACB 4P 3200 A', W2 - S(22), S(40)); c.textAlign = 'left';
+    // trip unit + LCD hijau
+    c.fillStyle = '#121314'; c.fillRect(S(20), S(84), S(110), S(190)); c.fillStyle = '#7cc243'; c.fillRect(S(32), S(98), S(86), S(60));
+    c.fillStyle = '#163a12'; c.font = `bold ${S(15)}px monospace`; c.fillText('I 2140A', S(38), S(118)); c.fillText('P 1.21MW', S(38), S(142));
+    for (let k = 0; k < 4; k++) { c.fillStyle = '#3c4044'; c.beginPath(); c.arc(S(44 + (k % 2) * 46), S(186 + Math.floor(k / 2) * 34), S(11), 0, 6.3); c.fill(); }
+    c.fillStyle = '#d9a400'; c.fillRect(S(34), S(248), S(18), S(12)); c.fillStyle = '#2e7d32'; c.fillRect(S(60), S(248), S(18), S(12)); c.fillStyle = '#c62828'; c.fillRect(S(86), S(248), S(18), S(12));
+    // tombol OFF (merah, O) + ON (hijau, I)
+    [['#c62828', 'O', 160], ['#2e7d32', 'I', 230]].forEach(([col, t, cx]) => { c.fillStyle = '#111'; c.beginPath(); c.arc(S(cx), S(124), S(30), 0, 6.3); c.fill();
+      c.fillStyle = col; c.beginPath(); c.arc(S(cx), S(124), S(23), 0, 6.3); c.fill(); c.fillStyle = '#fff'; c.font = `bold ${S(24)}px Arial`; c.textAlign = 'center'; c.fillText(t, S(cx), S(125)); c.textAlign = 'left'; });
+    // indikator OPEN/CLOSED + pegas
+    c.fillStyle = '#1b1d1f'; c.fillRect(S(142), S(176), S(110), S(40)); c.fillStyle = '#2e7d32'; c.fillRect(S(148), S(182), S(46), S(28)); c.fillStyle = '#d9a400'; c.fillRect(S(200), S(182), S(46), S(28));
+    c.fillStyle = '#fff'; c.font = `bold ${S(13)}px Arial`; c.fillText('OPEN', S(152), S(197)); c.fillStyle = '#222'; c.fillText('CHG', S(207), S(197));
+    // tuas pengisian pegas + posisi rak
+    c.fillStyle = '#16181a'; c.fillRect(W2 - S(120), S(84), S(96), S(190)); c.fillStyle = '#3a3e42'; c.fillRect(W2 - S(96), S(100), S(48), S(150));
+    c.fillStyle = '#16181a'; c.fillRect(S(140), S(232), S(116), S(44)); c.fillStyle = '#9aa0a6'; c.font = `${S(12)}px Arial`;
+    c.fillText('CONNECTED  TEST  DISC.', S(146), S(256)); c.fillStyle = '#3a3e42'; c.fillRect(S(20), H2 - S(54), W2 - S(40), S(36));
+    c.fillStyle = '#9aa0a6'; c.fillText('RACKING', S(30), H2 - S(34)); c.fillStyle = '#111'; c.beginPath(); c.arc(W2 / 2, H2 - S(36), S(12), 0, 6.3); c.fill();
+  }, info);
+}
+function mccbFace(g, x, y, w, h, z, tag, amp, info) {   // jendela motor operator MCCB
+  box(g, x - w / 2, x + w / 2, y - h / 2, y + h / 2, z, z + 30, 0x2a2d30, info);
+  texPlane(g, w - 6, h - 6, x, y, z + 30.5, (c, W2, H2, px) => {
+    const S = v => v * px; c.fillStyle = '#34383c'; c.fillRect(0, 0, W2, H2); c.fillStyle = '#26292c'; c.fillRect(S(8), S(8), W2 - S(16), H2 - S(16));
+    c.fillStyle = '#e8eaec'; c.font = `bold ${S(14)}px Arial`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(amp ? `${amp} A` : '', W2 / 2, S(20));
+    c.fillStyle = '#1a1c1e'; c.fillRect(W2 / 2 - S(26), S(34), S(52), S(26)); c.fillStyle = '#2e7d32'; c.fillRect(W2 / 2 - S(22), S(38), S(44), S(18));
+    c.fillStyle = '#fff'; c.font = `bold ${S(11)}px Arial`; c.fillText('O OFF', W2 / 2, S(47));
+    [['#2e7d32', 'I', -24], ['#c62828', 'O', 24]].forEach(([col, t, dx]) => { c.fillStyle = '#111'; c.beginPath(); c.arc(W2 / 2 + S(dx), S(84), S(15), 0, 6.3); c.fill();
+      c.fillStyle = col; c.beginPath(); c.arc(W2 / 2 + S(dx), S(84), S(11), 0, 6.3); c.fill(); c.fillStyle = '#fff'; c.font = `bold ${S(13)}px Arial`; c.fillText(t, W2 / 2 + S(dx), S(85)); });
+    c.fillStyle = '#4a4f54'; c.fillRect(W2 / 2 - S(30), S(108), S(60), S(14)); c.fillStyle = '#d9a400'; c.fillRect(W2 / 2 - S(6), S(104), S(12), S(22));
+    c.fillStyle = '#9aa0a6'; c.font = `${S(9)}px Arial`; c.fillText('AUTO  MANU', W2 / 2, H2 - S(12));
+  }, info);
+}
 // pintu (engsel kiri untuk 2 cell incoming, kanan cell feeder)
 SEC.forEach(([a, b], i) => { const g = new T.Group(), hx = i < 2 ? a + 5 : b - 5; g.position.set(hx, 0, D); LV.add(g); doorG.push([g, i < 2 ? -1 : 1]);
   const X = v => v - hx, DI = I('DOOR', ['Pintu cell PLN: escutcheon QA, PM1, lampu R-S-T', 'Pintu cell pembangkit: escutcheon QB, PM2, controller ATS + selector AUTO-0-MAN', 'Pintu cell feeder: jendela motor operator MCCB'][i]);
@@ -1552,14 +1591,14 @@ SEC.forEach(([a, b], i) => { const g = new T.Group(), hx = i < 2 ? a + 5 : b - 5
   for (const yy of [PL + 80]) for (let k = 0; k < 7; k++) box(g, X(a + 120), X(b - 120), yy + k * 22, yy + k * 22 + 9, 20, 23, 0x9da2a6, DI);
   cyl(g, X(i < 2 ? b - 50 : a + 50), PL + 1000, 24, 9, 10, 0x1b1c1e, 'z', I('HDL', 'Kunci pintu'));
   if (i < 2) { const ax = i ? 1500 : 500, pm = i ? 'PM2' : 'PM1';
-    box(g, X(ax - 200), X(ax + 200), ACBY + 20, ACBY + MVH - 10, 20, 26, 0x2d3034, ACBI[i ? 'QB' : 'QA']);
+    acbFace(g, X(ax), ACBY + MVH / 2 + 5, 400, 322, 20, i ? 'QB' : 'QA', i ? 'QB  PEMBANGKIT' : 'QA  PLN', ACBI[i ? 'QB' : 'QA']);
     box(g, X(ax - 48), X(ax + 48), PL + 1600, PL + 1696, 20, 60, 0x2b2b2b, I(pm, 'Power meter digital ' + (i ? 'sumber pembangkit' : 'sumber PLN') + ': V, A, kW, kWh, kVArh, pf, RS485 Modbus'));
     box(g, X(ax - 38), X(ax + 38), PL + 1625, PL + 1685, 60, 62, 0x7fb3a3, I(pm, 'Power meter digital'));
     [0xd32f2f, 0xf9a825, 0x1565c0].forEach((c, k) => cyl(g, X(ax - 80 + k * 80), PL + 1480, 34, 15, 28, c, 'z', I('H' + (k + 1 + i * 3), 'Pilot lamp LED fasa ' + 'RST'[k] + (i ? ' pembangkit' : ' PLN'))));
     if (i) { box(g, X(ax + 120), X(ax + 330), PL + 1590, PL + 1740, 20, 70, 0x2b2b2b, I('ATS1', 'Controller ATS 2 sumber: deteksi PLN padam, start pembangkit, open QA, close QB (open transition), balik otomatis'));
       box(g, X(ax + 140), X(ax + 310), PL + 1640, PL + 1720, 70, 72, 0x6fb3d9, I('ATS1', 'Layar controller ATS'));
       cyl(g, X(ax + 225), PL + 1470, 34, 22, 28, EPAL.dark, 'z', I('S1', 'Selector AUTO-0-MAN ATS')); }
-  } else { SLOT.forEach(t => { const [x, y] = slotPos[t]; box(g, X(x - 70), X(x + 70), y - 70, y + 70, 20, 24, t[0] === 'S' ? 0xb0b4b8 : 0x2d3034, I(t, FD[t][0])); label(g, [t], 90, 28, X(x), y - 97, 25, '#ffffff', '#111'); }); }
+  } else { SLOT.forEach(t => { const [x, y] = slotPos[t]; if (t[0] === 'S') box(g, X(x - 70), X(x + 70), y - 70, y + 70, 20, 24, 0xc9cdd0, I(t, FD[t][0])); else mccbFace(g, X(x), y, 140, 140, 20, t, FD[t][1], I(t, FD[t][0])); label(g, [t], 90, 28, X(x), y - 97, 25, '#ffffff', '#111'); }); }
 });
 
 /* ===================== Cubicle SM6 IM + QM ===================== */
@@ -1646,7 +1685,7 @@ const spec = [['Proyek', '10 TPH EFB Pellet Plant, PLTBm Kuala Mandor (Kalbar)']
   ['Sumber 1', 'PLN 20 kV -> cubicle IM + QM (fuse 100 A) -> trafo 2000 kVA 20/0,4 kV Dyn5 -> ACB QA'],
   ['Sumber 2', 'Pembangkit 400 V 3P+N (by others) -> ACB QB'],
   ['ATS', 'Controller ATS 2 sumber, open transition, interlock mekanis + listrik QA/QB, selector AUTO-0-MAN'],
-  ['LVMDP', '3 cell 3400 x 2200 x 800 mm + plinth 100, Form 2b, tema BlokSeT: badan putih, jidat hitam berkisi segitiga + band biru MAP, plinth hitam (cell PLN / cell pembangkit / cell feeder)'],
+  ['LVMDP', '3 cell 3400 x 2200 x 800 mm + plinth 100, Form 2b, badan putih, jidat hitam berkisi segitiga + band biru MAP, plinth hitam (cell PLN / cell pembangkit / cell feeder)'],
   ['Incoming', '2 x ACB 4P 3200 A 65 kA motorized, CT 3000/5, power meter PM1 & PM2 RS485, SPD T2'],
   ['Outgoing', '12 MCCB 50 kA + motor operator (8 x 400 A, 4 x 250 A, 1 x 63 A 4P) + 2 space'],
   ['Busbar', 'Cu 2x(120x10)/fasa + N 1x(120x10) di tengah, heatshrink, link 40x10 ke MCCB, PE 100x10'],
