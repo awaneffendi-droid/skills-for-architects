@@ -1428,7 +1428,14 @@ sideG.push(white(box(LV, -15, 0, PL, PL + H, 0, D, 0xeef0ef, I('BODY', 'Dinding 
 sideG.push(white(box(LV, W, W + 15, PL, PL + H, 0, D, 0xeef0ef, I('BODY', 'Dinding samping'))));
 white(box(LV, -15, W + 15, PL + H, PL + H + 15, 0, D, 0xeef0ef, I('BODY', 'Atap panel')));
 [1000, 2000].forEach(x => box(LV, x - 5, x + 5, PL, PL + H, 15, D - 30, EPAL.body, I('SEKAT', 'Sekat antar cell (Form 2b)'), .35));
-SEC.forEach(([a, b]) => box(LV, a + 25, b - 25, PL + 25, PL + H - 25, 15, 25, EPAL.plate, I('PLATE', 'Mounting plate')));
+SEC.forEach(([a, b]) => box(LV, a + 25, b - 25, PL + 25, PL + H - 25, 15, 25, 0xc3c8cc, I('PLATE', 'Pelat belakang galvanis (tema BlokSeT)')));
+// rangka galvanis: tiang berlubang tiap pojok cell + rak horizontal per kompartemen (seperti interior BlokSeT)
+SEC.forEach(([a, b], i) => {
+  for (const x of [a + 10, b - 50]) for (const z of [40, D - 70]) {
+    box(LV, x, x + 40, PL, PL + H, z, z + 30, 0xb9bec2, I('FRAME', 'Rangka galvanis tiang berlubang'));
+    for (let y = PL + 60; y < PL + H - 60; y += 75) box(LV, x + 14, x + 26, y, y + 22, z + 30, z + 31, 0x6d7276, null, 1, true);
+  }
+});
 // main busbar di TENGAH sepanjang 3 cell: 2 bar/fasa + N 1 bar
 const YB = [PL + 1560, PL + 1500, PL + 1440, PL + 1380], XE = [3120, 3120, 3120, 3330], PHC = [EPAL.l1, EPAL.l2, EPAL.l3, EPAL.n];
 const BBI = I('BB', 'Main busbar Cu 2x(120x10) per fasa + N 1x(120x10), dibungkus heatshrink, Isc 45,1 kA');
@@ -1678,7 +1685,7 @@ tg('bSpin', 'spin', () => { controls.autoRotate = st.spin; });
 document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => setView(b.dataset.v));
 document.getElementById('bPng').onclick = () => { const a = document.createElement('a'); a.download = 'AsBuilt_LVMDP_2_Sumber_ATS_SCADA_3D.png'; a.href = renderer.domElement.toDataURL('image/png'); a.click(); };
 function setDoor() { doorG.forEach(([g, s]) => { g.rotation.y = s * st.t * Math.PI * .58; }); }
-window.__v = { scene, camera, controls, renderer, LV, root, T, setView, st, sync, render: () => { setDoor(); controls.update(); renderer.render(scene, camera); } };
+window.__v = { doorG, scene, camera, controls, renderer, LV, root, T, setView, st, sync, render: () => { setDoor(); controls.update(); renderer.render(scene, camera); } };
 function resize() { const w = view.clientWidth, h = view.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize);
 function loop() { requestAnimationFrame(loop); const a = st.open ? 1 : 0; st.t += Math.abs(st.t - a) > .001 ? (a - st.t) * .12 : a - st.t; setDoor(); controls.update(); renderer.render(scene, camera); }
