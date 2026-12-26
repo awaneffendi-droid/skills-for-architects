@@ -1420,11 +1420,13 @@ box(root, -3400, 10800, -40, 0, -1800, 4400, 0xe8e9e6, null, 1, true);
 const LV = new T.Group(); root.add(LV);
 const W = 3400, H = 2200, PL = 100, D = 800, SEC = [[0, 1000, 'INCOMING PLN'], [1000, 2000, 'INCOMING PEMBANGKIT'], [2000, 3400, 'FEEDER']];
 const doorG = [], sideG = [];
+const WM = new T.MeshStandardMaterial({ color: 0xffffff, emissive: 0xa4a7aa, roughness: .6, metalness: 0 });
+const white = m => { m.material = WM; return m; };
 box(LV, 0, W, 0, PL, 20, D - 20, 0x2b2d30, I('PLINTH', 'Plinth 100 mm'));
-box(LV, 0, W, PL, PL + H, 0, 15, EPAL.body, I('BODY', 'Badan panel plat 2 mm RAL 7035'));
-sideG.push(box(LV, -15, 0, PL, PL + H, 0, D, EPAL.body, I('BODY', 'Dinding samping')));
-sideG.push(box(LV, W, W + 15, PL, PL + H, 0, D, EPAL.body, I('BODY', 'Dinding samping')));
-box(LV, -15, W + 15, PL + H, PL + H + 15, 0, D, EPAL.body, I('BODY', 'Atap panel'));
+white(box(LV, 0, W, PL, PL + H, 0, 15, 0xeef0ef, I('BODY', 'Badan panel plat 2 mm, putih (tema BlokSeT)')));
+sideG.push(white(box(LV, -15, 0, PL, PL + H, 0, D, 0xeef0ef, I('BODY', 'Dinding samping'))));
+sideG.push(white(box(LV, W, W + 15, PL, PL + H, 0, D, 0xeef0ef, I('BODY', 'Dinding samping'))));
+white(box(LV, -15, W + 15, PL + H, PL + H + 15, 0, D, 0xeef0ef, I('BODY', 'Atap panel')));
 [1000, 2000].forEach(x => box(LV, x - 5, x + 5, PL, PL + H, 15, D - 30, EPAL.body, I('SEKAT', 'Sekat antar cell (Form 2b)'), .35));
 SEC.forEach(([a, b]) => box(LV, a + 25, b - 25, PL + 25, PL + H - 25, 15, 25, EPAL.plate, I('PLATE', 'Mounting plate')));
 // main busbar di TENGAH sepanjang 3 cell: 2 bar/fasa + N 1 bar
@@ -1487,21 +1489,61 @@ SLOT.forEach((t, i) => { const x = COLX[i % 7], y = ROWY[Math.floor(i / 7)]; slo
 box(LV, 60, W - 60, PL + 60, PL + 70, 25, 45, EPAL.pe, I('PE', 'PE bar Cu 100x10'));
 box(LV, 3180, 3360, YB[3] - 60, YB[3] + 60, 60, 100, EPAL.n, I('NB', 'N bar outgoing'));
 label(LV, ['LVMDP 3200A  2 SUMBER  -  3 CELL 3400 x 2200 x 800'], 1500, 70, W / 2, PL + H + 80, D / 2, null, '#1f5f9e');
-// jidat (header) tema BlokSeT, warna biru khas MAP, tetap (tidak ikut pintu)
-const HDR = 150, MAPB = 0x5bbdec;
+// jidat (header) tema BlokSeT Lean (referensi video): atas hitam berlubang pola segitiga, band biru MAP + tulisan putih
+const HDR = 210, LVB = 0xeef0ef;
+function texPlane(p, w, h, x, y, z, draw, info) {
+  const cv = document.createElement('canvas'), px = 2; cv.width = Math.round(w * px); cv.height = Math.round(h * px);
+  const g = cv.getContext('2d'); draw(g, cv.width, cv.height, px);
+  const t = new T.CanvasTexture(cv); t.anisotropy = 4; t.colorSpace = T.SRGBColorSpace;
+  const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: t, toneMapped: false }));
+  m.position.set(x, y, z); if (info) reg(m, info); p.add(m); return m;
+}
+function triPerf(g, x0, y0, w, h, px) {            // pola segitiga berlubang (V terbalik bergantian)
+  g.fillStyle = '#17191b'; g.fillRect(x0, y0, w, h);
+  const tw = 150 * px, m = 14 * px;
+  for (let k = -1; k * tw / 2 < w + tw; k++) {
+    const cx = x0 + k * tw / 2, up = k % 2 === 0;
+    g.save(); g.beginPath();
+    if (up) { g.moveTo(cx - tw / 2 + m, y0 + m); g.lineTo(cx + tw / 2 - m, y0 + m); g.lineTo(cx, y0 + h - m); }
+    else { g.moveTo(cx - tw / 2 + m, y0 + h - m); g.lineTo(cx + tw / 2 - m, y0 + h - m); g.lineTo(cx, y0 + m); }
+    g.closePath(); g.clip(); g.fillStyle = '#5a5e62';
+    for (let yy = y0; yy < y0 + h; yy += 7 * px) for (let xx = x0 + ((yy / (7 * px)) % 2) * 3.5 * px; xx < x0 + w; xx += 7 * px) { g.beginPath(); g.arc(xx, yy, 2.4 * px, 0, 6.3); g.fill(); }
+    g.restore();
+  }
+}
 SEC.forEach(([a, b, nm], i) => {
-  box(LV, a + 8, b - 8, PL + H - HDR, PL + H - 8, D, D + 22, MAPB, I('HDR', 'Jidat panel (header) biru MAP, tema BlokSeT: nama cell'));
-  box(LV, a + 8, b - 8, PL + H - HDR - 6, PL + H - HDR, D, D + 23, 0x212155, I('HDR', 'List navy MAP'));
-  label(LV, [''], b - a - 16, HDR - 8, (a + b) / 2, PL + H - HDR / 2 - 4, D + 23, '#5bbdec', '#ffffff');
-  label(LV, [nm], Math.min(b - a - 120, 760), 70, (a + b) / 2 - (i === 2 ? 180 : 0), PL + H - HDR / 2 - 4, D + 24, null, '#212155');
-  if (i === 2) label(LV, ['PT. MEGAH AMERTA PERKASA'], 420, 44, b - 260, PL + H - HDR / 2 - 4, D + 24, null, '#212155');
+  const w = b - a - 4, yc = PL + H - HDR / 2;
+  box(LV, a + 2, b - 2, PL + H - HDR, PL + H + 2, D - 5, D + 24, 0x17191b, I('HDR', 'Jidat panel tema BlokSeT: kisi ventilasi hitam pola segitiga + band biru MAP'));
+  texPlane(LV, w, HDR, (a + b) / 2, yc + 1, D + 24.5, (g, W2, H2, px) => {
+    const hb = 118 * px; triPerf(g, 0, 0, W2, hb, px);
+    g.fillStyle = '#212155'; g.fillRect(0, hb, W2, 6 * px);
+    g.fillStyle = '#2f9fd8'; g.fillRect(0, hb + 6 * px, W2, H2 - hb - 6 * px);
+    const grd = g.createLinearGradient(0, hb, 0, H2); grd.addColorStop(0, 'rgba(255,255,255,.18)'); grd.addColorStop(1, 'rgba(0,0,0,.10)');
+    g.fillStyle = grd; g.fillRect(0, hb + 6 * px, W2, H2 - hb - 6 * px);
+    g.fillStyle = '#ffffff'; g.textBaseline = 'middle'; const ym = (hb + 6 * px + H2) / 2;
+    g.font = `${46 * px}px Arial`; g.textAlign = 'center'; g.fillText(nm, W2 * (i === 2 ? .36 : .5), ym);
+    if (i === 2) { g.font = `bold ${34 * px}px Arial`; g.textAlign = 'right'; g.fillText('MEGAH AMERTA PERKASA', W2 - 40 * px, ym); }
+    g.fillStyle = '#c9ccce'; [[16, 16], [W2 / px - 16, 16]].forEach(([x, y]) => { g.beginPath(); g.arc(x * px, y * px, 7 * px, 0, 6.3); g.fill(); });
+  }, I('HDR', 'Jidat panel: ' + nm));
 });
+// kap ventilasi putih ber-louver di atas cell incoming (seperti BlokSeT)
+SEC.slice(0, 2).forEach(([a, b]) => {
+  white(box(LV, a + 60, b - 60, PL + H + 15, PL + H + 330, 120, D - 120, LVB, I('HOOD', 'Kap ventilasi atas cell incoming (louver)')));
+  for (let k = 0; k < 9; k++) box(LV, a + 90, b - 90, PL + H + 50 + k * 30, PL + H + 62 + k * 30, D - 121, D - 116, 0x9da2a6, null, 1, true);
+});
+// plinth hitam pola segitiga (truss) seperti BlokSeT
+texPlane(LV, W, PL, W / 2, PL / 2, D - 19, (g, W2, H2, px) => {
+  g.fillStyle = '#141516'; g.fillRect(0, 0, W2, H2); g.strokeStyle = '#3d4145'; g.lineWidth = 6 * px;
+  for (let x = 0; x < W2; x += 120 * px) { g.beginPath(); g.moveTo(x, H2 - 12 * px); g.lineTo(x + 60 * px, 12 * px); g.lineTo(x + 120 * px, H2 - 12 * px); g.stroke(); }
+}, I('PLINTH', 'Plinth hitam 100 mm pola segitiga'));
 // pintu (engsel kiri untuk 2 cell incoming, kanan cell feeder)
 SEC.forEach(([a, b], i) => { const g = new T.Group(), hx = i < 2 ? a + 5 : b - 5; g.position.set(hx, 0, D); LV.add(g); doorG.push([g, i < 2 ? -1 : 1]);
   const X = v => v - hx, DI = I('DOOR', ['Pintu cell PLN: escutcheon QA, PM1, lampu R-S-T', 'Pintu cell pembangkit: escutcheon QB, PM2, controller ATS + selector AUTO-0-MAN', 'Pintu cell feeder: jendela motor operator MCCB'][i]);
-  box(g, X(a + 8), X(b - 8), PL + 12, PL + H - HDR - 8, 0, 20, EPAL.body, DI);
-  for (const yy of [PL + 80]) for (let k = 0; k < 6; k++) box(g, X(a + 100), X(b - 100), yy + k * 20, yy + k * 20 + 8, 20, 24, 0x7b8086, DI);
-  box(g, X(i < 2 ? b - 60 : a + 40), X(i < 2 ? b - 40 : a + 60), PL + 950, PL + 1150, 20, 45, EPAL.dark, I('HDL', 'Handle pintu + kunci'));
+  white(box(g, X(a + 8), X(b - 8), PL + 12, PL + H - HDR - 8, 0, 20, LVB, DI));
+  for (const ys of (i < 2 ? [PL + 560, PL + 1380] : [PL + 700, PL + 1480])) box(g, X(a + 8), X(b - 8), ys - 3, ys + 3, 20, 21, 0xa9adb0, DI, 1, true);
+  for (const yh of (i < 2 ? [PL + 520, PL + 1340, PL + H - HDR - 60] : [PL + 660, PL + 1440, PL + H - HDR - 60])) box(g, X(i < 2 ? b - 230 : a + 60), X(i < 2 ? b - 60 : a + 230), yh - 9, yh + 9, 20, 48, 0x1b1c1e, I('HDL', 'Handle bar hitam'));
+  for (const yy of [PL + 80]) for (let k = 0; k < 7; k++) box(g, X(a + 120), X(b - 120), yy + k * 22, yy + k * 22 + 9, 20, 23, 0x9da2a6, DI);
+  cyl(g, X(i < 2 ? b - 50 : a + 50), PL + 1000, 24, 9, 10, 0x1b1c1e, 'z', I('HDL', 'Kunci pintu'));
   if (i < 2) { const ax = i ? 1500 : 500, pm = i ? 'PM2' : 'PM1';
     box(g, X(ax - 200), X(ax + 200), ACBY + 20, ACBY + MVH - 10, 20, 26, 0x2d3034, ACBI[i ? 'QB' : 'QA']);
     box(g, X(ax - 48), X(ax + 48), PL + 1600, PL + 1696, 20, 60, 0x2b2b2b, I(pm, 'Power meter digital ' + (i ? 'sumber pembangkit' : 'sumber PLN') + ': V, A, kW, kWh, kVArh, pf, RS485 Modbus'));
@@ -1597,7 +1639,7 @@ const spec = [['Proyek', '10 TPH EFB Pellet Plant, PLTBm Kuala Mandor (Kalbar)']
   ['Sumber 1', 'PLN 20 kV -> cubicle IM + QM (fuse 100 A) -> trafo 2000 kVA 20/0,4 kV Dyn5 -> ACB QA'],
   ['Sumber 2', 'Pembangkit 400 V 3P+N (by others) -> ACB QB'],
   ['ATS', 'Controller ATS 2 sumber, open transition, interlock mekanis + listrik QA/QB, selector AUTO-0-MAN'],
-  ['LVMDP', '3 cell 3400 x 2200 x 800 mm + plinth 100, Form 2b, RAL 7035, tema BlokSeT: jidat biru MAP (cell PLN / cell pembangkit / cell feeder)'],
+  ['LVMDP', '3 cell 3400 x 2200 x 800 mm + plinth 100, Form 2b, tema BlokSeT: badan putih, jidat hitam berkisi segitiga + band biru MAP, plinth hitam (cell PLN / cell pembangkit / cell feeder)'],
   ['Incoming', '2 x ACB 4P 3200 A 65 kA motorized, CT 3000/5, power meter PM1 & PM2 RS485, SPD T2'],
   ['Outgoing', '12 MCCB 50 kA + motor operator (8 x 400 A, 4 x 250 A, 1 x 63 A 4P) + 2 space'],
   ['Busbar', 'Cu 2x(120x10)/fasa + N 1x(120x10) di tengah, heatshrink, link 40x10 ke MCCB, PE 100x10'],
@@ -1636,7 +1678,7 @@ tg('bSpin', 'spin', () => { controls.autoRotate = st.spin; });
 document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => setView(b.dataset.v));
 document.getElementById('bPng').onclick = () => { const a = document.createElement('a'); a.download = 'AsBuilt_LVMDP_2_Sumber_ATS_SCADA_3D.png'; a.href = renderer.domElement.toDataURL('image/png'); a.click(); };
 function setDoor() { doorG.forEach(([g, s]) => { g.rotation.y = s * st.t * Math.PI * .58; }); }
-window.__v = { setView, st, sync, render: () => { setDoor(); controls.update(); renderer.render(scene, camera); } };
+window.__v = { scene, camera, controls, renderer, LV, root, T, setView, st, sync, render: () => { setDoor(); controls.update(); renderer.render(scene, camera); } };
 function resize() { const w = view.clientWidth, h = view.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize);
 function loop() { requestAnimationFrame(loop); const a = st.open ? 1 : 0; st.t += Math.abs(st.t - a) > .001 ? (a - st.t) * .12 : a - st.t; setDoor(); controls.update(); renderer.render(scene, camera); }
