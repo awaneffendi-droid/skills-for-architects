@@ -1513,8 +1513,10 @@ function triPerf(g, x0, y0, w, h, px) {            // pola segitiga berlubang (V
     g.save(); g.beginPath();
     if (up) { g.moveTo(cx - tw / 2 + m, y0 + m); g.lineTo(cx + tw / 2 - m, y0 + m); g.lineTo(cx, y0 + h - m); }
     else { g.moveTo(cx - tw / 2 + m, y0 + h - m); g.lineTo(cx + tw / 2 - m, y0 + h - m); g.lineTo(cx, y0 + m); }
-    g.closePath(); g.clip(); g.fillStyle = '#5a5e62';
-    for (let yy = y0; yy < y0 + h; yy += 7 * px) for (let xx = x0 + ((yy / (7 * px)) % 2) * 3.5 * px; xx < x0 + w; xx += 7 * px) { g.beginPath(); g.arc(xx, yy, 2.4 * px, 0, 6.3); g.fill(); }
+    g.closePath(); g.clip(); g.fillStyle = '#62676b'; g.fillRect(x0, y0, w, h); g.fillStyle = '#0e0f10';   // perforasi hexagonal (honeycomb) hex 6 / bar 1,5
+    const P = 7.5 * px, RY = P * Math.sqrt(3) / 2, rr = 3.0 * px;
+    for (let j = 0, yy = y0; yy < y0 + h + RY; yy += RY, j++) for (let xx = x0 + (j % 2) * P / 2; xx < x0 + w + P; xx += P) {
+      g.beginPath(); for (let q = 0; q < 6; q++) { const an = Math.PI / 6 + q * Math.PI / 3; g.lineTo(xx + rr * Math.cos(an), yy + rr * Math.sin(an)); } g.fill(); }
     g.restore();
   }
 }
