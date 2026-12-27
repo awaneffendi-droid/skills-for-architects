@@ -1502,7 +1502,7 @@ SLOT.forEach((t, i) => { const x = COLX[i % 4], y = ROWY[Math.floor(i / 4)]; slo
 box(LV, 60, W - 60, PL + 60, PL + 70, 25, 45, EPAL.pe, I('PE', 'PE bar Cu 100x10'));
 box(LV, 2180, 2360, YB[3] - 60, YB[3] + 60, 60, 100, EPAL.n, I('NB', 'N bar outgoing'));
 label(LV, ['LVMDP 3200A  2 SUMBER  -  3 CELL 2800 x 2000 x 800'], 1500, 70, W / 2, PL + H + 130, D / 2, null, '#1f5f9e');
-// jidat (header): atas hitam berlubang pola segitiga, band biru MAP + tulisan putih
+// header panel: atas hitam berlubang pola segitiga, band biru + tulisan putih
 const HDR = 210, LVB = 0xeef0ef;
 function texPlane(p, w, h, x, y, z, draw, info) {
   const cv = document.createElement('canvas'), px = 2; cv.width = Math.round(w * px); cv.height = Math.round(h * px);
@@ -1528,7 +1528,7 @@ function triPerf(g, x0, y0, w, h, px) {            // pola segitiga berlubang (V
 }
 SEC.forEach(([a, b, nm], i) => {
   const w = b - a - 4, yc = PL + H - HDR / 2;
-  box(LV, a + 2, b - 2, PL + H - HDR, PL + H + 2, D - 5, D + 24, 0x17191b, I('HDR', 'Jidat panel: kisi ventilasi hitam pola segitiga + band biru MAP'));
+  box(LV, a + 2, b - 2, PL + H - HDR, PL + H + 2, D - 5, D + 24, 0x17191b, I('HDR', 'Header panel: kisi ventilasi hitam pola segitiga + band biru nama cell'));
   texPlane(LV, w, HDR, (a + b) / 2, yc + 1, D + 24.5, (g, W2, H2, px) => {
     const hb = 118 * px; triPerf(g, 0, 0, W2, hb, px);
     g.fillStyle = '#212155'; g.fillRect(0, hb, W2, 6 * px);
@@ -1539,7 +1539,7 @@ SEC.forEach(([a, b, nm], i) => {
     g.font = `${46 * px}px Arial`; g.textAlign = 'center'; g.fillText(nm, W2 * (i === 2 ? .36 : .5), ym);
     if (i === 2) { g.font = `bold ${34 * px}px Arial`; g.textAlign = 'right'; g.fillText('MEGAH AMERTA PERKASA', W2 - 40 * px, ym); }
     g.fillStyle = '#c9ccce'; [[16, 16], [W2 / px - 16, 16]].forEach(([x, y]) => { g.beginPath(); g.arc(x * px, y * px, 7 * px, 0, 6.3); g.fill(); });
-  }, I('HDR', 'Jidat panel: ' + nm));
+  }, I('HDR', 'Header panel: ' + nm));
 });
 // REV2: tanpa kap ventilasi atas (permintaan Awan), atap rata
 // plinth hitam pola segitiga (truss)
@@ -1742,7 +1742,7 @@ const spec = [['Proyek', '10 TPH EFB Pellet Plant, PLTBm Kuala Mandor (Kalbar)']
   ['Sumber 1', 'PLN 20 kV -> cubicle IM + QM (fuse 100 A) -> trafo 2000 kVA 20/0,4 kV Dyn5 -> ACB QA'],
   ['Sumber 2', 'Pembangkit 400 V 3P+N (by others) -> ACB QB'],
   ['ATS', 'Controller ATS 2 sumber, open transition, interlock mekanis + listrik QA/QB, selector AUTO-0-MAN'],
-  ['LVMDP', 'REV2: 3 cell 800 / 800 / 1200 = 2800 x 2000 x 800 mm + plinth 100, TANPA kap atas (Rev1: lebar 3400 -> 2800, Rev2: tinggi 2200 -> 2000), semua maintenance dari depan, ruang bebas depan min 1200 mm, Form 2b, badan putih, jidat hitam berkisi segitiga + band biru MAP, plinth hitam (cell PLN / cell pembangkit / cell feeder)'],
+  ['LVMDP', 'REV2: 3 cell 800 / 800 / 1200 = 2800 x 2000 x 800 mm + plinth 100, TANPA kap atas (Rev1: lebar 3400 -> 2800, Rev2: tinggi 2200 -> 2000), semua maintenance dari depan, ruang bebas depan min 1200 mm, Form 2b, badan putih, header hitam berkisi segitiga + band biru, plinth hitam (cell PLN / cell pembangkit / cell feeder)'],
   ['Incoming', '2 x ACB 4P 3200 A 65 kA motorized, CT 3000/5, power meter PM1 & PM2 RS485, SPD T2'],
   ['Outgoing', '12 MCCB 50 kA + motor operator (8 x 400 A, 4 x 250 A, 1 x 63 A 4P) + 4 space, susunan 4 kolom x 4 baris di unit MCCB 800'],
   ['Zona kabel', 'Lebar 400 di cell 3, pintu sendiri, sekat pemisah, tangga kabel vertikal; kabel outgoing masuk/keluar bawah'],
