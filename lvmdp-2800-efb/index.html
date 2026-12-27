@@ -1698,7 +1698,7 @@ function applyReal() {
   scene.background = new T.Color(0xd9dcdf);
   scene.children.filter(o => o.isLight).forEach(l => { l.intensity *= .55; });
   dl.intensity = 1.6; dl.position.set(2600, 5200, 4200); dl.castShadow = true; dl.target.position.set(1400, 800, 400); scene.add(dl.target);
-  Object.assign(dl.shadow.camera, { left: -4500, right: 4500, top: 4500, bottom: -4500, near: 100, far: 16000 }); dl.shadow.mapSize.set(4096, 4096); dl.shadow.bias = -.0004; dl.shadow.radius = 4;
+  Object.assign(dl.shadow.camera, { left: -4500, right: 4500, top: 4500, bottom: -4500, near: 100, far: 16000 }); dl.shadow.mapSize.set(4096, 4096); dl.shadow.bias = -.0004; dl.shadow.radius = 4; dl.shadow.camera.updateProjectionMatrix(); dl.shadow.normalBias = 2;
   const sp = new T.SpotLight(0xfff4e8, 2.2, 0, .55, .6, 0); sp.position.set(1400, 3400, 3600); sp.target.position.set(1400, 1100, 700); scene.add(sp, sp.target); sp.castShadow = true; sp.shadow.mapSize.set(2048, 2048); sp.shadow.bias = -.0005;
   const nm = {};
   const phys = (c, o) => { const k = c + JSON.stringify(o); if (!nm[k]) nm[k] = new T.MeshPhysicalMaterial(Object.assign({ color: c, roughness: .55, metalness: 0 }, o)); return nm[k]; };
@@ -1729,6 +1729,10 @@ function applyReal() {
   const sk = new T.Mesh(new T.BoxGeometry(16000, 120, 110), phys(0x6b6e70, { roughness: .6 })); sk.position.set(1400, 60, -590); root.add(sk);
   const mt = new T.Mesh(new T.BoxGeometry(3000, 8, 1000), phys(0x1b1c1d, { roughness: .95 })); mt.position.set(1400, 4, D + 650); mt.receiveShadow = true; root.add(mt);
   const ln = new T.Mesh(new T.BoxGeometry(3000, 9, 40), phys(0xf2c230, { roughness: .6 })); ln.position.set(1400, 4.5, D + 1180); root.add(ln);
+  const cv = document.createElement('canvas'); cv.width = 512; cv.height = 128; const gx = cv.getContext('2d');
+  const gr = gx.createLinearGradient(0, 0, 0, 128); gr.addColorStop(0, 'rgba(0,0,0,.55)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); gx.fillStyle = gr; gx.fillRect(0, 0, 512, 128);
+  const cs = new T.Mesh(new T.PlaneGeometry(W + 200, 260), new T.MeshBasicMaterial({ map: new T.CanvasTexture(cv), transparent: true, depthWrite: false }));
+  cs.rotation.x = -Math.PI / 2; cs.position.set(W / 2, 1.5, D + 120); root.add(cs);
   return { sp };
 }
 
