@@ -1371,7 +1371,7 @@ THREE.OrbitControls=OrbitControls;})();
 (function () {
 'use strict';
 const T = THREE, P = window.PANEL_DATA;
-const C = { body: 0xd3d6d2, mp: 0xb9bec2, dark: 0x34373b, blk: 0x1c1c1e, white: 0xf0f0ec, cu: 0xc27a3e, duct: 0x8e9296,
+const C = { body: 0xf4f4f4, mp: 0xb9bec2, dark: 0x34373b, blk: 0x1c1c1e, white: 0xf0f0ec, cu: 0xc27a3e, duct: 0x8e9296,
   rail: 0xb4b8bc, core: 0x4a4f55, coil: 0xc8873f, tape: 0xd9b25a, ins: 0xd8c06a };
 const mc = {};
 function mat(c, op, o) {
@@ -1805,8 +1805,6 @@ function build() {
   doorF = [gL, gR]; doorB = [bL, bR];
   // isi pintu depan kiri
   const np = { t: 'NP', d: 'Nameplate panel' }, nm = P.NAMEPLATE;
-  box(dR, nm.xc - nm.w / 2, nm.xc + nm.w / 2, nm.yc - nm.h / 2, nm.yc + nm.h / 2, 2, 4, 0x22313f, np);
-  label(dR, ['PANEL POWER & PLC', '400 V 3 PHASE 50 Hz'], nm.w - 10, nm.h - 8, nm.xc, nm.yc, 4.2, '#22313f', '#ffffff', np);
   const LC = { R: 0xe0302a, Y: 0xf2c200, B: 0x2f6fe0, G: 0x2fb344, A: 0xff9800, K: 0x1d1d1d };
   P.DOOR_F.forEach(it => { const info = I(it.tag), x = it.xc, y = it.yc;
     if (it.kind === 'lamp' || it.kind === 'pb' || it.kind === 'sel') {
@@ -2112,6 +2110,8 @@ function jidatFace(g, W2, H2, px, title) {
   texPlane(g, W, hb, W / 2, yb, Z(D - TD) - .6, truss(W), PI_, Math.PI);
   [[-.6, -Math.PI / 2], [W + .6, Math.PI / 2]].forEach(([x, r]) => texPlane(g, D - 2 * TD, hb, x, yb, Z(D / 2), truss(D), PI_, r));
 })();
+// badan putih RAL 9003 (gaya BlokSeT): sedikit emissive supaya tetap tampak putih di pencahayaan EPLAN
+Object.keys(mc).filter(k => k.startsWith(C.body + '|')).forEach(k => { mc[k].emissive.setHex(0xb0b0b0); mc[k].roughness = .7; });
 function setDoor() { doorF[0].rotation.y = -st.t * Math.PI * .6; doorF[1].rotation.y = st.t * Math.PI * .6;
   doorB[0].rotation.y = st.tB * Math.PI * .6; doorB[1].rotation.y = -st.tB * Math.PI * .6; }
 function applyXray() { xray.forEach(m => { m.material = st.xray ? mat(C.body, .14) : mat(C.body); }); }
@@ -2122,7 +2122,7 @@ function setView(k) {
     controls.target.set(xc, h.y0 + 200, zc); controls.target.set(xc, h.y0 + 120, zc); camera.position.set(xc - 260, h.y0 - 330, zc - 420); controls.update(); return; }
   const v = VIEWS[k], r = 3000; camera.position.set(v[0] * r, H / 2 + v[1] * r, v[2] * r); controls.target.set(0, H / 2 - 50, 0); controls.update();
   if (k === 'dalam') { st.open = true; syncBtns(); } if (k === 'dalamb') { st.openB = true; syncBtns(); } }
-const spec = [['Panel', 'Panel Power & PLC, 2 pintu depan + 2 pintu belakang'], ['Box', `Free-standing ${H} H x ${W} W x ${D} D mm + base ${BASE} mm`],
+const spec = [['Panel', 'Panel Power & PLC, 2 pintu depan + 2 pintu belakang'], ['Box', `Free-standing ${H} H x ${W} W x ${D} D mm, warna putih RAL 9003 + plinth hitam ${BASE} mm`],
   ['Depan', 'Zona POWER (MCCB 400 A, busbar, MCB, kontaktor, VSD, trafo) | sekat | zona PLC + HMI 10" + instrumen'],
   ['Belakang', 'Zona SSR: 38 SSR pada 10 heatsink aluminium 90 x 30 x 400 mm tegak 2 tingkat, F1-F45, terminal heater'],
   ['Pendingin SSR', '4 filter fan MASUK di bawah pintu belakang, udara naik lewat kanal sirip heatsink, disedot keluar 2 exhaust fan 6 inch di dinding samping atas kiri & kanan (atap polos)'],
