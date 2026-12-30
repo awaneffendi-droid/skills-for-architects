@@ -1838,7 +1838,7 @@ PAN.forEach(p => {
   const mccb = p.k === 'MDP';
   DESC[p.q0[0]] = `MCCB 3P ${p.q0[1]} A ${mccb ? '25 kA adjustable' : '10 kA'}, incoming ${p.title.replace('PANEL ', '')} (Schneider GoPact). ${p.inc}`;
   p.out.forEach(o => { DESC[o[0]] = (o[1] === 'm' ? `MCCB 3P ${o[2]} A 25 kA (Schneider GoPact)` : `MCB ${o[1]}P ${o[2]} A 6 kA (Schneider Domae)`) + ' : ' + o[3]; });
-  p.lamps.forEach((t, i) => { DESC[t] = 'Pilot lamp 22 mm fasa ' + 'RST'[i] + ' (220 V)'; });
+  p.lamps.forEach((t, i) => { DESC[t] = 'Pilot lamp LED 22 mm Schneider Easy Harmony, fasa ' + 'RST'[i] + ' ' + ['merah', 'kuning', 'hijau'][i] + ' (220 V)'; });
   p.fu.forEach((t, i) => { DESC[t] = 'Fuse holder + fuse 2 A untuk pilot lamp fasa ' + 'RST'[i]; });
   DESC['BOX-' + p.k] = `Box ${p.title.replace('PANEL ', '')} wall-mount ${p.H} x ${p.W} x ${p.D} mm (T x L x D), plat besi powder coat RAL 7035, gasket, kunci`;
   DESC['DOOR-' + p.k] = 'Pintu: name plate, pilot lamp R-S-T' + (p.pm ? ', digital power meter 96 x 96' : '') + ', label peringatan, kantong SLD di dalam pintu';
@@ -1895,6 +1895,21 @@ function mFuse(w, h, d, info) {              // fuse holder modular 1P 10x38: ba
   [h * .12, h * .88].forEach(y => { box(g, w * .2, w * .8, y - 4, y + 4, d * .7 - 3, d * .7 + .05, 0x121315, null, 1, PS); cscrew(g, w / 2, y, d * .7 - 1.2, Math.min(3, w * .17), info, false); });
   box(g, .6, w - .6, -1.2, h * .06, d * .12, d * .26, 0x8a8f94, info, 1, PS);
   return g;
+}
+function xa2(g, x, y, col, info) {           // pilot lamp Schneider Easy Harmony XA2 22 mm: ring hitam, lensa kubah berwarna, badan abu tua + mur bergerigi di balik pintu
+  const C_ = (rt, rb_, len, z, c, o, seg) => { const m = new T.Mesh(new T.CylinderGeometry(rt, rb_, len, seg || 36), o ? new T.MeshStandardMaterial(Object.assign({ color: c }, o)) : mat(c, 1, { roughness: .55, emissive: 0x111214 }));
+    m.rotation.x = Math.PI / 2; m.position.set(x, y, z); reg(m, info); g.add(m); return m; };
+  C_(14.6, 14.6, 2.4, 1.2, 0x1c1d1f);                                                      // ring hitam
+  const LM = { emissive: col, emissiveIntensity: .45, roughness: .12, transparent: true, opacity: .93 };
+  C_(13.4, 14, 7, 5.9, col, LM);                                                            // sisi lensa
+  const dome = new T.Mesh(new T.SphereGeometry(30, 36, 8, 0, Math.PI * 2, 0, .47), new T.MeshStandardMaterial(Object.assign({ color: col }, LM)));
+  dome.rotation.x = Math.PI / 2; dome.position.set(x, y, 9.4 - 30 * Math.cos(.47)); reg(dome, info); g.add(dome);
+  const rim = new T.Mesh(new T.TorusGeometry(13.4, .5, 6, 36), new T.MeshStandardMaterial({ color: new T.Color(col).multiplyScalar(.7), roughness: .2 })); rim.position.set(x, y, 9.3); g.add(rim);
+  C_(13.6, 13.6, 9, -7.5, 0x3a3d41);                                                        // mur pengunci
+  for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2, rb2 = new T.Mesh(new T.BoxGeometry(1.4, 1.6, 9), mat(0x2f3236, 1, { roughness: .6 })); rb2.position.set(x + Math.cos(a) * 13.6, y + Math.sin(a) * 13.6, -7.5); rb2.rotation.z = a; g.add(rb2); }
+  C_(11, 11, 30, -27, 0x45494e);                                                             // badan
+  for (let k = 0; k < 4; k++) box(g, x - 11.3, x + 11.3, y - 2 + (k % 2) * 0, y + 2, -18 - k * 6, -20 - k * 6, 0x2a2c2f, null);   // alur badan
+  [[-5.5], [5.5]].forEach(([dx]) => { box(g, x + dx - 3, x + dx + 3, y - 3, y + 3, -42, -44, 0x2a2c2f, null); cscrew(g, x + dx, y, -44.6, 2, info, false); });
 }
 function mPM(g, x, y, info) {                  // power meter 96x96 di pintu
   rb(g, x - 48, x + 48, y - 48, y + 48, 0, 8, 0x1d1e20, info, null, 2);
@@ -2030,14 +2045,8 @@ function buildPanel(p) {
   xr(box(dg, 1, W - 1, 1, H - 1, -2, 0, C.body, di)); box(dg, 1, W - 1, 1, 16, -TD, -2.6, C.body); box(dg, 1, W - 1, H - 16, H - 1, -TD, -2.6, C.body);
   box(dg, 1, 16, 17, H - 17, -TD, -2.6, C.body); box(dg, W - 16, W - 1, 17, H - 17, -TD, -2.6, C.body);
   label(dg, [p.title, 'PT. MEGAH AMERTA PERKASA'], Math.min(300, W - 80), 50, W / 2, H - 70, .6, '#1f5f9e', '#ffffff', I('NP-' + p.k));
-  const LC = [0xe0302a, 0xf2c200, 0x2f6fe0];
-  p.lamps.forEach((t_, i) => { const x = W / 2 - 70 + i * 70, y = H - 160, info = I(t_);
-    cyl(dg, x, y, 1, 16.5, 2, 0x2a2b2e, info);                                                  // ring gasket
-    const bz = new T.Mesh(new T.CylinderGeometry(14.5, 15, 6, 30), mat(0xc9ccd0, 1, { metalness: .85, roughness: .28 })); bz.rotation.x = Math.PI / 2; bz.position.set(x, y, 5); reg(bz, info); dg.add(bz);
-    for (let k = 0; k < 30; k++) { const a = k / 30 * Math.PI * 2, rib = new T.Mesh(new T.BoxGeometry(1, 1.2, 5.6), mat(0xaeb2b6, 1, { metalness: .8, roughness: .35 })); rib.position.set(x + Math.cos(a) * 14.9, y + Math.sin(a) * 14.9, 5); rib.rotation.z = a; dg.add(rib); }
-    box(dg, x - 13, x + 13, y - 18, y + 18, -3, -40, 0x2a2b2e, info);
-    const m = new T.Mesh(new T.SphereGeometry(11, 28, 12, 0, Math.PI * 2, 0, Math.PI * .42), new T.MeshStandardMaterial({ color: LC[i], emissive: LC[i], emissiveIntensity: .6, roughness: .15 }));
-    m.rotation.x = Math.PI / 2; m.position.set(x, y, 1.5); m.scale.set(1, .9, 1); reg(m, info); dg.add(m);
+  const LC = [0xe0302a, 0xf2c200, 0x2fb344];                 // standar R merah, S kuning, T hijau
+  p.lamps.forEach((t_, i) => { const x = W / 2 - 70 + i * 70, y = H - 160, info = I(t_); xa2(dg, x, y, LC[i], info);
     label(dg, ['RST'[i]], 16, 12, x, y - 30, .6, '#111', '#fff', info); });
   if (p.pm) mPM(dg, W / 2, H - 282, I('PM1'));
   // label peringatan
