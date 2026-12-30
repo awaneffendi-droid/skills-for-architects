@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>HMI Panel Pompa Pengisian Tangki - PT Megah Amerta Perkasa</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#1B2027;font-family:Arial,"Segoe UI",sans-serif;color:#10161d;min-height:100vh;display:flex;flex-direction:column;align-items:center}
+.top{color:#C9D1DB;font-size:13px;text-align:center;padding:14px 10px 8px}.top b{color:#fff;font-size:15px}
+#wrap{width:100%;display:flex;justify-content:center;gap:14px;padding:0 8px;flex-wrap:wrap;align-items:flex-start}
+#bezel{background:linear-gradient(#3a3f45,#1d2024);border-radius:12px;padding:16px 16px 26px;box-shadow:0 10px 30px rgba(0,0,0,.6),inset 0 1px 0 #5b626b;position:relative}
+#bezel:after{content:"MAGELIS";position:absolute;left:18px;bottom:6px;font-size:9px;letter-spacing:2px;color:#8a929c;display:none}
+#bezel .led{position:absolute;right:20px;bottom:9px;width:7px;height:7px;border-radius:4px;background:#3dcd58;box-shadow:0 0 6px #3dcd58}
+#sbox{overflow:hidden;border:2px solid #0b0d10}
+#scr{width:800px;height:480px;background:radial-gradient(ellipse at 50% 40%,#22303f,#141c25 75%);color:#dce6f0;display:flex;flex-direction:column;overflow:hidden;transform-origin:top left;user-select:none}
+/* bar judul gaya Vijeo */
+.hd{height:42px;flex-shrink:0;background:linear-gradient(#1c2a3a,#0f1822);color:#fff;display:flex;align-items:center;gap:8px;padding:0 8px;border-bottom:1px solid #2f8fd8;box-shadow:0 1px 8px rgba(47,143,216,.35)}
+.logo{width:50px;height:30px;background:linear-gradient(#fff,#dfe5ec);border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:#1F5FA8;border:1px solid #0e2a4a}
+.hc{flex:1}.hc .c{font-weight:700;font-size:14px;letter-spacing:1px}.hc .t{font-size:11px;color:#8fb3d4}
+.hr{text-align:right;font-size:12px;font-weight:700;line-height:1.35;background:#0b1e33;border:1px solid #5d86b4;border-radius:3px;padding:2px 8px;font-family:Consolas,monospace;color:#7fe3ff}
+.abar{height:22px;flex-shrink:0;display:flex;align-items:center;padding:0 10px;font-size:12px;font-weight:700;gap:8px;border-bottom:1px solid #26384a}
+.abar.ok{background:#0f1a14;color:#4fd17a}.abar.al{background:#C62828;color:#fff;animation:bl 1s steps(2) infinite}
+@keyframes bl{50%{background:#7e1414}}
+.body{flex:1;min-height:0;padding:6px 8px;position:relative}
+.pg{display:none;height:100%}.pg.on{display:flex;gap:6px}
+/* panel bevel */
+.frm{background:linear-gradient(rgba(36,52,70,.92),rgba(22,32,44,.95));border:1px solid #33506d;border-radius:5px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 2px 6px rgba(0,0,0,.4);padding:6px 8px}
+.ttl{font-size:11px;font-weight:700;color:#7fc4ff;letter-spacing:.6px;text-transform:uppercase;border-bottom:1px solid #2c4560;margin-bottom:4px;padding-bottom:2px}
+.lcd{display:inline-block;min-width:70px;text-align:right;font-family:Consolas,"Lucida Console",monospace;font-weight:700;background:#060b10;color:#5ff0a0;border:1px solid #2c4560;box-shadow:inset 0 1px 3px #000;padding:1px 6px;border-radius:2px;font-size:14px}
+.lcd.y{color:#ffd23f}.lcd.c{color:#7fe3ff}
+/* tombol bevel */
+.bv{height:34px;padding:0 12px;border-radius:4px;font-size:13px;font-weight:700;border:1px solid #3d5a78;background:linear-gradient(#3a536d,#24384d);color:#e6eef6;cursor:pointer;font-family:inherit;box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 1px 2px rgba(0,0,0,.5)}
+.bv:active{background:#1b2a3a}
+.bv.red{background:linear-gradient(#ff7a6e,#d32f2f 55%,#a31515);color:#fff;border-color:#6e0b0b;text-shadow:0 1px 0 #600}
+.bv.on{background:linear-gradient(#7fb2ea,#2f6fc4 55%,#1d4f92);color:#fff;border-color:#163b66}
+.nav{height:52px;flex-shrink:0;background:linear-gradient(#141e29,#0b1118);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding:6px;border-top:1px solid #2f8fd8}
+.nav button{border:1px solid #121820;border-radius:4px;font-size:13px;font-weight:700;background:linear-gradient(#2b3e52,#1a2836);color:#cfe0f0;cursor:pointer;font-family:inherit;position:relative;box-shadow:inset 0 1px 0 rgba(255,255,255,.35);text-shadow:0 1px 0 #000}
+.nav button.on{background:linear-gradient(#7fb2ea,#2f6fc4 50%,#1d4f92)}
+.nav .cnt{position:absolute;top:3px;right:5px;background:#e02020;border-radius:9px;font-size:10px;padding:1px 6px;display:none;border:1px solid #fff}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{color:#7fc4ff;font-size:11px;text-align:left;padding:4px 6px;background:#0f1822;border-bottom:1px solid #2f8fd8}
+td{border-bottom:1px solid #22344a;padding:4px 6px;background:#18232f;color:#dce6f0}
+tr:nth-child(even) td{background:#1d2a38}
+.setrow{display:grid;grid-template-columns:1fr 40px 92px 40px;gap:5px;align-items:center;padding:3px 0;font-size:12.5px}
+.setrow .lcd{text-align:center;min-width:0;font-size:13px}
+.tagA{color:#ff5a4f;font-weight:700}.tagN{color:#4fd17a;font-weight:700}
+/* process svg */
+.flowline{stroke-dasharray:10 12;animation:mv .7s linear infinite}
+@keyframes mv{to{stroke-dashoffset:-22}}
+svg text{font-family:Arial,sans-serif}
+/* simulator */
+#sim{width:310px;background:#252C35;color:#DDE3EA;border-radius:12px;padding:12px 14px;font-size:12.5px}
+#sim h3{margin:4px 0 8px;font-size:14px;color:#fff}
+#sim .grp{border-top:1px solid #3A4452;padding:8px 0}
+#sim label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:5px 0}
+.seg{display:flex;gap:4px}.seg button{flex:1;height:28px;border:1px solid #4B5666;background:#2F3844;color:#DDE3EA;border-radius:5px;cursor:pointer;font-size:12px;font-family:inherit}
+.seg button.on{background:#1F5FA8;border-color:#1F5FA8;color:#fff}.seg button.warn.on{background:#C62828;border-color:#C62828}
+.note{color:#9AA4B1;font-size:12px;text-align:center;padding:12px;max-width:1140px}
+.mini{font-size:11px;color:#9AA4B1}
+</style>
+</head>
+<body>
+<div class="top"><b>HMI Panel Pompa Pengisian Tangki</b><br>Desain layar HMI 7" 800x480 gaya SCADA profesional (objek digambar mengikuti library Vijeo Designer) &middot; logika PLC berjalan langsung (simulasi) &middot; sentuh tombol bawah untuk pindah layar, sentuh pompa untuk faceplate</div>
+<div id="wrap">
+<div id="bezel"><div id="sbox"><div id="scr">
+  <div class="hd"><div class="logo">MAP</div>
+    <div class="hc"><div class="c" id="ptitle">OVERVIEW SISTEM PENGISIAN TANGKI</div><div class="t" id="hsub">Mode AUTO</div></div>
+    <div class="hr"><div id="clock">--:--:--</div><div style="font-size:10px">30-12-2026</div></div></div>
+  <div class="abar ok" id="abar">Sistem normal</div>
+  <div class="body">
+    <div class="pg on" id="p0"><svg id="proc" width="784" height="350" viewBox="0 0 784 350"></svg></div>
+    <div class="pg" id="p1" style="flex-direction:column"><div style="display:flex;gap:6px;flex:1" id="faces"></div>
+      <div class="frm" style="display:flex;align-items:center;gap:10px"><b style="font-size:12px">Urutan pompa berikut (jam kerja terkecil):</b><span id="order" class="lcd c" style="min-width:300px;text-align:left"></span>
+        <button class="bv" id="bRstH" style="margin-left:auto">Reset jam kerja</button></div></div>
+    <div class="pg" id="p2" style="flex-direction:column"><div class="frm" style="flex:1;display:flex;flex-direction:column">
+      <div style="display:flex;justify-content:space-between;align-items:center"><div class="ttl" style="border:0;margin:0">Trend level tangki &amp; pompa jalan</div>
+      <div style="display:flex;gap:4px" id="trSpan"><button class="bv" data-s="30">30 mnt</button><button class="bv on" data-s="120">2 jam</button><button class="bv" data-s="480">8 jam</button></div></div>
+      <canvas id="trend" width="764" height="270" style="width:764px;height:270px;margin-top:4px;background:#060b10;border:1px solid #2c4560"></canvas></div></div>
+    <div class="pg" id="p3"><div class="frm" style="flex:1"><div class="ttl">Setting level</div><div id="setL"></div></div>
+      <div class="frm" style="flex:1"><div class="ttl">Setting waktu &amp; kecepatan</div><div id="setT"></div><div style="font-size:11px;color:#8fb3d4;margin-top:4px">Perubahan setting dengan password level teknisi.</div></div></div>
+    <div class="pg" id="p4" style="flex-direction:column"><div class="frm" style="flex:1;overflow:hidden;display:flex;flex-direction:column">
+      <div style="display:flex;justify-content:space-between;align-items:center"><div class="ttl" style="border:0;margin:0">Alarm aktif &amp; riwayat</div>
+      <div style="display:flex;gap:6px"><button class="bv red" id="bReset">RESET</button><button class="bv" id="bAck">Diam buzzer</button></div></div>
+      <div style="overflow:auto;flex:1;margin-top:4px;border:1px solid #33506d"><table><thead><tr><th style="width:90px">Waktu</th><th style="width:80px">Status</th><th>Pesan</th></tr></thead><tbody id="atab"></tbody></table></div></div></div>
+  </div>
+  <div class="nav" id="nav"><button class="on" data-p="0">OVERVIEW</button><button data-p="1">POMPA</button><button data-p="2">TREND</button><button data-p="3">SETTING</button><button data-p="4">ALARM<span class="cnt" id="acnt">0</span></button></div>
+</div></div><span class="led"></span></div>
+<div id="sim">
+  <h3>Simulator lapangan</h3>
+  <div class="mini">Ubah kondisi lapangan untuk melihat reaksi PLC dan tampilan HMI. Tangki 10 m³, debit 8 m³/jam per pompa (asumsi).</div>
+  <div class="grp"><label>Kecepatan simulasi <span id="spdv">x60</span></label><div class="seg" id="spd"><button data-v="1">x1</button><button data-v="10">x10</button><button data-v="60" class="on">x60</button><button data-v="240">x240</button></div>
+    <label>Pemakaian air <b id="dmv">11 m³/jam</b></label><input type="range" id="dm" min="0" max="22" step="1" value="11" style="width:100%"></div>
+  <div class="grp"><div style="margin-bottom:4px">Selektor di pintu panel</div><div id="selc"></div></div>
+  <div class="grp"><div style="margin-bottom:4px">Gangguan</div>
+    <div class="seg" id="trp" style="margin-bottom:5px"><button data-k="0" class="warn">Trip P1</button><button data-k="1" class="warn">Trip P2</button><button data-k="2" class="warn">Trip P3</button></div>
+    <div class="seg" style="margin-bottom:5px"><button id="fSrc" class="warn">Air sumber habis</button><button id="fLt" class="warn">Transmitter rusak</button></div>
+    <div class="seg"><button id="fPh" class="warn">Fasa hilang</button><button id="fEs" class="warn">Emergency</button></div></div>
+  <div class="grp mini">Lampu pintu: <span id="lamps"></span></div>
+</div>
+</div>
+<div class="note">Desain layar untuk persetujuan. Simbol tangki, pompa, pipa, valve dan lampu digambar mengikuti gaya library objek Vijeo Designer, dan nantinya dibuat ulang di software HMI saat programming. Nilai setting dan debit adalah asumsi; disesuaikan saat commissioning.</div>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const P = { L_START: 30, L_STOP: 95, L_STG2: 20, L_STG3: 10, L_ALM_LOW: 5, T_CHECK: 180, DL_MIN: 2, T_ROT: 900, T_GAP: 10, T_OVERLAP: 5, T_FB: 10, T_STOP_GAP: 2, T_ROT_GAP: 60, SPEED: 50 };
+const SET = [['L_START', 'Level mulai isi', '%', 1, 5, 80], ['L_STOP', 'Level berhenti (penuh)', '%', 1, 50, 98], ['L_STG2', 'Level minimal 2 pompa', '%', 1, 0, 60], ['L_STG3', 'Level minimal 3 pompa', '%', 1, 0, 50], ['L_ALM_LOW', 'Alarm level rendah', '%', 1, 0, 30], ['DL_MIN', 'Kenaikan level minimal', '%', .5, .5, 10]];
+const SETT = [['T_CHECK', 'Waktu cek tidak terkejar', 'menit', 60, 60, 1800, 60], ['T_ROT', 'Waktu gilir pompa', 'menit', 60, 300, 7200, 60], ['T_GAP', 'Jeda antar start', 'detik', 1, 3, 60, 1], ['T_OVERLAP', 'Overlap saat gilir', 'detik', 1, 1, 30, 1], ['SPEED', 'Kecepatan pompa AUTO', 'Hz', 1, 30, 50, 1]];
+const VOL = 10, QP = 8;
+const S = { t: 8 * 3600 + 15 * 60, lvl: 34, cmd: [0, 0, 0], run: [0, 0, 0], ton: [null, null, null], hours: [412.3 * 3600, 409.8 * 3600, 411.1 * 3600], cont: [0, 0, 0], tcmd: [0, 0, 0],
+  starts: [1260, 1251, 1257], fs: [0, 0, 0], fill: 0, nreq: 0, tchk: 0, lchk: 0, last: -1e9, rot: null, lastRot: -1e9, sel: ['A', 'A', 'A'], trip: [0, 0, 0], src: 0, lt: 0, ph: 0, es: 0, demand: 11, speed: 60, hz: [0, 0, 0] };
+const TR = []; const AL = []; const ACT = {}; let mute = false;
+const hms = t => { t = Math.floor(t) % 86400; return [t / 3600, t / 60 % 60, t % 60].map(x => String(Math.floor(x)).padStart(2, '0')).join(':'); };
+function alarm(key, on, msg) {
+  if (on && !ACT[key]) { ACT[key] = msg; AL.unshift({ t: S.t, s: 'AKTIF', m: msg }); mute = false; }
+  else if (!on && ACT[key]) { delete ACT[key]; AL.unshift({ t: S.t, s: 'NORMAL', m: msg }); }
+  if (AL.length > 60) AL.pop();
+}
+function ev(msg) { AL.unshift({ t: S.t, s: 'INFO', m: msg }); if (AL.length > 60) AL.pop(); }
+function scan(dt) {
+  const overflow = S.lvl >= 99, safety = !S.es && !S.ph && !S.src && !overflow;
+  const healthy = S.trip.map(x => !x);
+  const auto = S.sel.map(x => x === 'A');
+  const avail = [0, 1, 2].map(i => auto[i] && healthy[i] && !S.fs[i] && safety);
+  for (let i = 0; i < 3; i++) {
+    if (S.run[i]) { S.hours[i] += dt; S.cont[i] += dt; } else S.cont[i] = 0;
+    if (S.cmd[i] && !avail[i]) { S.cmd[i] = 0; if (S.rot && S.rot[1] === i) S.rot = null; }
+    if (S.cmd[i] && !S.run[i] && S.t - S.tcmd[i] > P.T_FB) { S.cmd[i] = 0; S.fs[i] = 1; ev('P' + (i + 1) + ' gagal start'); }
+  }
+  const lt = !S.lt, lvl = S.lvl;
+  if (lt) {
+    if (!S.fill && lvl <= P.L_START && safety) { S.fill = 1; S.nreq = 1; S.tchk = S.t; S.lchk = lvl; ev('Mulai mengisi (level ' + lvl.toFixed(0) + '%)'); }
+    if (S.fill && (lvl >= P.L_STOP || !safety)) { S.fill = 0; S.nreq = 0; ev(lvl >= P.L_STOP ? 'Tangki penuh, pompa berhenti' : 'Pengisian dihentikan (pengaman)'); }
+    if (S.fill) {
+      if (lvl <= P.L_STG3) S.nreq = 3; else if (lvl <= P.L_STG2) S.nreq = Math.max(S.nreq, 2);
+      if (S.t - S.tchk >= P.T_CHECK) { if (lvl - S.lchk < P.DL_MIN && S.nreq < 3) { S.nreq++; ev('Level tidak terkejar, butuh ' + S.nreq + ' pompa'); } S.tchk = S.t; S.lchk = lvl; }
+    }
+  } else {
+    if (!S.fill && lvl < 25 && safety) { S.fill = 1; S.nreq = 1; ev('Mulai mengisi (pelampung rendah)'); }
+    if (S.fill && (!safety || lvl >= 97)) { S.fill = 0; S.nreq = 0; ev('Berhenti (pelampung atas)'); }
+  }
+  seq(avail);
+  // plant
+  for (let i = 0; i < 3; i++) {
+    const man = S.sel[i] === 'M' && healthy[i] && !S.es && !S.ph && !S.src && !overflow;
+    const on = (S.cmd[i] && healthy[i]) || man;
+    if (on) { if (S.ton[i] === null) { S.ton[i] = S.t; S.starts[i]++; } } else S.ton[i] = null;
+    S.run[i] = on && S.t - S.ton[i] >= 3 ? 1 : 0;
+    const target = on ? (man ? 50 : P.SPEED) : 0; S.hz[i] += Math.sign(target - S.hz[i]) * Math.min(Math.abs(target - S.hz[i]), dt * 10);
+  }
+  const q = [0, 1, 2].reduce((a, i) => a + (S.run[i] ? QP * S.hz[i] / 50 : 0), 0);
+  S.qin = q; S.lvl = Math.min(100, Math.max(0, S.lvl + (q - S.demand) / VOL * 100 * dt / 3600));
+  alarm('es', S.es, 'Emergency stop ditekan'); alarm('ph', S.ph, 'Fasa hilang / urutan fasa salah'); alarm('src', S.src, 'Air sumber habis (proteksi pompa kering)');
+  alarm('lt', S.lt, 'Level transmitter rusak, pindah ke pelampung'); alarm('of', overflow, 'Tangki overflow');
+  alarm('low', S.lvl <= P.L_ALM_LOW, 'Level tangki sangat rendah');
+  for (let i = 0; i < 3; i++) { alarm('t' + i, S.trip[i], 'Inverter pompa ' + (i + 1) + ' fault'); alarm('f' + i, S.fs[i], 'Pompa ' + (i + 1) + ' gagal start'); }
+}
+function start(j, why) { S.cmd[j] = 1; S.tcmd[j] = S.t; S.last = S.t; }
+function seq(avail) {
+  if (S.rot) {
+    const [o, n, t0] = S.rot;
+    if (!S.cmd[n]) { S.rot = null; S.last = S.t; }
+    else if (S.run[n] && S.t - t0 >= P.T_OVERLAP) { S.cmd[o] = 0; S.rot = null; S.last = S.t; S.lastRot = S.t; ev('Gilir: P' + (n + 1) + ' menggantikan P' + (o + 1)); }
+    return;
+  }
+  const non = S.cmd.reduce((a, b) => a + b, 0);
+  if (non > S.nreq) { if (S.t - S.last >= P.T_STOP_GAP) { let i = -1; for (let k = 0; k < 3; k++) if (S.cmd[k] && (i < 0 || S.cont[k] > S.cont[i])) i = k; S.cmd[i] = 0; S.last = S.t; } return; }
+  if (S.t - S.last < P.T_GAP) return;
+  const idle = [0, 1, 2].filter(k => avail[k] && !S.cmd[k]).sort((a, b) => S.hours[a] - S.hours[b]);
+  if (non < S.nreq && idle.length) start(idle[0]);
+  else if (non === S.nreq && non > 0 && idle.length) {
+    const due = [0, 1, 2].filter(k => S.cmd[k] && S.cont[k] >= P.T_ROT);
+    if (due.length && S.t - S.lastRot >= P.T_ROT_GAP) { const o = due.sort((a, b) => S.cont[b] - S.cont[a])[0]; start(idle[0]); S.rot = [o, idle[0], S.t]; }
+  }
+}
+// ---------- UI: gambar proses gaya SCADA
+const NS = 'http://www.w3.org/2000/svg';
+const PX = [250, 380, 510], HY = 44, SY = 322, TX0 = 630, TX1 = 750, TY0 = 72, TY1 = 316;
+function pipeH(x1, x2, y, w, id) { return `<rect x="${x1}" y="${y - w / 2}" width="${x2 - x1}" height="${w}" fill="url(#gPH)" stroke="#2a3540" stroke-width=".6"/>` + (id ? `<line id="${id}" class="flowline" x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="#5cc8ff" stroke-width="${w * .38}" opacity="0"/>` : ''); }
+function pipeV(x, y1, y2, w, id, rev) { return `<rect x="${x - w / 2}" y="${y1}" width="${w}" height="${y2 - y1}" fill="url(#gPV)" stroke="#2a3540" stroke-width=".6"/>` + (id ? `<line id="${id}" class="flowline" x1="${x}" y1="${rev ? y1 : y2}" x2="${x}" y2="${rev ? y2 : y1}" stroke="#5cc8ff" stroke-width="${w * .38}" opacity="0"/>` : ''); }
+function gateV(x, y) { return `<g><path d="M${x - 9} ${y - 7} L${x + 9} ${y + 7} L${x + 9} ${y - 7} L${x - 9} ${y + 7} Z" transform="rotate(90 ${x} ${y})" fill="url(#gVal)" stroke="#1d252d"/><line x1="${x}" y1="${y}" x2="${x + 16}" y2="${y}" stroke="#2a3540" stroke-width="2"/><ellipse cx="${x + 18}" cy="${y}" rx="2.5" ry="8" fill="#c62828" stroke="#5a0d0d"/></g>`; }
+function checkV(x, y) { return `<g><rect x="${x - 8}" y="${y - 10}" width="16" height="20" rx="2" fill="url(#gVal)" stroke="#1d252d"/><path d="M${x - 5} ${y + 5} L${x} ${y - 4} L${x + 5} ${y + 5}" fill="none" stroke="#1d252d" stroke-width="1.6"/></g>`; }
+function pumpSvg(i) {
+  const p = PX[i], y = 268;
+  let s = `<g id="pump${i}" style="cursor:pointer">`;
+  s += `<rect x="${p - 96}" y="296" width="${80}" height="6" fill="#3b4652" stroke="#1d252d"/><rect x="${p - 14}" y="290" width="30" height="12" fill="#3b4652" stroke="#1d252d"/>`;
+  s += `<rect x="${p - 92}" y="${y - 14}" width="14" height="28" rx="6" fill="url(#gFan)" stroke="#1d252d"/>`;
+  s += `<rect id="mot${i}" x="${p - 80}" y="${y - 17}" width="54" height="34" rx="3" fill="url(#gStop)" stroke="#1d252d"/>`;
+  for (let k = 0; k < 9; k++) s += `<line x1="${p - 76 + k * 5.6}" y1="${y - 15}" x2="${p - 76 + k * 5.6}" y2="${y + 15}" stroke="rgba(0,0,0,.28)" stroke-width="1"/>`;
+  s += `<rect x="${p - 64}" y="${y - 27}" width="20" height="10" fill="url(#gStopV)" stroke="#1d252d"/><rect x="${p - 84}" y="${y + 17}" width="10" height="11" fill="#2f3a45"/><rect x="${p - 34}" y="${y + 17}" width="10" height="11" fill="#2f3a45"/>`;
+  s += `<rect x="${p - 26}" y="${y - 9}" width="12" height="18" fill="#f2c200" stroke="#6b5600"/>`;
+  s += `<rect x="${p - 6}" y="${y - 32}" width="12" height="12" fill="url(#gPV)" stroke="#1d252d"/><rect x="${p - 9}" y="${y - 34}" width="18" height="4" fill="#5c6975" stroke="#1d252d"/>`;
+  s += `<circle cx="${p}" cy="${y}" r="23" fill="url(#gVol)" stroke="#1d252d" stroke-width="1.2"/><circle cx="${p}" cy="${y}" r="12" fill="#1b232c" stroke="#56636f"/>`;
+  s += `<g id="imp${i}" style="transform-origin:${p}px ${y}px"><path d="M${p} ${y - 10}Q${p + 6} ${y - 4} ${p} ${y}M${p + 8.7} ${y + 5}Q${p + 2} ${y + 7} ${p} ${y}M${p - 8.7} ${y + 5}Q${p - 8} ${y - 3} ${p} ${y}" stroke="#9fb0c0" stroke-width="2.2" fill="none"/></g>`;
+  s += `<rect x="${p - 6}" y="${y + 21}" width="12" height="10" fill="url(#gPV)" stroke="#1d252d"/>`;
+  s += `<text x="${p - 53}" y="${y - 34}" text-anchor="middle" font-size="11" font-weight="700" fill="#cfe0f0">POMPA ${i + 1}</text></g>`;
+  return s;
+}
+function buildProc() {
+  let s = `<defs>
+  <linearGradient id="gPH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b5866"/><stop offset=".45" stop-color="#c8d3dd"/><stop offset="1" stop-color="#3c4753"/></linearGradient>
+  <linearGradient id="gPV" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4b5866"/><stop offset=".45" stop-color="#c8d3dd"/><stop offset="1" stop-color="#3c4753"/></linearGradient>
+  <linearGradient id="gTank" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4e5a66"/><stop offset=".3" stop-color="#dfe6ec"/><stop offset=".65" stop-color="#97a4b0"/><stop offset="1" stop-color="#3e4954"/></linearGradient>
+  <linearGradient id="gWat" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0d4f96"/><stop offset=".35" stop-color="#3ea2ff"/><stop offset="1" stop-color="#0b3f7a"/></linearGradient>
+  <linearGradient id="gWat2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3ea2ff"/><stop offset="1" stop-color="#0b4b8e"/></linearGradient>
+  <linearGradient id="gRun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#11692f"/><stop offset=".4" stop-color="#7ee8a0"/><stop offset="1" stop-color="#0d5a27"/></linearGradient>
+  <linearGradient id="gStop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a5562"/><stop offset=".4" stop-color="#b9c4ce"/><stop offset="1" stop-color="#3a4450"/></linearGradient>
+  <linearGradient id="gStopV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9c4ce"/><stop offset="1" stop-color="#4a5562"/></linearGradient>
+  <linearGradient id="gFlt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a0f0f"/><stop offset=".4" stop-color="#ff7d72"/><stop offset="1" stop-color="#6b0b0b"/></linearGradient>
+  <linearGradient id="gFan" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f3a45"/><stop offset=".45" stop-color="#7d8a97"/><stop offset="1" stop-color="#262f38"/></linearGradient>
+  <radialGradient id="gVol" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#9fc3e6"/><stop offset=".55" stop-color="#2d6eb3"/><stop offset="1" stop-color="#143a63"/></radialGradient>
+  <linearGradient id="gVal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3e9ef"/><stop offset="1" stop-color="#6c7a87"/></linearGradient>
+  <linearGradient id="gCon" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8c939a"/><stop offset="1" stop-color="#5d646b"/></linearGradient>
+  <radialGradient id="gLon" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#d8ffe4"/><stop offset=".5" stop-color="#2fdc6a"/><stop offset="1" stop-color="#0c6a2c"/></radialGradient>
+  <radialGradient id="gLoff" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#8a96a2"/><stop offset="1" stop-color="#2b343d"/></radialGradient>
+  <radialGradient id="gLflt" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#ffd9d4"/><stop offset=".5" stop-color="#ff3b2f"/><stop offset="1" stop-color="#7a0f0f"/></radialGradient>
+  <filter id="glow"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="rgba(120,160,200,.06)"/></pattern></defs>
+  <rect width="784" height="350" fill="url(#grid)"/>`;
+  // bak sumber
+  s += `<path d="M8 214 V344 H170 V214" fill="none" stroke="url(#gCon)" stroke-width="7"/><rect x="11.5" y="230" width="155" height="110.5" fill="rgba(10,30,50,.6)"/>
+  <rect id="sumpW" x="11.5" y="260" width="155" height="80" fill="url(#gWat2)" opacity=".85"/>
+  <text x="18" y="226" font-size="10.5" font-weight="700" fill="#9fc3e6">BAK SUMBER</text>`;
+  s += `<rect x="112" y="190" width="44" height="18" rx="2" fill="#2b343d" stroke="#5c6975"/><text x="134" y="203" text-anchor="middle" font-size="9" font-weight="700" fill="#cfe0f0">WLC</text>`;
+  [[120, 300], [134, 280], [148, 255]].forEach(([x, y2]) => s += `<line x1="${x}" y1="208" x2="${x}" y2="${y2}" stroke="#c0a060" stroke-width="2.2"/>`);
+  s += `<circle id="wlcL" cx="160" cy="185" r="4" fill="url(#gLon)"/>`;
+  // pipa hisap
+  s += pipeV(60, SY, 334, 10, null) + `<rect x="52" y="332" width="16" height="7" fill="#3b4652"/>` + pipeH(55, PX[2] + 5, SY, 10, 'fSuc');
+  PX.forEach((p, i) => { s += pipeV(p, 299, SY - 4, 10, 'fS' + i, true) + pipeV(p, HY + 4, 236, 10, 'fD' + i); s += checkV(p, 205) + gateV(p, 160); });
+  // header & tangki
+  s += pipeH(PX[0] - 5, 676, HY, 11, 'fHead') + pipeV(672, HY + 4, TY0 - 4, 11, 'fIn', true) + `<rect x="${PX[0] - 9}" y="${HY - 9}" width="8" height="18" fill="#5c6975" stroke="#1d252d"/>`;
+  s += `<g><circle cx="590" cy="${HY - 18}" r="11" fill="#eef2f5" stroke="#2a3540" stroke-width="1.5"/><line x1="590" y1="${HY - 7}" x2="590" y2="${HY - 5}" stroke="#2a3540" stroke-width="3"/><line id="pgN" x1="590" y1="${HY - 18}" x2="584" y2="${HY - 24}" stroke="#c62828" stroke-width="1.6"/><text x="590" y="${HY - 33}" text-anchor="middle" font-size="9" fill="#8fb3d4">PI</text></g>`;
+  s += `<path d="M${TX0} ${TY0} V${TY1} Q${(TX0 + TX1) / 2} ${TY1 + 16} ${TX1} ${TY1} V${TY0}" fill="url(#gTank)" stroke="#1d252d" stroke-width="1.2"/>
+  <ellipse cx="${(TX0 + TX1) / 2}" cy="${TY0}" rx="${(TX1 - TX0) / 2}" ry="11" fill="#c5cfd8" stroke="#1d252d" stroke-width="1.2"/>
+  <rect x="${TX0 + 10}" y="${TY0 + 12}" width="${TX1 - TX0 - 20}" height="${TY1 - TY0 - 10}" rx="3" fill="#0b1622" stroke="#1d252d"/>
+  <rect id="tankW" x="${TX0 + 12}" y="200" width="${TX1 - TX0 - 24}" height="114" fill="url(#gWat)"/>
+  <text x="${TX0 + 34}" y="${TY0 - 18}" text-anchor="middle" font-size="11" font-weight="700" fill="#cfe0f0">TANGKI 10 m³</text>`;
+  for (let v = 0; v <= 100; v += 10) { const y = TY1 - 2 - (TY1 - TY0 - 14) * v / 100; s += `<line x1="${TX1 - 22}" y1="${y}" x2="${TX1 - (v % 50 ? 16 : 12)}" y2="${y}" stroke="#9fb0c0" stroke-width=".8"/>`; }
+  [['L_STOP', 'STOP'], ['L_START', 'START'], ['L_STG2', 'TH2']].forEach(([k, n]) => s += `<g id="sp_${k}"><line x1="${TX0 + 12}" x2="${TX1 - 12}" stroke="#ffd23f" stroke-dasharray="4 3" stroke-width="1"/><text x="${TX0 + 15}" font-size="8" fill="#ffd23f">${n}</text></g>`);
+  s += `<rect x="${TX0 + 22}" y="170" width="${TX1 - TX0 - 44}" height="24" rx="2" fill="rgba(0,0,0,.65)" stroke="#2f8fd8"/><text id="tLv" x="${(TX0 + TX1) / 2}" y="187" text-anchor="middle" font-size="16" font-weight="700" fill="#7fe3ff" font-family="Consolas,monospace">0.0 %</text>`;
+  s += `<g><rect x="712" y="44" width="10" height="18" fill="url(#gPV)" stroke="#1d252d"/><circle cx="717" cy="38" r="9" fill="url(#gVal)" stroke="#1d252d"/><text x="717" y="41" text-anchor="middle" font-size="7" font-weight="700" fill="#1d252d">LT</text><circle id="ltL" cx="732" cy="34" r="3.5" fill="url(#gLon)"/></g>`;
+  [['LSHH', 98], ['LSL', 262]].forEach(([n, y]) => s += `<g><line x1="${TX0 - 14}" y1="${y}" x2="${TX0}" y2="${y}" stroke="#9fb0c0" stroke-width="2"/><rect x="${TX0 - 22}" y="${y - 5}" width="10" height="10" rx="5" fill="#f2c200" stroke="#6b5600"/><text x="${TX0 - 26}" y="${y + 3}" text-anchor="end" font-size="9" font-weight="700" fill="#cfe0f0">${n}</text></g>`);
+  s += pipeH(TX1, 784, 300, 10, 'fOut') + gateV(766, 300).replace('rotate(90', 'rotate(0') + `<text x="780" y="326" text-anchor="end" font-size="9.5" fill="#9fc3e6">KE PEMAKAIAN</text><text id="tOut" x="780" y="339" text-anchor="end" font-size="11" font-weight="700" fill="#7fe3ff" font-family="Consolas,monospace">0 m³/j</text>`;
+  PX.forEach((p, i) => s += pumpSvg(i));
+  PX.forEach((p, i) => s += `<g><rect x="${p + 16}" y="128" width="96" height="62" rx="3" fill="rgba(8,14,20,.82)" stroke="#33506d"/>
+   <circle id="lp${i}" cx="${p + 27}" cy="140" r="6" fill="url(#gLoff)" stroke="#111"/><text id="st${i}" x="${p + 37}" y="144" font-size="10" font-weight="700" fill="#cfe0f0">STANDBY</text>
+   <text x="${p + 22}" y="161" font-size="9" fill="#8fb3d4">Hz</text><text id="hz${i}" x="${p + 106}" y="161" text-anchor="end" font-size="11.5" font-weight="700" fill="#5ff0a0" font-family="Consolas,monospace">0.0</text>
+   <text x="${p + 22}" y="176" font-size="9" fill="#8fb3d4">Jam</text><text id="hr${i}" x="${p + 106}" y="176" text-anchor="end" font-size="11" font-weight="700" fill="#ffd23f" font-family="Consolas,monospace">0</text>
+   <text x="${p + 22}" y="186" font-size="8" fill="#8fb3d4" id="sl${i}">AUTO</text></g>`);
+  $('proc').innerHTML = s;
+  const box = document.createElement('div'); box.className = 'frm'; box.style.cssText = 'position:absolute;left:14px;top:12px;width:212px;font-size:11.5px;line-height:1.75';
+  box.innerHTML = `<div class="ttl">Status sistem</div>
+   <div style="display:flex;justify-content:space-between"><span>Status</span><b id="fillst">STANDBY</b></div>
+   <div style="display:flex;justify-content:space-between"><span>Pompa dibutuhkan / jalan</span><span class="lcd" style="min-width:52px" id="nreq">0/0</span></div>
+   <div style="display:flex;justify-content:space-between"><span>Debit masuk</span><span class="lcd c" style="min-width:52px" id="qin">0.0</span></div>
+   <div style="display:flex;justify-content:space-between"><span>Gilir berikut</span><span class="lcd y" style="min-width:52px" id="nrot">-</span></div>`;
+  $('p0').style.position = 'relative'; $('p0').appendChild(box);
+  PX.forEach((p, i) => $('pump' + i).onclick = () => goPage(1));
+}
+buildProc();
+// faceplate pompa
+$('faces').innerHTML = [0, 1, 2].map(i => `<div class="frm" style="flex:1;font-size:12px;line-height:1.95">
+  <div class="ttl" style="display:flex;justify-content:space-between;align-items:center"><span>Pompa ${i + 1}</span><svg width="16" height="16"><circle id="fl${i}" cx="8" cy="8" r="7" fill="url(#gLoff)" stroke="#000"/></svg></div>
+  <div style="display:flex;justify-content:space-between"><span>Status</span><b id="fs${i}">STANDBY</b></div>
+  <div style="display:flex;justify-content:space-between"><span>Selektor pintu</span><b id="fsel${i}">AUTO</b></div>
+  <div style="display:flex;justify-content:space-between"><span>Frekuensi</span><span class="lcd" id="fhz${i}">0.0 Hz</span></div>
+  <div style="height:8px;background:#060b10;border:1px solid #2c4560;border-radius:2px;margin:2px 0 4px"><div id="fbar${i}" style="height:100%;width:0;background:linear-gradient(90deg,#1f9a49,#7ee8a0)"></div></div>
+  <div style="display:flex;justify-content:space-between"><span>Jalan kontinu</span><span class="lcd c" id="fct${i}">-</span></div>
+  <div style="display:flex;justify-content:space-between"><span>Jam kerja</span><span class="lcd y" id="fhr${i}">0</span></div>
+  <div style="display:flex;justify-content:space-between"><span>Jumlah start</span><span class="lcd y" id="fst${i}">0</span></div>
+  <div style="display:flex;justify-content:space-between"><span>Inverter</span><b id="finv${i}">OK</b></div></div>`).join('');
+// setting
+function setRows(el, list) {
+  el.innerHTML = list.map(([k, n]) => `<div class="setrow"><span>${n}</span><button class="bv" data-k="${k}" data-d="-1">−</button><span class="lcd y" id="v_${k}"></span><button class="bv" data-k="${k}" data-d="1">+</button></div>`).join('');
+  el.querySelectorAll('button').forEach(b => b.onclick = () => { const r = list.find(x => x[0] === b.dataset.k); P[r[0]] = Math.min(r[5], Math.max(r[4], P[r[0]] + r[3] * b.dataset.d)); ev('Setting diubah: ' + r[1]); paintSet(); });
+}
+function paintSet() { SET.forEach(r => $('v_' + r[0]).textContent = P[r[0]] + ' ' + r[2]); SETT.forEach(r => $('v_' + r[0]).textContent = (P[r[0]] / (r[6] || 1)) + ' ' + r[2]); }
+setRows($('setL'), SET); setRows($('setT'), SETT); paintSet();
+const TITLES = ['OVERVIEW SISTEM PENGISIAN TANGKI', 'FACEPLATE POMPA & JAM KERJA', 'TREND LEVEL & POMPA', 'SETTING PARAMETER', 'ALARM'];
+let page = 0;
+function goPage(p) { page = p; $('nav').querySelectorAll('button').forEach(x => x.classList.toggle('on', +x.dataset.p === p)); document.querySelectorAll('.pg').forEach((g, i) => g.classList.toggle('on', i === p)); $('ptitle').textContent = TITLES[p]; draw(); }
+$('nav').querySelectorAll('button').forEach(b => b.onclick = () => goPage(+b.dataset.p));
+$('bReset').onclick = () => { S.fs = [0, 0, 0]; ev('RESET alarm'); };
+$('bAck').onclick = () => { mute = true; };
+$('bRstH').onclick = () => ev('Reset jam kerja ditolak: perlu password teknisi');
+let trSpan = 120; $('trSpan').querySelectorAll('button').forEach(b => b.onclick = () => { trSpan = +b.dataset.s; $('trSpan').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); draw(); });
+// simulator
+$('selc').innerHTML = [0, 1, 2].map(i => `<label>Pompa ${i + 1}<div class="seg" style="width:170px" data-i="${i}"><button data-v="M">MAN</button><button data-v="0">0</button><button data-v="A" class="on">AUTO</button></div></label>`).join('');
+$('selc').querySelectorAll('.seg').forEach(sg => sg.querySelectorAll('button').forEach(b => b.onclick = () => { S.sel[+sg.dataset.i] = b.dataset.v; sg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); ev('Selektor P' + (+sg.dataset.i + 1) + ' ke ' + ({ M: 'MAN', 0: 'OFF', A: 'AUTO' })[b.dataset.v]); }));
+$('spd').querySelectorAll('button').forEach(b => b.onclick = () => { S.speed = +b.dataset.v; $('spdv').textContent = 'x' + b.dataset.v; $('spd').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); });
+$('dm').oninput = e => { S.demand = +e.target.value; $('dmv').textContent = S.demand + ' m³/jam'; };
+$('trp').querySelectorAll('button').forEach(b => b.onclick = () => { const k = +b.dataset.k; S.trip[k] ^= 1; b.classList.toggle('on', !!S.trip[k]); });
+[['fSrc', 'src'], ['fLt', 'lt'], ['fPh', 'ph'], ['fEs', 'es']].forEach(([id, k]) => $(id).onclick = () => { S[k] ^= 1; $(id).classList.toggle('on', !!S[k]); });
+// render
+const fmtH = s => (s / 3600).toFixed(1), fmtM = s => s > 0 ? Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0') : '-';
+const SELN = { M: 'MAN', 0: 'OFF', A: 'AUTO' };
+const vis = (id, on) => { const e = $(id); if (e) e.setAttribute('opacity', on ? .9 : 0); };
+function pstate(i) {
+  const flt = S.trip[i] || S.fs[i], run = S.run[i], man = S.sel[i] === 'M';
+  const st = flt ? (S.trip[i] ? 'FAULT' : 'GAGAL START') : run ? (man ? 'RUN MAN' : 'RUN') : (S.cmd[i] || (man && S.ton[i] !== null)) ? 'STARTING' : S.sel[i] === '0' ? 'OFF' : man ? 'MAN' : 'STANDBY';
+  return { flt, run, man, st };
+}
+function draw() {
+  $('clock').textContent = hms(S.t);
+  const act = Object.values(ACT); $('abar').className = 'abar ' + (act.length ? 'al' : 'ok'); $('abar').textContent = act.length ? '⚠ ' + act.join(' · ') : '● Sistem normal · komunikasi PLC OK';
+  $('acnt').style.display = act.length ? 'block' : 'none'; $('acnt').textContent = act.length;
+  const non = S.run.reduce((a, b) => a + b, 0);
+  $('hsub').innerHTML = (S.sel.some(x => x === 'M') ? 'Ada pompa di MAN' : 'Mode AUTO') + ' &middot; ' + (S.fill ? 'Mengisi, ' + S.nreq + ' pompa dibutuhkan' : 'Standby');
+  $('lamps').innerHTML = [0, 1, 2].map(i => `P${i + 1} RUN <b style="color:${S.run[i] ? '#3DCD58' : '#56606b'}">●</b> FAULT <b style="color:${S.trip[i] ? '#ff4d4d' : '#56606b'}">●</b>`).join(' &nbsp; ') + ` &nbsp; ALARM <b style="color:${act.length ? '#F2C200' : '#56606b'}">●</b> BUZZER ${act.length && !mute ? 'bunyi' : 'diam'}`;
+  if (page === 0) {
+    const h = (TY1 - TY0 - 14) * S.lvl / 100; $('tankW').setAttribute('y', TY1 - 2 - h); $('tankW').setAttribute('height', h); $('tLv').textContent = S.lvl.toFixed(1) + ' %';
+    [['L_STOP'], ['L_START'], ['L_STG2']].forEach(([k]) => { const y = TY1 - 2 - (TY1 - TY0 - 14) * P[k] / 100, g = $('sp_' + k); g.children[0].setAttribute('y1', y); g.children[0].setAttribute('y2', y); g.children[1].setAttribute('y', y - 2); });
+    $('sumpW').setAttribute('y', S.src ? 318 : 252); $('sumpW').setAttribute('height', S.src ? 22 : 88); $('wlcL').setAttribute('fill', S.src ? 'url(#gLflt)' : 'url(#gLon)'); $('ltL').setAttribute('fill', S.lt ? 'url(#gLflt)' : 'url(#gLon)');
+    $('fillst').textContent = S.fill ? 'MENGISI' : (S.lvl >= P.L_STOP - .5 ? 'PENUH' : 'STANDBY'); $('fillst').style.color = S.fill ? '#4fd17a' : '#cfe0f0';
+    $('nreq').textContent = S.nreq + '/' + non; $('qin').textContent = S.qin.toFixed(1); $('tOut').textContent = (S.lvl > 0 ? S.demand : 0) + ' m³/j';
+    const due = [0, 1, 2].filter(k => S.cmd[k]).map(k => [k, P.T_ROT - S.cont[k]]).sort((a, b) => a[1] - b[1])[0];
+    $('nrot').textContent = S.rot ? 'gilir' : (due && S.nreq < 3 ? 'P' + (due[0] + 1) + ' ' + fmtM(Math.max(0, due[1])) : '-');
+    vis('fSuc', non); vis('fHead', non); vis('fIn', non); vis('fOut', S.demand > 0 && S.lvl > 0);
+    $('pgN').setAttribute('transform', `rotate(${non ? 60 + non * 25 : 0} 590 ${HY - 18})`);
+    for (let i = 0; i < 3; i++) {
+      const q = pstate(i); vis('fS' + i, q.run); vis('fD' + i, q.run);
+      $('mot' + i).setAttribute('fill', q.flt ? 'url(#gFlt)' : q.run ? 'url(#gRun)' : 'url(#gStop)');
+      $('lp' + i).setAttribute('fill', q.flt ? 'url(#gLflt)' : q.run ? 'url(#gLon)' : 'url(#gLoff)'); $('lp' + i).setAttribute('filter', q.run || q.flt ? 'url(#glow)' : '');
+      $('st' + i).textContent = q.st; $('st' + i).setAttribute('fill', q.flt ? '#ff6b60' : q.run ? '#5ff0a0' : q.man ? '#ffd23f' : '#cfe0f0');
+      $('hz' + i).textContent = S.hz[i].toFixed(1); $('hr' + i).textContent = fmtH(S.hours[i]); $('sl' + i).textContent = SELN[S.sel[i]] + ' · ' + S.starts[i] + ' start';
+    }
+  }
+  if (page === 1) {
+    for (let i = 0; i < 3; i++) { const q = pstate(i);
+      $('fl' + i).setAttribute('fill', q.flt ? 'url(#gLflt)' : q.run ? 'url(#gLon)' : 'url(#gLoff)');
+      $('fs' + i).textContent = q.st; $('fs' + i).style.color = q.flt ? '#ff6b60' : q.run ? '#5ff0a0' : q.man ? '#ffd23f' : '#cfe0f0';
+      $('fsel' + i).textContent = SELN[S.sel[i]]; $('fhz' + i).textContent = S.hz[i].toFixed(1) + ' Hz'; $('fbar' + i).style.width = (S.hz[i] / 50 * 100) + '%';
+      $('fct' + i).textContent = fmtM(S.cont[i]); $('fhr' + i).textContent = fmtH(S.hours[i]) + ' j'; $('fst' + i).textContent = S.starts[i];
+      $('finv' + i).innerHTML = S.trip[i] ? '<span class="tagA">FAULT</span>' : '<span class="tagN">OK</span>'; }
+    $('order').textContent = [0, 1, 2].filter(k => S.sel[k] === 'A' && !S.trip[k] && !S.fs[k]).sort((a, b) => S.hours[a] - S.hours[b]).map(k => 'P' + (k + 1) + ' ' + fmtH(S.hours[k]) + 'j').join('  >  ') || 'tidak ada pompa siap';
+  }
+  if (page === 4) $('atab').innerHTML = AL.map(a => `<tr><td>${hms(a.t)}</td><td class="${a.s === 'AKTIF' ? 'tagA' : a.s === 'NORMAL' ? 'tagN' : ''}">${a.s}</td><td>${a.m}</td></tr>`).join('') || '<tr><td colspan=3>Belum ada kejadian</td></tr>';
+  if (page === 2) drawTrend();
+}
+function drawTrend() {
+  const c = $('trend'), q = c.getContext('2d'), w = c.width, h = c.height, L = 40, R = 10, T = 8, B = 70, ph = h - T - B;
+  q.clearRect(0, 0, w, h); q.font = '11px Consolas, monospace';
+  const t1 = S.t, t0 = t1 - trSpan * 60, X = t => L + (t - t0) / (t1 - t0) * (w - L - R), Y = v => T + ph * (1 - v / 100);
+  q.strokeStyle = '#1c2c3c'; q.fillStyle = '#8fb3d4';
+  for (let v = 0; v <= 100; v += 25) { q.beginPath(); q.moveTo(L, Y(v)); q.lineTo(w - R, Y(v)); q.stroke(); q.fillText(v + '%', 4, Y(v) + 4); }
+  for (let i = 0; i <= 8; i++) { const x = L + (w - L - R) * i / 8; q.beginPath(); q.moveTo(x, T); q.lineTo(x, T + ph); q.stroke(); }
+  [['L_STOP', 'STOP'], ['L_START', 'START']].forEach(([k, n]) => { q.setLineDash([5, 4]); q.strokeStyle = '#ffd23f'; q.beginPath(); q.moveTo(L, Y(P[k])); q.lineTo(w - R, Y(P[k])); q.stroke(); q.setLineDash([]); q.fillStyle = '#ffd23f'; q.fillText(n, w - R - 40, Y(P[k]) - 3); });
+  const pts = TR.filter(p => p[0] >= t0);
+  if (pts.length > 1) { q.beginPath(); q.moveTo(X(pts[0][0]), Y(0)); pts.forEach(p => q.lineTo(X(p[0]), Y(p[1]))); q.lineTo(X(pts[pts.length - 1][0]), Y(0)); q.fillStyle = 'rgba(62,162,255,.22)'; q.fill();
+    q.beginPath(); pts.forEach((p, i) => i ? q.lineTo(X(p[0]), Y(p[1])) : q.moveTo(X(p[0]), Y(p[1]))); q.strokeStyle = '#5cc8ff'; q.lineWidth = 2; q.stroke(); q.lineWidth = 1; }
+  const col = ['#3ddc84', '#4aa8ff', '#ff8a3d'];
+  for (let k = 0; k < 3; k++) { const y = h - B + 10 + k * 18; q.fillStyle = '#8fb3d4'; q.fillText('P' + (k + 1), 8, y + 11);
+    q.fillStyle = '#101b26'; q.fillRect(L, y, w - L - R, 13); q.fillStyle = col[k];
+    for (let i = 1; i < pts.length; i++) if (pts[i][2 + k]) q.fillRect(X(pts[i - 1][0]), y, X(pts[i][0]) - X(pts[i - 1][0]) + .5, 13); }
+  q.fillStyle = '#8fb3d4'; for (let i = 0; i <= 4; i++) { const t = t0 + (t1 - t0) * i / 4; q.fillText(hms(t).slice(0, 5), X(t) - (i === 4 ? 36 : i ? 16 : 0), h - 3); }
+}
+// loop
+let lastT = performance.now(), acc = 0, lastTr = 0, rot = 0;
+// isi riwayat awal supaya trend tidak kosong (simulasi 2 jam ke belakang)
+(function warm() { const sp = S.speed; S.t -= 7200; for (let i = 0; i < 7200; i++) { scan(1); S.t += 1; if (S.t - lastTr >= 20) { TR.push([S.t, S.lvl, ...S.run]); lastTr = S.t; } } AL.length = 0; ev('Panel ON, mode AUTO'); })();
+function loop(now) {
+  const dt = Math.max(0, Math.min(.1, (now - lastT) / 1000)); lastT = now; acc += dt * S.speed;
+  let n = 0; while (acc >= 1 && n < 400) { scan(1); S.t += 1; acc -= 1; n++; if (S.t - lastTr >= 20) { TR.push([S.t, S.lvl, ...S.run]); lastTr = S.t; if (TR.length > 1500) TR.shift(); } }
+  rot += dt * 8; for (let i = 0; i < 3; i++) $('imp' + i).style.transform = 'rotate(' + (rot * S.hz[i] / 50 * 57) + 'deg)';
+  draw(); requestAnimationFrame(loop);
+}
+function fit() { const s = Math.min(1, (innerWidth - 60) / 800); $('scr').style.transform = 'scale(' + s + ')'; $('sbox').style.width = 800 * s + 'px'; $('sbox').style.height = 480 * s + 'px'; }
+addEventListener('resize', fit); fit(); requestAnimationFrame(loop);
+</script>
+</body>
+</html>
