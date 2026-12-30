@@ -1884,8 +1884,11 @@ function buildPanel(p) {
   }
   // sambungan sisi atas breaker
   if (big) {   // kabel dari sekrup busbar ke MCCB outgoing
-    outs.forEach((s, i) => { for (let k = 0; k < 3; k++) { const [bx_, by_, bz_] = BS[k][i], x = s.x + s.w * (k + .5) / 3;
-      wire(B, [[bx_, by_, bz_], [bx_ + (x > bx_ ? 4 : -4), by_ - 4, bz_ + 16], [x, s.yt + 34, s.fz + 22], [x, s.yt + 10, s.fz + 8], [x, s.yt - 8, s.fz]], WC[PH[k]], 4.2); } });
+    const ROW = [0, 2, 3, 1];                          // MCCB luar pakai sekrup atas -> jalur kabel tidak saling silang
+    outs.forEach((s, i) => { const right = s.x + s.w / 2 > W / 2;
+      for (let k = 0; k < 3; k++) { const [bx_, by_, bz_] = BS[k][ROW[i]], x = s.x + s.w * (k + .5) / 3, o = right ? k : 2 - k;
+        const yk = by_ + o * 5, zl = bz_ + 12 + o * 9;
+        wire(B, [[bx_, by_, bz_], [bx_, by_, zl], [bx_, yk, zl], [x, yk, zl], [x, s.yt + 14, zl], [x, s.yt + 14, s.fz + 6], [x, s.yt - 8, s.fz]], WC[PH[k]], 4.2); } });
   } else {     // kabel Q0 -> MCB pertama, comb busbar sepanjang baris MCB
     const rows = {}; outs.forEach(s => { (rows[s.yt] = rows[s.yt] || []).push(s); });
     const ry = Object.keys(rows).map(Number).sort((a, b) => b - a), cz = zP + 7.5 + 78.5 * .70;
