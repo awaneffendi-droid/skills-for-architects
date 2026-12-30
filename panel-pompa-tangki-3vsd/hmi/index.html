@@ -51,7 +51,7 @@ tr:nth-child(even) td{background:#1d2a38}
 @keyframes mv{to{stroke-dashoffset:-22}}
 svg text{font-family:Arial,sans-serif}
 /* simulator */
-#sim{width:310px;background:#252C35;color:#DDE3EA;border-radius:12px;padding:12px 14px;font-size:12.5px}
+#sim{width:310px;flex-shrink:0;background:#252C35;color:#DDE3EA;border-radius:12px;padding:12px 14px;font-size:12.5px}
 #sim h3{margin:4px 0 8px;font-size:14px;color:#fff}
 #sim .grp{border-top:1px solid #3A4452;padding:8px 0}
 #sim label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:5px 0}
@@ -286,7 +286,7 @@ $('bAck').onclick = () => { mute = true; };
 $('bRstH').onclick = () => ev('Reset jam kerja ditolak: perlu password teknisi');
 let trSpan = 120; $('trSpan').querySelectorAll('button').forEach(b => b.onclick = () => { trSpan = +b.dataset.s; $('trSpan').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); draw(); });
 // simulator
-$('selc').innerHTML = [0, 1, 2].map(i => `<label>Pompa ${i + 1}<div class="seg" style="width:170px" data-i="${i}"><button data-v="M">MAN</button><button data-v="0">0</button><button data-v="A" class="on">AUTO</button></div></label>`).join('');
+$('selc').innerHTML = [0, 1, 2].map(i => `<label>P${i + 1}<div class="seg" style="width:170px" data-i="${i}"><button data-v="M">MAN</button><button data-v="0">0</button><button data-v="A" class="on">AUTO</button></div></label>`).join('');
 $('selc').querySelectorAll('.seg').forEach(sg => sg.querySelectorAll('button').forEach(b => b.onclick = () => { S.sel[+sg.dataset.i] = b.dataset.v; sg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); ev('Selektor P' + (+sg.dataset.i + 1) + ' ke ' + ({ M: 'MAN', 0: 'OFF', A: 'AUTO' })[b.dataset.v]); }));
 $('spd').querySelectorAll('button').forEach(b => b.onclick = () => { S.speed = +b.dataset.v; $('spdv').textContent = 'x' + b.dataset.v; $('spd').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); });
 $('dm').oninput = e => { S.demand = +e.target.value; $('dmv').textContent = S.demand + ' m³/jam'; };
@@ -365,7 +365,7 @@ function loop(now) {
   rot += dt * 8; for (let i = 0; i < 3; i++) $('imp' + i).style.transform = 'rotate(' + (rot * S.hz[i] / 50 * 57) + 'deg)';
   draw(); requestAnimationFrame(loop);
 }
-function fit() { const s = Math.min(1, (innerWidth - 60) / 800); $('scr').style.transform = 'scale(' + s + ')'; $('sbox').style.width = 800 * s + 'px'; $('sbox').style.height = 480 * s + 'px'; }
+function fit() { const side = innerWidth >= 760; $('wrap').style.flexWrap = side ? 'nowrap' : 'wrap'; $('sim').style.width = side ? (innerWidth < 1100 ? '250px' : '310px') : '100%'; $('sim').style.maxWidth = side ? '' : '830px'; const s = Math.min(1, (innerWidth - 60 - (side ? (innerWidth < 1100 ? 270 : 330) : 0)) / 800); $('scr').style.transform = 'scale(' + s + ')'; $('sbox').style.width = 800 * s + 'px'; $('sbox').style.height = 480 * s + 'px'; }
 addEventListener('resize', fit); fit(); requestAnimationFrame(loop);
 </script>
 </body>
