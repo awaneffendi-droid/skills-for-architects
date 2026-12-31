@@ -1878,7 +1878,15 @@ root.add(dimG);
 
 /* ---------- kabel: buffer per grup (grup sim bisa menyala) ---------- */
 const SIMM = {};                                   // grup -> [material]
+function ortho(pts) {                              // jalur siku L: tiap segmen hanya sejajar sumbu (z keluar dulu, lalu y, lalu x, z masuk terakhir)
+  const out = [pts[0].slice()];
+  for (let i = 1; i < pts.length; i++) { const a = out[out.length - 1], b = pts[i], seq = [];
+    if (b[2] > a[2]) seq.push(2); seq.push(1, 0); if (b[2] < a[2]) seq.push(2);
+    let cur = a.slice(); seq.forEach(ax => { if (Math.abs(cur[ax] - b[ax]) > .01) { cur = cur.slice(); cur[ax] = b[ax]; out.push(cur); } }); }
+  return out;
+}
 function wire(B, pts, col, r, grp) {
+  pts = ortho(pts);
   const v = pts.map(p => new T.Vector3(p[0], p[1], p[2])), cp = new T.CurvePath();
   for (let i = 0; i < v.length - 1; i++) if (v[i].distanceTo(v[i + 1]) > .01) cp.add(new T.LineCurve3(v[i], v[i + 1]));
   if (!cp.curves.length) return; const k = col + '|' + (grp || '');
@@ -2043,7 +2051,7 @@ const yX = Y0 + 800; rail(45, W - 45, yX);
 for (let i = 0; i < 70; i++) { const m = mTerm(8.2, 47.5, 42.5, i % 5 === 4 ? 0x5aa832 : (i < 48 ? 0x9a9ea4 : 0x8d98a4), I('X1')); m.position.set(60 + i * 8.2 + Math.floor(i / 10) * 6, yX - 23.75, MZ); g.add(m); }
 label(g, ['-X1  OUTGOING IT (L1-IT / L2-IT / PE) + TN-S'], 200, 9, W / 2, yX - 34, MZ + 3, '#fff', '#111', I('X1'));
 // duct vertikal kiri & kanan
-slotDuct(g, cov, fingers, 35, 55, yX + 40, dY1 - 20, zP); slotDuct(g, cov, fingers, W - 55, W - 35, yX + 40, dY1 - 20, zP);
+slotDuct(g, cov, fingers, 35, 55, yX + 40, dY1 - 20, zP); slotDuct(g, cov, fingers, W - 78, W - 35, yX - 110, dY1 - 20, zP);
 // ===== bawah: trafo isolasi + rel PA/PE/N
 const tr = mTrafoIso(g, 60, Y0 + 30, zP, I('TR')); tagL('TR1', tr.cx, Y0 + 20, zP + 250, I('TR'));
 const nb = (x0, x1, y, col, info, n) => { box(g, x0, x0 + 12, y - 12, y + 12, zP, zP + 24, col, info); box(g, x1 - 12, x1, y - 12, y + 12, zP, zP + 24, col, info);
@@ -2086,7 +2094,7 @@ for (let i = 0; i < 6; i++) wire(B, [[604 + i * 8.2, yR2 + 22, MZ + 34], [604 + 
 // PE dari atas ke PE bar
 wire(B, [[W - 90, Hh + 300, zP + 50], [W - 90, Y0 + 430, zP + 50]], WC.PE, 4);
 // keluaran ke R. Operasi (dari X1 ke gland atas, bundel di belakang duct kanan)
-for (let i = 0; i < 6; i++) wire(B, [[120 + i * 90, yX - 26, MZ + 30], [120 + i * 90, yX - 60, zP + 70], [W - 120 + i * 9, yX - 60, zP + 80], [W - 120 + i * 9, Hh + 300, zP + 80]], WC.CAB, 4.5, 'IT');
+for (let i = 0; i < 6; i++) { const xc = W - 70 + (i % 3) * 11, zc = zP + 12 + Math.floor(i / 3) * 11, yy = yX - 52 - i * 9; wire(B, [[120 + i * 90, yX - 26, MZ + 30], [120 + i * 90, yy, zc + 30], [xc, yy, zc + 30], [xc, yy, zc], [xc, Hh + 300, zc]], WC.CAB, 4.5, 'IT'); }
 // bundel dalam duct
 [dY1, dY2, dY3].forEach(y => { for (let i = 0; i < 6; i++) wire(B, [[60, y + ((i % 3) - 1) * 8, zP + 10 + Math.floor(i / 3) * 9], [W - 60, y + ((i % 3) - 1) * 8, zP + 10 + Math.floor(i / 3) * 9]], [WC.L, WC.N, WC.IT1, WC.IT2, WC.PE, WC.CTL][i], 1.1); });
 
