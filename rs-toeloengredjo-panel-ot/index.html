@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Panel IT Medik Ruang Operasi RS Toeloengredjo | PT. Megah Amerta Perkasa</title><meta name="robots" content="noindex,nofollow">
+<title>Panel MOT IT Medik Ruang Operasi RS Toeloengredjo | PT. Megah Amerta Perkasa</title><meta name="robots" content="noindex,nofollow">
 <meta name="description" content="Viewer 5D panel IT medik ruang operasi dengan trafo isolasi">
 <style>
 :root{--bg:#f4f5f7;--panel:#ffffff;--ink:#1d2329;--muted:#5d6874;--line:#dde1e6;--accent:#1f5f9e;--accent-ink:#ffffff;--canvas:#e9ecf0;--chip:#eef2f6}
@@ -52,7 +52,7 @@ tr+tr th,tr+tr td{border-top:1px solid var(--line)}
 </head>
 <body>
 <header>
-  <div><h1>Panel IT Medik Ruang Operasi &middot; RS Toeloengredjo Pare - Kediri</h1><div class="sub">Trafo isolasi 8 kVA + monitor isolasi + changeover 2 sumber &middot; IEC 60364-7-710 &middot; PT. Megah Amerta Perkasa</div></div>
+  <div><h1>Panel MOT / IT Medik Ruang Operasi &middot; RS Toeloengredjo Pare - Kediri</h1><div class="sub">Full Schneider: Easy UPS 10 kVA + TransferPacT + trafo isolasi 10 kVA + Vigilohm &middot; IEC 60364-7-710 &middot; PT. Megah Amerta Perkasa</div></div>
   <nav><button data-tab="t3d" class="on">Model 3D / 5D</button><button data-tab="tdwg">Single line diagram</button></nav>
 </header>
 <main>
@@ -62,7 +62,7 @@ tr+tr th,tr+tr td{border-top:1px solid var(--line)}
     <h2>Simulasi 5D</h2>
     <div class="seg"><button data-s="normal">Normal</button><button data-s="ups">UPS hilang</button><button data-s="iso">Gangguan isolasi</button><button data-s="ovl">Overload trafo</button><button data-s="test">Tes GMI</button></div>
     <h2>Fokus</h2>
-    <div class="seg"><button data-f="ALL" class="on">Semua</button><button data-f="PANEL">Panel</button><button data-f="MCB">Breaker &amp; GMI</button><button data-f="TR">Trafo isolasi</button><button data-f="RAP">Panel alarm R. OK</button></div>
+    <div class="seg"><button data-f="ALL" class="on">Semua</button><button data-f="PANEL">Panel</button><button data-f="MCB">Breaker &amp; GMI</button><button data-f="TR">Trafo isolasi</button><button data-f="UPS">UPS</button><button data-f="RAP">Panel alarm R. OK</button></div>
     <h2>Sudut pandang</h2>
     <div class="seg"><button data-v="iso">Iso</button><button data-v="depan">Depan</button><button data-v="dalam">Dalam</button><button data-v="samping">Samping</button><button data-v="atas">Atas</button></div>
     <h2>Tampilan</h2>
@@ -1833,7 +1833,7 @@ function mTerm(w, h, d, col, info) {
   box(g, w * .12, w * .88, h * .42, h * .58, d - .3, d + .3, 0xf4f4f0, null);                // marker
   return g;
 }
-/* ===== Panel IT medik ruang operasi (Panel OT) RS Toeloengredjo - trafo isolasi + GMI + changeover. Gaya EPLAN MAP. Satuan mm =====
+/* ===== Panel IT medik ruang operasi (Panel OT) RS Toeloengredjo - trafo isolasi 10 kVA + Vigilohm + TransferPacT, full Schneider. Gaya EPLAN MAP. Satuan mm =====
    x kiri->kanan, y bawah->atas (lantai = 0), z depan = 0, belakang = -D. */
 C.body = 0xd9dad6;
 const MCB_BRAND = 'iC60N';
@@ -1842,32 +1842,37 @@ const root = new T.Group(); scene.add(root);
 const EPC = { PLATE: 0x6fa98f, DUCT: 0x137c87, RAIL: 0xf07a12 };
 const WC = { L: 0x6b3d1e, N: 0x1f5fbf, PE: 0x5aa832, IT1: 0x1d1d1d, IT2: 0x8c8c8c, CAB: 0x2b2b2b, CTL: 0x16307a };
 const W = 800, H = 1800, D = 400, PL0 = 100, Y0 = PL0;        // kabinet berdiri 800 x 1800 x 400 di atas plinth 100
-const RAT = { Q1: 'C63', Q2: 'C63', Q3: 'D50', Q4: 'C40', F1: 'C16', F2: 'C16', F3: 'C16', F9: 'C6' };
+const RAT = { Q1: 'C63', Q2: 'C63', Q3: 'C63', Q4: 'C50', F1: 'C16', F2: 'C16', F3: 'C16', F9: 'C6' };
+RAT.RCD = '40A 30mA';
 const ITN = 12; for (let i = 0; i < ITN; i++) RAT['F' + (11 + i)] = 'C16';
 const DESC = {
-  Q1: 'Isolator/MCB 2P 63 A - suplai UTAMA dari UPS (sumber tanpa putus)',
-  Q2: 'Isolator/MCB 2P 63 A - suplai CADANGAN (jalur genset / PLN)',
-  STS: 'Automatic changeover statik 63 A: pindah dari suplai utama ke cadangan < 30 ms, kembali otomatis; indikator sumber aktif',
-  SPD: 'Surge protection device 1P+N kelas II',
-  Q3: 'MCB 2P 50 A kurva D - proteksi primer trafo isolasi (tahan arus inrush trafo)',
-  TR: 'Trafo isolasi medik 1 fasa 8 kVA 230/230 V, IEC 61558-2-15, insulasi kelas H, faraday screen antara primer-sekunder, pendinginan alami tanpa kipas, bising < 30 dB, sensor suhu bimetal',
-  Q4: 'MCB 2P 40 A - utama sisi sekunder (jaringan IT medik, tidak dibumikan)',
-  GMI: 'Gawai monitor isolasi (GMI) medik IEC 61557-8 / IEC 60364-7-710: injeksi DC <= 25 V, arus ukur < 1 mA, tampil impedansi s/d 10 MOhm, alarm < 50 kOhm, respon < 1 s, monitor beban & suhu trafo, log alarm, RS-485',
-  CTL: 'Trafo arus (CT) monitor beban trafo isolasi untuk GMI',
-  KA: 'Relay alarm + timer: overload / overheat trafo, buzzer & lampu',
-  F1: 'MCB 1P+N C16 - stop kontak TN-S (alat non grup 2: lampu operasi, PC, dll) dari jalur UPS',
+  Q1: 'Schneider Acti9 iC60N 2P 63 A - suplai UTAMA dari Schneider Easy UPS 10 kVA online double conversion',
+  Q2: 'Schneider Acti9 iC60N 2P 63 A - suplai CADANGAN (jalur genset / PLN dari SDP OK)',
+  STS: 'Schneider TransferPacT Active 2P 63 A: automatic transfer switch 2 sumber, pindah otomatis ke cadangan bila UPS hilang, kembali otomatis; indikator sumber aktif. Beban tetap dijaga UPS (baterai) selama perpindahan',
+  SPD: 'Schneider Acti9 iPRD 40 kA 1P+N kelas II dengan kontak status jarak jauh',
+  Q3: 'Schneider Acti9 iC60N 2P 63 A - proteksi primer trafo isolasi 10 kVA (43 A nominal, dipilih tahan arus inrush)',
+  TR: 'Trafo isolasi medis 1 fasa 10 kVA 230/230 V, IEC 61558-2-15, insulasi kelas H, faraday screen antara primer-sekunder, pendinginan alami tanpa kipas, bising < 30 dB, sensor suhu bimetal',
+  Q4: 'Schneider Acti9 iC60N 2P 50 A - utama sisi sekunder 10 kVA (jaringan IT medik, tidak dibumikan)',
+  GMI: 'Schneider Vigilohm monitor isolasi medis (GMI) IEC 61557-8 / IEC 60364-7-710, alarm >= 50 kOhm setelan 100 kOhm, tombol tes: injeksi DC <= 25 V, arus ukur < 1 mA, tampil impedansi s/d 10 MOhm, alarm < 50 kOhm, respon < 1 s, monitor beban & suhu trafo, log alarm, RS-485',
+  CTL: 'Trafo arus (CT) beban trafo isolasi untuk Vigilohm & power meter',
+  KA: 'Relay Schneider Zelio RXM 3 buah: alarm overload / overheat trafo, sumber aktif, buzzer & lampu',
+  F1: 'Schneider Acti9 iC60N 1P C16 di belakang RCCB iID 2P 40 A 30 mA - stop kontak TN-S (alat non grup 2: PC, lampu periksa, dll)',
   F2: 'MCB 1P+N C16 - stop kontak TN-S', F3: 'MCB 1P+N C16 - stop kontak TN-S cadangan',
-  F9: 'MCB 1P+N C6 - suplai kontrol (GMI, relay, lampu indikator, panel alarm jarak jauh)',
-  ITO: '12 x MCB 2P C16 - outgoing jaringan IT medik ke stop kontak pendant / dinding ruang operasi (alat grup 2)',
+  F9: 'Schneider Acti9 iC60N 2P C6 - suplai kontrol (GMI, relay, lampu indikator, panel alarm jarak jauh)',
+  ITO: '12 x Schneider Acti9 iC60N 2P C16 + comb busbar - outgoing jaringan IT medik ke stop kontak pendant / dinding ruang operasi (alat grup 2)',
   X1: 'Terminal outgoing IT (L1-IT / L2-IT) + TN-S + kontrol alarm',
   EPB: 'Rel potensial sama (PA / equipotential bonding) ruang operasi: tembaga, ke semua stop kontak, pendant, lampu operasi, lantai konduktif',
   NB: 'Rel N (sisi TN-S)', PEB: 'Rel PE', DUCT: 'Duct kabel PVC bersirip', RAIL: 'Rel DIN 35 mm', PLATE: 'Mounting plate galvanis',
   KABEL: 'Kabel: coklat L, biru N, hijau-kuning PE, hitam / abu = L1-IT / L2-IT sisi sekunder (tidak dibumikan)',
-  LMP: 'Lampu indikator pintu: hijau = IT normal, kuning = gangguan isolasi, merah = overload / suhu trafo, putih = suplai cadangan aktif',
-  BTN: 'Tombol TES isolasi & tombol MUTE buzzer', DSP: 'Display GMI di pintu: impedansi isolasi, beban %, suhu trafo',
-  RAP: 'Panel alarm & tes jarak jauh (dipasang di ruang operasi / ruang jaga perawat): lampu hijau/kuning/merah, buzzer, tombol tes & mute, display',
-  BOX: 'Kabinet berdiri plat besi 2 mm powder coat, IP3X, plinth 100 mm, pintu depan engsel kanan + kunci, louver ventilasi alami (tanpa kipas)',
+  LMP: 'Pilot lamp Schneider Easy Harmony XA2: hijau = IT normal, kuning = gangguan isolasi, merah = overload / suhu trafo, putih = suplai cadangan aktif',
+  BTN: 'Tombol Schneider Easy Harmony XA2: TES isolasi & MUTE buzzer', DSP: 'Display GMI di pintu: impedansi isolasi, beban %, suhu trafo',
+  RAP: 'Panel alarm jarak jauh Schneider Vigilohm (dipasang di ruang operasi / ruang jaga perawat): lampu hijau/kuning/merah, buzzer, tombol tes & mute, display',
+  BOX: 'Kabinet Schneider Spacial SF 800 x 1800 x 400 IP55 + plinth 100 mm, pintu depan engsel kanan + kunci, kipas filter ClimaSys + termostat',
   DOOR: 'Pintu panel: nameplate, display GMI, lampu indikator, tombol tes & mute, louver bawah', NP: 'Nameplate grafir',
+  UPS: 'Schneider Easy UPS 10 kVA online double conversion, 230 V 1 fasa, baterai internal + bypass; suplai utama panel MOT (tanpa putus saat PLN padam)',
+  PM: 'Schneider PowerLogic power meter: V, I, kW, kWh, cos phi sisi primer trafo isolasi, RS-485 Modbus',
+  RCD: 'Schneider Acti9 iID RCCB 2P 40 A 30 mA - proteksi sentuh sisi TN-S',
+  FAN: 'Kipas filter Schneider ClimaSys + termostat di pintu bawah / sisi (buang panas trafo 10 kVA)',
   SLD: 'Kantong single line diagram di sisi dalam pintu'
 };
 for (let i = 0; i < ITN; i++) DESC['F' + (11 + i)] = 'MCB 2P C16 - outgoing IT medik ' + (i < 10 ? 'stop kontak R. Operasi grup ' + (i + 1) : 'cadangan');
@@ -1890,7 +1895,7 @@ function wire(B, pts, col, r, grp) {
   const v = pts.map(p => new T.Vector3(p[0], p[1], p[2])), cp = new T.CurvePath();
   for (let i = 0; i < v.length - 1; i++) if (v[i].distanceTo(v[i + 1]) > .01) cp.add(new T.LineCurve3(v[i], v[i + 1]));
   if (!cp.curves.length) return; const k = col + '|' + (grp || '');
-  (B[k] = B[k] || []).push(new T.TubeGeometry(cp, Math.max(2, cp.curves.length * 2), r, 6, false));
+  (B[k] = B[k] || []).push(new T.TubeGeometry(cp, Math.max(2, cp.curves.length * 2, Math.ceil(cp.getLength() / 12)), r, 6, false));
 }
 function flushWires(B, parent) {
   Object.entries(B).forEach(([k, gs]) => { let nv = 0, ni = 0; gs.forEach(g => { nv += g.attributes.position.count; ni += g.index.count; });
@@ -1941,7 +1946,7 @@ function mSTS(g, x, y, z, info) {               // automatic changeover statik 6
   rb(g, x, x + w, y, y + h, z, z + d, 0x3b3f44, info, PLS, 4);
   rb(g, x + 8, x + w - 8, y + 30, y + h - 30, z + d, z + d + 6, 0x2a2d31, info, PLS, 3);
   for (let k = 0; k < 7; k++) box(g, x + 20, x + w - 20, y + h - 22 - k * 4, y + h - 20 - k * 4, z + d - 1, z + d + .5, 0x1c1e21, null);   // sirip pendingin atas
-  decal(g, 120, 14, x + w / 2, y + h - 48, z + d + 6.3, 'stsT', (q, cw, ch) => { q.fillStyle = '#2a2d31'; q.fillRect(0, 0, cw, ch); txt(q, 'AUTOMATIC CHANGEOVER 63 A  < 30 ms', cw / 2, ch / 2, ch * .55, '#e8eaec', 'center', true); });
+  decal(g, 120, 14, x + w / 2, y + h - 48, z + d + 6.3, 'stsT', (q, cw, ch) => { q.fillStyle = '#2a2d31'; q.fillRect(0, 0, cw, ch); txt(q, 'TransferPacT Active  2P 63 A', cw / 2, ch / 2, ch * .55, '#e8eaec', 'center', true); });
   dynDisp(g, 110, 60, x + w / 2, y + h / 2 + 4, z + d + 6.4, info, 'sts');
   [['S1', 0x3dcd58], ['S2', 0xf2c200]].forEach(([id, c], i) => { const m = new T.Mesh(new T.CylinderGeometry(5, 5, 3, 20), new T.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: .05 }));
     m.rotation.x = Math.PI / 2; m.position.set(x + 45 + i * 80, y + 52, z + d + 7.5); reg(m, info); g.add(m); (LAMPS['sts' + id] = []).push(m.material);
@@ -1989,7 +1994,7 @@ function mTrafoIso(g, x, y, z, info) {          // trafo isolasi 1 fasa tipe she
   // sensor suhu bimetal
   box(g, cx + 40, cx + 62, y + h - 82, y + h - 70, z + d - 7, z + d - 1, 0xe2e2dc, info);
   decal(g, 150, 70, cx, y + 190, z + d - 6.8, 'trNP', (q, cw, ch) => { q.fillStyle = '#e9ecef'; q.fillRect(0, 0, cw, ch); q.strokeStyle = '#555'; q.lineWidth = ch * .03; q.strokeRect(2, 2, cw - 4, ch - 4);
-    txt(q, 'TRAFO ISOLASI MEDIK', cw / 2, ch * .16, ch * .13, '#111', 'center', true); txt(q, '8 kVA  230 / 230 V  50 Hz', cw / 2, ch * .36, ch * .11, '#111', 'center');
+    txt(q, 'TRAFO ISOLASI MEDIK', cw / 2, ch * .16, ch * .13, '#111', 'center', true); txt(q, '10 kVA  230 / 230 V  50 Hz', cw / 2, ch * .36, ch * .11, '#111', 'center');
     txt(q, 'IEC 61558-2-15  -  Kelas H', cw / 2, ch * .54, ch * .1, '#111', 'center'); txt(q, 'Faraday screen  -  ONAN', cw / 2, ch * .7, ch * .1, '#111', 'center'); txt(q, '< 30 dB @ 1 m', cw / 2, ch * .86, ch * .1, '#111', 'center'); });
   return { x, y, w, h, d, cx };
 }
@@ -2029,8 +2034,9 @@ const dY1 = yR1 - 175; slotDuct(g, cov, fingers, 35, W - 35, dY1 - 20, dY1 + 20,
 const yR2 = Y0 + 1300;
 rail(45, W - 45, yR2);
 const q3 = mcb('Q3', 60, yR2, 2);
-const tn = [mcb('F1', 140, yR2, 2), mcb('F2', 180, yR2, 2), mcb('F3', 220, yR2, 2)];
-label(g, ['TN-S'], 30, 9, 200, yR2 + 58, MZ + 2, '#1f5f9e', '#fff', I('F1'));
+const rcd = mcb('RCD', 118, yR2, 2);
+const tn = [mcb('F1', 172, yR2, 2), mcb('F2', 212, yR2, 2), mcb('F3', 252, yR2, 2)];
+label(g, ['TN-S  RCCB 30 mA'], 90, 9, 200, yR2 + 58, MZ + 2, '#1f5f9e', '#fff', I('RCD'));
 mGMI(g, 330, yR2 - 45, MZ, I('GMI')); tagL('GMI', 366, yR2 - 54, MZ + 3, I('GMI'));
 const q4 = mcb('Q4', 440, yR2, 2);
 { const m = new T.Mesh(new T.TorusGeometry(16, 6, 10, 24), mat(0x2b2d30, 1, { roughness: .6 })); m.position.set(530, yR2, MZ + 30); reg(m, I('CTL')); g.add(m); box(g, 518, 542, yR2 - 30, yR2 - 18, MZ + 20, MZ + 40, 0x1d1e20, I('CTL')); tagL('T1', 530, yR2 - 40, MZ + 3, I('CTL')); }
@@ -2070,7 +2076,7 @@ nb(650, W - 50, Y0 + 430, 0x2d5fa8, I('NB'), 6); label(g, ['N'], 14, 9, 700, Y0 
 // STS output -> Q3 & F1-F3 & F9 (lewat duct 1)
 for (let k = 0; k < 2; k++) { const xt = sts.x + 25 + (4 + k) * 24, yd = dY1 + (k ? 6 : -6);
   wire(B, [[xt, sts.y + 2, zP + 55], [xt, yd, zP + 25 + k * 8], [70, yd, zP + 25 + k * 8]], k ? WC.N : WC.L, 3.2, 'OUT');
-  [q3].concat(tn).forEach((s, j) => { const x = pin(s, k); wire(B, [[x, yd, zP + 25 + k * 8], [x, s.yt + 18, mfz + 8], [x, s.yt - 8, mfz]], k ? WC.N : WC.L, j ? 1.6 : 3.2, 'OUT'); });
+  [q3, rcd].concat(tn).forEach((s, j) => { const x = pin(s, k); wire(B, [[x, yd, zP + 25 + k * 8], [x, s.yt + 18, mfz + 8], [x, s.yt - 8, mfz]], k ? WC.N : WC.L, j ? 1.6 : 3.2, 'OUT'); });
   wire(B, [[xt, yd, zP + 25 + k * 8], [pin(f9, k), yd, zP + 25 + k * 8], [pin(f9, k), f9.yb + 8, mfz]], k ? WC.N : WC.L, 1.2, 'OUT'); }
 // Q3 -> primer trafo (turun lewat duct vertikal kiri)
 for (let k = 0; k < 2; k++) { const x = pin(q3, k), xv = 41 + k * 8, tx = tr.x + 85 + k * 47.5;
@@ -2103,14 +2109,24 @@ const dh = new T.Group(); dh.position.x = W; g.add(dh); doors.push(dh); const dg
 const di = I('DOOR');
 xr(box(dg, 1, W - 1, Y0 + 1, Hh - 1, -2, 0, C.body, di));
 box(dg, 1, W - 1, Y0 + 1, Y0 + 18, -TD, -2.6, C.body); box(dg, 1, W - 1, Hh - 18, Hh - 1, -TD, -2.6, C.body); box(dg, 1, 18, Y0 + 19, Hh - 19, -TD, -2.6, C.body); box(dg, W - 18, W - 1, Y0 + 19, Hh - 19, -TD, -2.6, C.body);
-label(dg, ['PANEL IT MEDIK RUANG OPERASI', 'PT. MEGAH AMERTA PERKASA'], 360, 56, W / 2, Hh - 90, .6, '#1f5f9e', '#ffffff', I('NP'));
+label(dg, ['PANEL MOT / IT MEDIK RUANG OPERASI', 'PT. MEGAH AMERTA PERKASA'], 360, 56, W / 2, Hh - 90, .6, '#1f5f9e', '#ffffff', I('NP'));
 // display GMI di pintu
 rb(dg, W / 2 - 80, W / 2 + 80, Hh - 300, Hh - 180, 0, 10, 0x1d1e20, I('DSP'), null, 3); dynDisp(dg, 140, 90, W / 2, Hh - 237, 10.3, I('DSP'), 'door');
 decal(dg, 150, 10, W / 2, Hh - 192, 10.3, 'dspT', (q, cw, ch) => { q.fillStyle = '#1d2026'; q.fillRect(0, 0, cw, ch); txt(q, 'MONITOR ISOLASI', cw / 2, ch / 2, ch * .7, '#cfd3d6', 'center', true); });
 [['LG', 0x2fb344, 'IT NORMAL'], ['LY', 0xf2c200, 'GANGGUAN ISOLASI'], ['LR', 0xe0302a, 'OVERLOAD / SUHU'], ['LW', 0xf4f4ee, 'SUPLAI CADANGAN']].forEach(([id, c, s], i) => {
   const x = W / 2 - 165 + i * 110, y = Hh - 380; lamp(dg, x, y, c, id, I('LMP')); label(dg, [s], 96, 12, x, y - 32, .6, '#111', '#fff', I('LMP')); });
 [['TES', 0xf2c200], ['MUTE', 0x2a2c2f]].forEach(([s, c], i) => { const x = W / 2 - 55 + i * 110, y = Hh - 480; pbtn(dg, x, y, c, I('BTN')); label(dg, [s], 50, 12, x, y - 32, .6, '#111', '#fff', I('BTN')); });
-for (let k = 0; k < 12; k++) box(dg, 220, W - 220, Y0 + 120 + k * 16, Y0 + 128 + k * 16, .5, 2.5, 0x9a9c99, { t: 'DOOR', d: 'Louver ventilasi pintu (pendinginan alami trafo)' });
+// power meter di pintu (96 x 96)
+rb(dg, 90, 186, Hh - 290, Hh - 194, 0, 14, 0x2a2d31, I('PM'), PLS, 3);
+decal(dg, 80, 56, 138, Hh - 235, 14.3, 'pmD', (q, cw, ch) => { q.fillStyle = '#0c2a33'; q.fillRect(0, 0, cw, ch); ['230.4 V', '28.6 A', '6.58 kW', 'PF 0.98'].forEach((s2, k) => txt(q, s2, cw * .92, ch * (.17 + k * .22), ch * .17, '#7fe3ff', 'right', true)); });
+decal(dg, 80, 10, 138, Hh - 280, 14.3, 'pmL', (q, cw, ch) => { q.fillStyle = '#2a2d31'; q.fillRect(0, 0, cw, ch); txt(q, 'POWER METER', cw / 2, ch / 2, ch * .62, '#cfd3d6', 'center', true); });
+[0, 1, 2, 3].forEach(k => cyl(dg, 105 + k * 22, Hh - 202, 14.5, 4, 2, 0x55595e, I('PM'), 'z'));
+// kipas filter ClimaSys (pintu bawah kiri) + grill keluar (pintu atas kanan)
+const fanBox = (x0, y0, sz, lbl) => { rb(dg, x0, x0 + sz, y0, y0 + sz, 0, 12, 0x3b3f44, I('FAN'), PLS, 4);
+  for (let k = 0; k < 9; k++) box(dg, x0 + 14, x0 + sz - 14, y0 + 18 + k * (sz - 36) / 8, y0 + 22 + k * (sz - 36) / 8, 12, 14, 0x1f2124, I('FAN'));
+  label(dg, [lbl], sz, 12, x0 + sz / 2, y0 - 12, .6, '#111', '#fff', I('FAN')); };
+fanBox(50, Y0 + 130, 150, 'KIPAS + FILTER'); fanBox(W - 200, Hh - 700, 150, 'GRILL KELUAR');
+for (let k = 0; k < 12; k++) box(dg, 220, W - 220, Y0 + 120 + k * 16, Y0 + 128 + k * 16, .5, 2.5, 0x9a9c99, { t: 'DOOR', d: 'Louver ventilasi pintu' });
 decal(dg, 130, 86, W / 2, Y0 + 420, .5, 'warnOT', (q, cw, ch) => { q.fillStyle = '#f2c200'; q.fillRect(0, 0, cw, ch); q.strokeStyle = '#111'; q.lineWidth = ch * .05; q.strokeRect(ch * .04, ch * .04, cw - ch * .08, ch - ch * .08);
   q.fillStyle = '#111'; q.beginPath(); q.moveTo(cw * .2, ch * .18); q.lineTo(cw * .33, ch * .62); q.lineTo(cw * .07, ch * .62); q.closePath(); q.fill();
   q.fillStyle = '#f2c200'; q.font = 'bold ' + Math.round(ch * .3) + 'px Arial'; q.textAlign = 'center'; q.fillText('!', cw * .2, ch * .56);
@@ -2120,6 +2136,19 @@ label(dg, ['SINGLE LINE DIAGRAM'], 160, 14, W / 2, Y0 + 980, -7.6, '#fff', '#111
 box(dg, 30, 48, Y0 + H / 2 - 110, Y0 + H / 2 + 110, 0, 22, 0x2a2a2a, di); cyl(dg, 39, Y0 + H / 2 + 70, 23, 5, 2, 0xb7bcc0, di, 'z');
 wire(B, [[W - 14, Y0 + H / 2 - 40, -TD - 4], [W - 14, Y0 + H / 2 - 60, -TD - 16], [W - 14, Y0 + H / 2 - 80, -TD - 4]], WC.PE, 1.6);
 buildFingers(g, fingers); flushWires(B, wg);
+
+/* ---------- Easy UPS 10 kVA tower (di kiri panel) ---------- */
+{ const ui = I('UPS'), ux0 = -380, ux1 = -130, uy1 = 820, uz0 = -40, uz1 = -600;
+  rb(g, ux0, ux1, 0, uy1, uz1, uz0, 0x2b2d30, ui, PLS, 6);
+  rb(g, ux0 + 8, ux1 - 8, 40, uy1 - 20, uz0, uz0 + 8, 0x34373b, ui, PLS, 5);
+  for (let k = 0; k < 16; k++) box(g, ux0 + 30, ux1 - 30, 70 + k * 18, 76 + k * 18, uz0 + 8, uz0 + 9.5, 0x1a1b1d, null);
+  rb(g, ux0 + 50, ux1 - 50, uy1 - 190, uy1 - 90, uz0 + 8, uz0 + 14, 0x1d1e20, ui, null, 3);
+  dynDisp(g, 130, 80, (ux0 + ux1) / 2, uy1 - 140, uz0 + 14.3, ui, 'ups');
+  decal(g, 200, 22, (ux0 + ux1) / 2, uy1 - 55, uz0 + 8.3, 'upsL', (q, cw, ch) => { q.fillStyle = '#34373b'; q.fillRect(0, 0, cw, ch); txt(q, 'Schneider  Easy UPS 10 kVA', cw / 2, ch / 2, ch * .5, '#e8eaec', 'center', true); });
+  [0x3dcd58, 0xf2c200].forEach((c, i) => cyl(g, (ux0 + ux1) / 2 - 20 + i * 40, uy1 - 215, uz0 + 10, 5, 3, c, ui, 'z'));
+  label(g, ['-U1  UPS 10 kVA'], 110, 12, (ux0 + ux1) / 2, uy1 + 20, uz0, '#ffffff', '#111', ui);
+  const b3 = {}; [[WC.L, -12], [WC.N, 0], [WC.PE, 12]].forEach(([c, o]) => wire(b3, [[(ux0 + ux1) / 2 + o, uy1, -300], [(ux0 + ux1) / 2 + o, Hh + 160 + o, -300], [78 + o, Hh + 160 + o, -300], [78 + o, Hh - 30, -300]], c, 4, 'UPS'));
+  flushWires(b3, wg); }
 
 /* ---------- panel alarm jarak jauh (di R. Operasi) ---------- */
 const ra = new T.Group(); root.add(ra); ra.position.set(W / 2 + 720, 1300, 0);
@@ -2134,7 +2163,7 @@ label(ra, ['PANEL ALARM IT MEDIK - R. OPERASI'], 200, 12, 110, 182, 0, null, '#1
 { const b2 = {}; wire(b2, [[W / 2 - 60, Hh + 2, zP + 60], [W / 2 - 60, Hh + 120, zP + 60], [W / 2 + 810, Hh + 120, -60], [W / 2 + 810, 1470, -60]], WC.CTL, 2.5, 'COM'); flushWires(b2, wg); }
 
 /* ---------- label lantai + dimensi ---------- */
-label(g, ['PANEL IT MEDIK RUANG OPERASI', `${H + PL0} x ${W} x ${D} mm (incl. plinth ${PL0})`], 420, 50, W / 2, -230, 0, null, '#1d2329', null);
+label(g, ['PANEL MOT / IT MEDIK RUANG OPERASI', `${H + PL0} x ${W} x ${D} mm (incl. plinth ${PL0})`], 420, 50, W / 2, -230, 0, null, '#1d2329', null);
 const lm = new T.LineBasicMaterial({ color: 0x1f8fbf }), line = (a, b) => { const l = new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(...a), new T.Vector3(...b)]), lm); l.position.x = g.position.x; dimG.add(l); };
 const dtx = (s, x, y, z) => { const sp_ = label(dimG, [s], 120, 30, x + g.position.x, y, z, null, '#1f8fbf'); sp_.material.depthTest = false; sp_.renderOrder = 5; return sp_; };
 line([0, -40, 40], [W, -40, 40]); dtx(W + ' mm', W / 2, -20, 40); line([-40, 0, 40], [-40, Hh, 40]); dtx((H + PL0) + ' mm', -62, Hh / 2, 40).rotation.z = Math.PI / 2;
@@ -2148,7 +2177,7 @@ function setDoor() { doors.forEach(d => { d.rotation.y = st.t * Math.PI * .62; }
 function applyXray() { xray.forEach(m => { m.material = st.xray ? mat(C.body, .14) : mat(C.body); }); }
 const VIEWS = { iso: [-.75, .3, 1.2], depan: [0, .02, 2], dalam: [-.1, .05, 1.45], samping: [2, .12, .25], atas: [.01, 2.1, .5] };
 let curView = 'iso';
-const FOC = { ALL: { cx: 330, cy: 950, r: 3200 }, PANEL: { cx: 0, cy: 1000, r: 2500 }, TR: { cx: -150, cy: 330, r: 1100 }, MCB: { cx: 0, cy: 1350, r: 1300 }, RAP: { cx: 830, cy: 1380, r: 650 } };
+const FOC = { ALL: { cx: 100, cy: 950, r: 3400 }, UPS: { cx: -650, cy: 450, r: 1300 }, PANEL: { cx: 0, cy: 1000, r: 2500 }, TR: { cx: -150, cy: 330, r: 1100 }, MCB: { cx: 0, cy: 1350, r: 1300 }, RAP: { cx: 830, cy: 1380, r: 650 } };
 function focusBox() { const f = FOC[st.focus] || FOC.ALL, hz = new URLSearchParams(location.hash.slice(1)); return { cx: f.cx + (+hz.get('dx') || 0), cy: f.cy + (+hz.get('dy') || 0), r: f.r * (+hz.get('zoom') || 1) }; }
 function setView(k) {
   curView = k; const v = VIEWS[k], f = focusBox();
@@ -2157,14 +2186,14 @@ function setView(k) {
   document.querySelectorAll('[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === k));
 }
 const spec = [['Proyek', 'Pengembangan Kamar Operasi (MOT) RS Toeloengredjo Pare - Kediri'], ['Fungsi', 'Suplai listrik alat medik grup 2 di ruang operasi dengan sistem IT medik (IEC 60364-7-710, Permenkes): satu gangguan ke tanah tidak memutus listrik, hanya alarm'],
-  ['Kabinet', 'Berdiri 800 x 1800 x 400 mm + plinth 100, plat 2 mm powder coat, IP3X, kabel masuk dari atas, louver ventilasi alami'],
-  ['Suplai', '2 sumber: utama dari UPS, cadangan dari jalur genset/PLN; changeover otomatis < 30 ms. Proteksi upstream > 63 A kurva D di panel sumber'],
-  ['Trafo isolasi', '1 fasa 8 kVA 230/230 V, IEC 61558-2-15, kelas H, faraday screen, tanpa kipas, < 30 dB, sensor suhu bimetal'],
-  ['Monitor', 'GMI medik: alarm bila isolasi < 50 kOhm, monitor beban (CT) & suhu trafo, log alarm, RS-485; display di pintu + panel alarm jarak jauh di R. Operasi'],
-  ['Outgoing', '12 x MCB 2P C16 jaringan IT (stop kontak alat grup 2) + 3 x MCB 1P+N C16 TN-S'], ['Komponen', 'Schneider Acti9 iC60N, monitor isolasi Schneider, terminal, rel PA (equipotential)']];
+  ['Kabinet', 'Schneider Spacial SF 800 x 1800 x 400 mm IP55 + plinth 100, kabel masuk dari atas, kipas filter ClimaSys + termostat'],
+  ['Suplai', '2 sumber: utama dari Schneider Easy UPS 10 kVA online, cadangan dari jalur genset/PLN; Schneider TransferPacT Active 2P 63 A pindah otomatis, iPRD 40 kA, power meter PowerLogic'],
+  ['Trafo isolasi', '1 fasa 10 kVA 230/230 V (primer iC60N 2P 63 A, sekunder iC60N 2P 50 A), IEC 61558-2-15, kelas H, faraday screen, tanpa kipas, < 30 dB, sensor suhu bimetal'],
+  ['Monitor', 'Schneider Vigilohm medis (IEC 61557-8): alarm bila isolasi < 50 kOhm, monitor beban (CT) & suhu trafo, log alarm, RS-485; display di pintu + panel alarm jarak jauh di R. Operasi'],
+  ['Outgoing', '12 x MCB 2P C16 jaringan IT (stop kontak alat grup 2) + RCCB iID 30 mA + 3 x MCB 1P+N C16 TN-S'], ['Komponen', 'Full Schneider: Easy UPS, TransferPacT, Acti9 iC60N / iID / iPRD, Vigilohm + panel alarm, PowerLogic, Easy Harmony XA2, Zelio relay, Spacial SF 800x1800x400 + ClimaSys; trafo isolasi medis 10 kVA produk lokal bersertifikat']];
 document.getElementById('spec').innerHTML = spec.map(r => `<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('');
 const ul = document.getElementById('comps');
-const LIST = [['Suplai & changeover', ['Q1', 'Q2', 'STS', 'SPD', 'F9', 'KA']], ['Sisi TN-S', ['Q3', 'F1', 'F2', 'F3']], ['Trafo & monitor', ['TR', 'GMI', 'CTL']], ['Sisi IT medik', ['Q4', 'ITO', 'X1', 'EPB', 'PEB', 'NB']], ['Pintu & alarm', ['DSP', 'LMP', 'BTN', 'RAP', 'BOX', 'KABEL']]];
+const LIST = [['Suplai & ATS', ['UPS', 'Q1', 'Q2', 'STS', 'SPD', 'PM', 'F9', 'KA']], ['Sisi TN-S', ['Q3', 'RCD', 'F1', 'F2', 'F3']], ['Trafo & monitor', ['TR', 'GMI', 'CTL']], ['Sisi IT medik', ['Q4', 'ITO', 'X1', 'EPB', 'PEB', 'NB']], ['Pintu & alarm', ['DSP', 'LMP', 'BTN', 'RAP', 'BOX', 'FAN', 'KABEL']]];
 function fillComps() { ul.innerHTML = ''; LIST.forEach(([h, ts]) => { const li = document.createElement('li'); li.className = 'hd'; li.textContent = h; ul.appendChild(li);
   ts.forEach(t => { const l = document.createElement('li'); l.innerHTML = `<b>${t}</b><span>${DESC[t]}</span>`; l.onclick = () => highlight(t, l); ul.appendChild(l); }); }); }
 let hl = [];
@@ -2173,7 +2202,7 @@ function highlight(tag, li) {
   ul.querySelectorAll('li').forEach(x => x.classList.remove('on')); if (li) li.classList.add('on');
   const tags = tag === 'ITO' ? ['ITO'].concat([...Array(ITN)].map((_, i) => 'F' + (11 + i))) : [tag];
   picks.filter(m => m.userData.info && tags.includes(m.userData.info.t)).forEach(m => { if (!m.material.emissive) return; m.material = m.material.clone(); hl.push([m, m.material.emissive.getHex()]); m.material.emissive.setHex(0xff7a00); });
-  showPick(I(tag)); st.open = !/^(LMP|BTN|DSP|DOOR|NP|RAP|BOX)$/.test(tag); syncBtns();
+  showPick(I(tag)); st.open = !/^(LMP|BTN|DSP|DOOR|NP|RAP|BOX|UPS|PM|FAN)$/.test(tag); syncBtns();
 }
 function showPick(i) { const el = document.getElementById('pick'); el.style.display = 'block'; el.innerHTML = `<b>${i.t.replace(/-\w+$/, '')}</b><br>${i.d}`; }
 const ray = new T.Raycaster(), mv = new T.Vector2(); let down = null;
@@ -2199,11 +2228,11 @@ document.querySelectorAll('nav button[data-tab]').forEach(b => b.onclick = () =>
 /* ===================== SIMULASI 5D ===================== */
 const SIM = { src: 'UPS', riso: 1800, load: 42, temp: 46, alarmY: false, alarmR: false, trans: 0, mute: false, step: '' };
 const SC = {
-  normal: { name: 'Operasi normal', steps: [[0, () => { Object.assign(SIM, { src: 'UPS', riso: 1800, load: 42, temp: 46, alarmY: false, alarmR: false, trans: 0, mute: false }); }, 'Suplai utama dari UPS lewat changeover ke trafo isolasi. Jaringan IT sekunder tidak dibumikan; GMI terus mengukur isolasi (1,8 MOhm = sehat). Lampu hijau menyala.']] },
+  normal: { name: 'Operasi normal', steps: [[0, () => { Object.assign(SIM, { src: 'UPS', riso: 1800, load: 42, temp: 46, alarmY: false, alarmR: false, trans: 0, mute: false }); }, 'Suplai utama dari UPS lewat TransferPacT ke trafo isolasi. Jaringan IT sekunder tidak dibumikan; GMI terus mengukur isolasi (1,8 MOhm = sehat). Lampu hijau menyala.']] },
   ups: { name: 'Suplai utama (UPS) hilang', steps: [[0, () => { Object.assign(SIM, { src: 'UPS', riso: 1800, load: 42, temp: 46, alarmY: false, alarmR: false, trans: 0 }); }, 'Kondisi awal: suplai utama dari UPS.'],
     [1500, () => { SIM.src = 'NONE'; SIM.trans = 1; }, 't = 0 ms: tegangan suplai utama hilang (UPS / jalur UPS gangguan).'],
-    [2300, () => { SIM.src = 'GEN'; SIM.trans = 2; }, 't < 30 ms: changeover statik memindahkan beban ke suplai cadangan. Alat medik tetap menyala tanpa reset. Lampu putih "suplai cadangan" menyala.'],
-    [6500, () => { SIM.src = 'UPS'; SIM.trans = 0; }, 'Suplai utama normal kembali: changeover kembali ke UPS secara otomatis.']] },
+    [2300, () => { SIM.src = 'GEN'; SIM.trans = 2; }, 'TransferPacT memindahkan beban ke suplai cadangan secara otomatis. Alat medik tetap menyala tanpa reset. Lampu putih "suplai cadangan" menyala.'],
+    [6500, () => { SIM.src = 'UPS'; SIM.trans = 0; }, 'Suplai utama normal kembali: TransferPacT kembali ke UPS secara otomatis.']] },
   iso: { name: 'Gangguan isolasi (kebocoran ke tanah)', steps: [[0, () => { Object.assign(SIM, { src: 'UPS', riso: 1800, load: 45, temp: 47, alarmY: false, alarmR: false, mute: false }); }, 'Kondisi awal normal.'],
     [1200, () => { SIM.riso = 420; }, 'Kabel / alat di stop kontak IT mulai bocor ke tanah: isolasi turun ke 420 kOhm. Belum alarm.'],
     [2600, () => { SIM.riso = 38; SIM.alarmY = true; }, 'Isolasi turun di bawah 50 kOhm: GMI ALARM dalam < 1 detik. Lampu kuning + buzzer di panel dan di panel alarm R. Operasi. Listrik TIDAK padam, operasi tetap berjalan (inilah keunggulan sistem IT).'],
@@ -2229,7 +2258,12 @@ function drawAll() {
   DSPS.forEach(d => { const q = d.cv.getContext('2d'), cw = d.cv.width, ch = d.cv.height, al = SIM.alarmY || SIM.alarmR;
     q.fillStyle = d.kind === 'sts' ? '#0d2a1d' : (al ? '#3a2a06' : '#0e2a33'); q.fillRect(0, 0, cw, ch);
     const c1 = '#d9f7e4', c2 = SIM.alarmR ? '#ff6b5e' : (SIM.alarmY ? '#ffd23f' : '#7ee0a0');
-    if (d.kind === 'sts') {
+    if (d.kind === 'ups') { const ok = SIM.src !== 'NONE' && SIM.src !== 'GEN';
+      q.fillStyle = ok ? '#0e2a33' : '#3a1210'; q.fillRect(0, 0, cw, ch);
+      txt(q, ok ? 'ONLINE' : 'UPS FAULT', cw / 2, ch * .2, ch * .18, ok ? '#7ee0a0' : '#ff6b5e', 'center', true);
+      txt(q, 'Out 230 V  50 Hz', cw / 2, ch * .47, ch * .13, '#9fc0c9', 'center');
+      txt(q, 'Beban ' + (ok ? Math.round(SIM.load * .8) : 0) + ' %   Baterai 100 %', cw / 2, ch * .72, ch * .12, '#9fc0c9', 'center');
+    } else if (d.kind === 'sts') {
       txt(q, 'SUMBER AKTIF', cw / 2, ch * .2, ch * .14, '#9fc9b0', 'center', true);
       txt(q, SIM.src === 'UPS' ? 'UTAMA (UPS)' : SIM.src === 'GEN' ? 'CADANGAN' : '- - -', cw / 2, ch * .5, ch * .24, SIM.src === 'GEN' ? '#ffd23f' : (SIM.src === 'NONE' ? '#ff6b5e' : c1), 'center', true);
       txt(q, SIM.trans === 2 ? 'PINDAH 18 ms' : SIM.trans === 1 ? 'SUMBER HILANG' : '230 V  50 Hz', cw / 2, ch * .8, ch * .14, '#9fc9b0', 'center');
