@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kelas Teknisi Cilik</title>
+<style>
+:root{--blue:#1f5fa8;--ink:#1d2b3a;--mut:#5b6b7c;--ok:#18a34a;--no:#d33;--bg:#eef3f8}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:18px;line-height:1.55}
+header{background:var(--blue);color:#fff;padding:10px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+header h1{font-size:17px;margin:0;flex:1 1 200px}
+header button{border:0;border-radius:9px;padding:7px 11px;font-size:14px;font-weight:600;cursor:pointer;background:#ffffff25;color:#fff}
+#bar{height:7px;background:#cfdbe8}#bar i{display:block;height:100%;background:#e6a700;transition:.3s;width:0}
+.meta{display:flex;gap:10px;justify-content:space-between;max-width:860px;margin:8px auto 0;padding:0 14px;font-size:13px;color:var(--mut);flex-wrap:wrap}
+#sesi{font-weight:700;color:var(--blue)}
+.stage{max-width:860px;margin:8px auto;background:#fff;border-radius:16px;padding:18px 20px 22px;box-shadow:0 2px 8px rgba(0,0,0,.07);min-height:360px}
+.stage h2{margin:0 0 10px;color:var(--blue);font-size:24px;line-height:1.25}
+.content p{margin:8px 0}.content ul{padding-left:22px;margin:6px 0}.content li{margin:5px 0}
+.box{border-radius:12px;padding:10px 14px;margin:10px 0}
+.box.tip{background:#fff6d6;border:2px solid #e6c34a}.box.awas{background:#ffecec;border:2px solid #e08080}.box.info{background:#e8f1fb;border:2px solid #9fc0e6}
+.kak{display:flex;gap:10px;align-items:flex-start;margin-top:14px;background:#f2f7ee;border-radius:14px;padding:10px 12px;border:2px solid #b8d8a8}
+.kak-face{font-size:38px;line-height:1}.kak-say{font-size:16px}
+nav.foot{max-width:860px;margin:0 auto 30px;display:flex;justify-content:space-between;padding:0 14px;gap:10px}
+nav.foot button{font-size:18px;font-weight:700;border:0;border-radius:12px;padding:14px 22px;cursor:pointer}
+#prev{background:#d7e2ee;color:var(--ink)}#next{background:var(--ok);color:#fff;flex:1;max-width:340px}
+nav.foot button:disabled{opacity:.45;cursor:not-allowed}
+.q{font-size:20px;font-weight:700;margin:6px 0 12px}
+.opts{display:flex;flex-direction:column;gap:9px}
+.opt{font-size:17px;text-align:left;padding:12px 14px;border-radius:12px;border:2px solid #b8c6d4;background:#f7fafc;cursor:pointer;color:var(--ink)}
+.opt:hover:not(:disabled){border-color:var(--blue)}.opt.ok{background:#dff5e6;border-color:var(--ok)}.opt.no{background:#fde4e4;border-color:var(--no)}.opt.sel{border-color:var(--blue);background:#e3edf8}
+.fb{margin-top:12px;padding:0;font-size:16px}.fb.ok,.fb.no{padding:10px 14px;border-radius:12px}.fb.ok{background:#e6f7ec;border:2px solid #8fd1a5}.fb.no{background:#fff0f0;border:2px solid #eba4a4}
+.item-now{display:flex;flex-direction:column;align-items:center;gap:2px;margin:10px 0;padding:12px;border:3px dashed #b8c6d4;border-radius:14px;font-size:20px}
+.item-now small{color:var(--mut);font-size:13px}.big-emoji{font-size:54px}
+.bins{display:flex;gap:10px;flex-wrap:wrap}.bin{flex:1 1 150px;font-size:17px;font-weight:700;padding:16px 8px;border-radius:14px;border:0;cursor:pointer;color:#fff}
+.bin:nth-child(1){background:#1f5fa8}.bin:nth-child(2){background:#1b8a5a}.bin:nth-child(3){background:#c0561b}.bin:disabled{opacity:.4}
+.sorted{margin-top:10px}.chip{display:inline-block;margin:3px;padding:3px 9px;border-radius:20px;font-size:14px}.chip.ok{background:#dff5e6}.chip.no{background:#fde4e4}
+.urut-hasil{min-height:40px;margin:10px 0;padding:10px;background:#f3f7fb;border-radius:12px;font-size:16px}
+.step{display:inline-block;background:#dff5e6;border-radius:8px;padding:3px 8px;margin:2px}.arr{color:var(--mut);margin:0 2px}
+.cocok{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cocok>div{display:flex;flex-direction:column;gap:8px}
+.janji label{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border-radius:10px;background:#fff7f7;margin:6px 0;border:1px solid #f0c8c8;font-size:17px}
+.janji input{width:24px;height:24px;flex:none;margin-top:2px}
+label.isi{display:block;font-weight:600;margin:10px 0}textarea,.lk input,.lk select,#inNama{width:100%;font-size:17px;padding:8px;border-radius:9px;border:2px solid #b8c6d4;font-family:inherit}
+#inNama{max-width:320px;display:block;margin-top:6px}
+table.lk{border-collapse:collapse;width:100%;font-size:15px;margin-top:8px}table.lk td,table.lk th{border:1px solid #c8d3de;padding:4px}table.lk th{background:#e3edf8}
+.lk input,.lk select{font-size:15px;padding:5px;border-width:1px}
+.timer{font-size:64px;font-weight:800;text-align:center;color:var(--blue);margin:16px 0}
+.rapor{border:3px solid var(--blue);border-radius:14px;padding:12px 16px;margin:12px 0}.rapor h3{margin:0 0 6px;color:var(--blue)}.ttd{margin-top:18px}
+svg{max-width:100%;height:auto;display:block;margin:8px auto}
+.anim-wrap{background:#f3f7fb;border-radius:14px;padding:8px;margin:10px 0;text-align:center}
+.anim-wrap button{font-size:16px;padding:9px 16px;border-radius:10px;border:2px solid var(--blue);background:#fff;font-weight:700;cursor:pointer;margin:4px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spin{animation:spin 1s linear infinite;transform-box:fill-box;transform-origin:center}
+.spin-slow{animation:spin 2.2s linear infinite;transform-box:fill-box;transform-origin:center}
+.paused{animation-play-state:paused}
+.play-big{display:block;width:100%;font-size:18px;font-weight:800;padding:12px;border-radius:14px;border:0;background:linear-gradient(90deg,#ff9f1c,#ffbf46);color:#3b2500;cursor:pointer;margin-bottom:12px}
+.kartu{border:2px solid #c8d3de;border-radius:12px;padding:10px 12px;margin:10px 0;background:#fbfdff}.kq{margin-bottom:6px}.ka{background:#eafaf0;border-radius:8px;padding:8px;margin-top:6px}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1d2b3a;color:#fff;padding:10px 16px;border-radius:12px;opacity:0;transition:.3s;pointer-events:none;z-index:9}#toast.show{opacity:1}
+#cf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:8}#cf i{position:absolute;top:-10px;width:9px;height:14px;border-radius:2px;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
+#pend{display:none;max-width:860px;margin:10px auto 0;background:#fffbe8;border:2px solid #e6c34a;border-radius:14px;padding:10px 16px;font-size:15px}#pend.show{display:block}
+@media print{header,nav.foot,.meta,#bar,button{display:none!important}.stage{box-shadow:none}}
+@media (max-width:560px){body{font-size:17px}.stage{padding:14px}.stage h2{font-size:21px}.cocok{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+ <h1 id="judulHari">Kelas Teknisi Cilik</h1>
+ <button id="btnSay">🔊 Dengarkan</button>
+ <button id="btnPend">👪 Untuk Pendamping</button>
+ <button id="btnReset">↺ Ulang</button>
+</header>
+<div id="bar"><i></i></div>
+<div id="pend"><b>Catatan untuk Pendamping</b><div id="pendIsi"></div></div>
+<div class="meta"><span id="sesi"></span><span id="waktu"></span><span id="pos"></span></div>
+<main id="stage" class="stage"></main>
+<nav class="foot"><button id="prev">◀ Kembali</button><button id="next">Lanjut ▶</button></nav>
+<div id="toast"></div><div id="cf"></div>
+<script>window.HARI_DATA = {
+"hari": 29,
+"judul": "PROYEK AKHIR: Sistem Pengisian Tangki Air Otomatis",
+"lencana": "🏆 Insinyur Proyek Tangki Air",
+"pendamping": "<p>Bapak/Ibu <b>tidak perlu menjelaskan materi<\/b>. Semua penjelasan ada di layar, dan tombol <b>🔊 Dengarkan<\/b> bisa membacakannya.<\/p><ol><li>Temani anak di Sesi 1 dan 3, jawab kalau anak bertanya \"boleh tidak\".<\/li><li><b>Sesi 2 (praktik):<\/b> siapkan alat: Lab_PLC_HMI_Anak.html, Gelas/ember + pompa mini DC + sensor level buatan Hari 13 (opsional, model fisik), Karton untuk poster presentasi, Jurnal.<\/li><li>Di akhir, lihat laporan dan beri paraf. Nilai minimal untuk lanjut adalah 80.<\/li><\/ol><p>Jadwal: Sesi 1 materi (60 menit), istirahat 15 menit, Sesi 2 praktik (60 menit), istirahat 15 menit, Sesi 3 latihan, kuis, dan laporan (60 menit).<\/p>",
+"slides": [
+{
+"sesi": "SESI 1: Materi (60 menit)",
+"menit": 3,
+"judul": "Hari 29: PROYEK AKHIR: Sistem Pengisian Tangki Air Otomatis",
+"isi": "<p>Halo, {nama}! Selamat datang di Hari 29. 👋<\/p><p>Setelah belajar hari ini, kamu akan bisa:<\/p><ul><li>Menggabungkan semua ilmu: listrik, sensor, mekanik pompa, PLC, dan HMI.<\/li><li>Membuat tabel I/O, program ladder, dan layar HMI untuk 1 sistem.<\/li><li>Menyiapkan presentasi proyek.<\/li><\/ul>",
+"kak": "Hari ini kamu menjadi insinyur sungguhan: membuat sistem pengisian tangki otomatis!"
+},
+{
+"menit": 5,
+"judul": "Cerita Proyek",
+"isi": "<p>Sebuah sekolah punya tangki air di atap. Air dari tandon bawah dipompa naik. Kepala sekolah ingin pompa bekerja otomatis: hidup saat tangki hampir kosong dan mati saat penuh. Operator juga ingin bisa menjalankan pompa secara manual dan melihat semuanya di layar HMI. Kamu adalah insinyur yang ditugaskan!<\/p>",
+"kak": "Catat kata-kata penting di buku jurnalmu, ya."
+},
+{
+"menit": 5,
+"judul": "Tabel Input/Output",
+"isi": "<ul><li>I0.0 = Tombol START (manual)<\/li><li>I0.1 = Tombol STOP (manual)<\/li><li>I0.2 = Selektor AUTO (1 = auto, 0 = manual)<\/li><li>I0.3 = Sensor level RENDAH (1 = air di bawah batas rendah)<\/li><li>I0.4 = Sensor level TINGGI (1 = air sudah penuh)<\/li><li>I0.5 = Tombol EMERGENCY STOP<\/li><li>Q0.0 = Kontaktor POMPA<\/li><li>Q0.1 = Lampu hijau POMPA JALAN<\/li><li>Q0.2 = Lampu merah POMPA BERHENTI<\/li><li>Q0.3 = Buzzer ALARM<\/li><\/ul>",
+"kak": "Pelan-pelan saja. Kalau ada kata yang belum paham, baca sekali lagi."
+},
+{
+"menit": 5,
+"judul": "Aturan Kerja (Logika)",
+"isi": "<ul><li>MANUAL: START menghidupkan pompa (dengan pengunci), STOP mematikan. Tetapi pompa tetap mati jika tangki penuh (pengaman).<\/li><li>AUTO: pompa hidup jika level RENDAH, lalu terus hidup (pengunci) sampai level TINGGI.<\/li><li>E-STOP mematikan semuanya dan membunyikan buzzer.<\/li><li>Lampu hijau = pompa jalan, lampu merah = pompa berhenti.<\/li><\/ul><div class=\"anim-wrap\"><svg width=\"100%\"  viewBox=\"0 0 470 290\" style=\"max-width:705.0px\" preserveAspectRatio=\"xMinYMin meet\" viewBox=\"0 0 470 290\" xmlns=\"http://www.w3.org/2000/svg\" version=\"1.0\" fill-rule=\"evenodd\" xmlns:xlink=\"http://www.w3.org/1999/xlink\">\n\t<title>...<\/title>\n\t<desc>...<\/desc>\n\t<clipPath id=\"clip\">\n\t\t<rect x=\"0\" y=\"0\" width=\"470\" height=\"290\"/>\n\t<\/clipPath>\n\t<g id=\"group\" transform=\"scale(1,-1) translate(0,-290)\" style=\"clip-path: url(#clip)\">\n\t\t<g transform=\"\">\n\t\t\t<path d=\"M 10,5 L 10,285 Z\" style=\"stroke: rgb(9%,63%,29%); stroke-linecap: butt; stroke-width: 2.5;\"/>\n\t\t\t<path d=\"M 460,5 L 460,285 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 2.5;\"/>\n\t\t\t<path d=\"M 10,265 L 16,265 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 16,265 L 30,265 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 42,265 L 56,265 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 30,257 L 30,273 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 2;\"/>\n\t\t\t<path d=\"M 42,257 L 42,273 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 2;\"/>\n\t\t\t<text x=\"16.365478515625\" y=\"276\" style=\"font-family: DejaVu-Bold; font-size: 7px;fill: rgb(12%,37%,65%); stroke:none;\" transform=\"translate(0,552) scale(1,-1)\">I0.2 AUTO<\/text>\n\t\t\t<path d=\"M 62,265 L 68,265 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 68,265 L 82,265 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 94,265 L 108,265 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 82,257 L 82,273 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 2;\"/>\n\t\t\t<path d=\"M 94,257 L 94,273 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 2;\"/>\n\t\t\t<text x=\"62.720703125\" y=\"276\" style=\"font-family: DejaVu-Bold; font-size: 7px;fill: rgb(12%,37%,65%); stroke:none;\" transform=\"translate(0,552) scale(1,-1)\">I0.3 RENDAH<\/text>\n\t\t\t<path d=\"M 62,241 L 68,241 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 68,241 L 82,241 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 94,241 L 108,241 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 82,233 L 82,249 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 2;\"/>\n\t\t\t<path d=\"M 94,233 L 94,249 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 2;\"/>\n\t\t\t<text x=\"82.081787109375\" y=\"252\" style=\"font-family: DejaVu-Bold; font-size: 7px;fill: rgb(12%,37%,65%); stroke:none;\" transform=\"translate(0,504) scale(1,-1)\">M0<\/text>\n\t\t\t<path d=\"M 62,265 L 62,241 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 108,241 L 114,241 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 114,265 L 114,241 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 114,265 L 120,265 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 120,265 L 134,265 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 146,265 L 160,265 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 134,257 L 134,273 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 2;\"/>\n\t\t\t<path d=\"M 146,257 L 146,273 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 2;\"/>\n\t\t\t<text x=\"117.6123046875\" y=\"276\" style=\"font-family: DejaVu-Bold; font-size: 7px;fill: rgb(12%,37%,65%); stroke:none;\" transform=\"translate(0,552) scale(1,-1)\">I0.4 TINGGI<\/text>\n\t\t\t<path d=\"M 131,257 L 149,273 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.3;\"/>\n\t\t\t<path d=\"M 166,265 L 172,265 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 172,265 L 186,265 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 198,265 L 212,265 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 186,257 L 186,273 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 2;\"/>\n\t\t\t<path d=\"M 198,257 L 198,273 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 2;\"/>\n\t\t\t<text x=\"168.98681640625\" y=\"276\" style=\"font-family: DejaVu-Bold; font-size: 7px;fill: rgb(12%,37%,65%); stroke:none;\" transform=\"translate(0,552) scale(1,-1)\">I0.5 E-STOP<\/text>\n\t\t\t<path d=\"M 183,257 L 201,273 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.3;\"/>\n\t\t\t<path d=\"M 218,265 L 410,265 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 410,265 L 423,265 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 437,265 L 450,265 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<circle cx=\"430\" cy=\"265\" r=\"7\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(100%,100%,100%); fill-rule: evenodd;\"/>\n\t\t\t<text x=\"424.081787109375\" y=\"276\" style=\"font-family: DejaVu-Bold; font-size: 7px;fill: rgb(12%,37%,65%); stroke:none;\" transform=\"translate(0,552) scale(1,-1)\">M0<\/text>\n\t\t\t<path d=\"M 450,265 L 460,265 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 10,205 L 16,205 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 16,205 L 30,205 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 42,205 L 56,205 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 30,197 L 30,213 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 2;\"/>\n\t\t\t<path d=\"M 42,197 L 42,213 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 2;\"/>\n\t\t\t<text x=\"10.377197265625\" y=\"216\" style=\"font-family: DejaVu-Bold; font-size: 7px;fill: rgb(12%,37%,65%); stroke:none;\" transform=\"translate(0,432) scale(1,-1)\">I0.2 MANUAL<\/text>\n\t\t\t<path d=\"M 27,197 L 45,213 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.3;\"/>\n\t\t\t<path d=\"M 62,205 L 68,205 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 68,205 L 82,205 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 94,205 L 108,205 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 82,197 L 82,213 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 2;\"/>\n\t\t\t<path d=\"M 94,197 L 94,213 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 2;\"/>\n\t\t\t<text x=\"66.57958984375\" y=\"216\" style=\"font-family: DejaVu-Bold; font-size: 7px;fill: rgb(12%,37%,65%); stroke:none;\" transform=\"translate(0,432) scale(1,-1)\">I0.0 START<\/text>\n\t\t\t<path d=\"M 62,181 L 68,181 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 68,181 L 82,181 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 94,181 L 108,181 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 82,173 L 82,189 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 2;\"/>\n\t\t\t<path d=\"M 94,173 L 94,189 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 2;\"/>\n\t\t\t<text x=\"82.081787109375\" y=\"192\" style=\"font-family: DejaVu-Bold; font-size: 7px;fill: rgb(12%,37%,65%); stroke:none;\" transform=\"translate(0,384) scale(1,-1)\">M1<\/text>\n\t\t\t<path d=\"M 62,205 L 62,181 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 108,181 L 114,181 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 114,205 L 114,181 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 114,205 L 120,205 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 120,205 L 134,205 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 146,205 L 160,205 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 134,197 L 134,213 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 2;\"/>\n\t\t\t<path d=\"M 146,197 L 146,213 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 2;\"/>\n\t\t\t<text x=\"120.830322265625\" y=\"216\" style=\"font-family: DejaVu-Bold; font-size: 7px;fill: rgb(12%,37%,65%); stroke:none;\" transform=\"translate(0,432) scale(1,-1)\">I0.1 STOP<\/text>\n\t\t\t<path d=\"M 131,197 L 149,213 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.3;\"/>\n\t\t\t<path d=\"M 166,205 L 172,205 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 172,205 L 186,205 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 198,205 L 212,205 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 186,197 L 186,213 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 2;\"/>\n\t\t\t<path d=\"M 198,197 L 198,213 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 2;\"/>\n\t\t\t<text x=\"169.6123046875\" y=\"216\" style=\"font-family: DejaVu-Bold; font-size: 7px;fill: rgb(12%,37%,65%); stroke:none;\" transform=\"translate(0,432) scale(1,-1)\">I0.4 TINGGI<\/text>\n\t\t\t<path d=\"M 183,197 L 201,213 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.3;\"/>\n\t\t\t<path d=\"M 218,205 L 224,205 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 224,205 L 238,205 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 250,205 L 264,205 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 238,197 L 238,213 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 2;\"/>\n\t\t\t<path d=\"M 250,197 L 250,213 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 2;\"/>\n\t\t\t<text x=\"220.98681640625\" y=\"216\" style=\"font-family: DejaVu-Bold; font-size: 7px;fill: rgb(12%,37%,65%); stroke:none;\" transform=\"translate(0,432) scale(1,-1)\">I0.5 E-STOP<\/text>\n\t\t\t<path d=\"M 235,197 L 253,213 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.3;\"/>\n\t\t\t<path d=\"M 270,205 L 410,205 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 410,205 L 423,205 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 437,205 L 450,205 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<circle cx=\"430\" cy=\"205\" r=\"7\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(100%,100%,100%); fill-rule: evenodd;\"/>\n\t\t\t<text x=\"424.081787109375\" y=\"216\" style=\"font-family: DejaVu-Bold; font-size: 7px;fill: rgb(12%,37%,65%); stroke:none;\" transform=\"translate(0,432) scale(1,-1)\">M1<\/text>\n\t\t\t<path d=\"M 450,205 L 460,205 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 10,148 L 16,148 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 16,148 L 30,148 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 42,148 L 56,148 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 30,140 L 30,156 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 2;\"/>\n\t\t\t<path d=\"M 42,140 L 42,156 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 2;\"/>\n\t\t\t<text x=\"30.081787109375\" y=\"159\" style=\"font-family: DejaVu-Bold; font-size: 7px;fill: rgb(12%,37%,65%); stroke:none;\" transform=\"translate(0,318) scale(1,-1)\">M0<\/text>\n\t\t\t<path d=\"M 10,122 L 16,122 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 16,122 L 30,122 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 42,122 L 56,122 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 30,114 L 30,130 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 2;\"/>\n\t\t\t<path d=\"M 42,114 L 42,130 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 2;\"/>\n\t\t\t<text x=\"30.081787109375\" y=\"133\" style=\"font-family: DejaVu-Bold; font-size: 7px;fill: rgb(12%,37%,65%); stroke:none;\" transform=\"translate(0,266) scale(1,-1)\">M1<\/text>\n\t\t\t<path d=\"M 56,122 L 62,122 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 62,148 L 62,122 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 62,148 L 410,148 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 410,148 L 423,148 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 437,148 L 450,148 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<circle cx=\"430\" cy=\"148\" r=\"7\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(100%,100%,100%); fill-rule: evenodd;\"/>\n\t\t\t<text x=\"405.30859375\" y=\"159\" style=\"font-family: DejaVu-Bold; font-size: 7px;fill: rgb(12%,37%,65%); stroke:none;\" transform=\"translate(0,318) scale(1,-1)\">Q0.0 POMPA<\/text>\n\t\t\t<path d=\"M 450,148 L 460,148 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 10,92 L 16,92 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 16,92 L 30,92 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 42,92 L 56,92 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 30,84 L 30,100 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 2;\"/>\n\t\t\t<path d=\"M 42,84 L 42,100 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 2;\"/>\n\t\t\t<text x=\"26.824462890625\" y=\"103\" style=\"font-family: DejaVu-Bold; font-size: 7px;fill: rgb(12%,37%,65%); stroke:none;\" transform=\"translate(0,206) scale(1,-1)\">Q0.0<\/text>\n\t\t\t<path d=\"M 62,92 L 410,92 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 410,92 L 423,92 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 437,92 L 450,92 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<circle cx=\"430\" cy=\"92\" r=\"7\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(100%,100%,100%); fill-rule: evenodd;\"/>\n\t\t\t<text x=\"408.521484375\" y=\"103\" style=\"font-family: DejaVu-Bold; font-size: 7px;fill: rgb(12%,37%,65%); stroke:none;\" transform=\"translate(0,206) scale(1,-1)\">Q0.1 HIJAU<\/text>\n\t\t\t<path d=\"M 450,92 L 460,92 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 10,62 L 16,62 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 16,62 L 30,62 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 42,62 L 56,62 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 30,54 L 30,70 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 2;\"/>\n\t\t\t<path d=\"M 42,54 L 42,70 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 2;\"/>\n\t\t\t<text x=\"26.824462890625\" y=\"73\" style=\"font-family: DejaVu-Bold; font-size: 7px;fill: rgb(12%,37%,65%); stroke:none;\" transform=\"translate(0,146) scale(1,-1)\">Q0.0<\/text>\n\t\t\t<path d=\"M 27,54 L 45,70 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.3;\"/>\n\t\t\t<path d=\"M 62,62 L 410,62 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 410,62 L 423,62 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 437,62 L 450,62 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<circle cx=\"430\" cy=\"62\" r=\"7\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(100%,100%,100%); fill-rule: evenodd;\"/>\n\t\t\t<text x=\"405.399169921875\" y=\"73\" style=\"font-family: DejaVu-Bold; font-size: 7px;fill: rgb(12%,37%,65%); stroke:none;\" transform=\"translate(0,146) scale(1,-1)\">Q0.2 MERAH<\/text>\n\t\t\t<path d=\"M 450,62 L 460,62 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 10,32 L 16,32 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 16,32 L 30,32 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 42,32 L 56,32 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 30,24 L 30,40 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 2;\"/>\n\t\t\t<path d=\"M 42,24 L 42,40 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 2;\"/>\n\t\t\t<text x=\"12.98681640625\" y=\"43\" style=\"font-family: DejaVu-Bold; font-size: 7px;fill: rgb(12%,37%,65%); stroke:none;\" transform=\"translate(0,86) scale(1,-1)\">I0.5 E-STOP<\/text>\n\t\t\t<path d=\"M 62,32 L 410,32 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 410,32 L 423,32 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<path d=\"M 437,32 L 450,32 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t\t<circle cx=\"430\" cy=\"32\" r=\"7\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(100%,100%,100%); fill-rule: evenodd;\"/>\n\t\t\t<text x=\"403.9345703125\" y=\"43\" style=\"font-family: DejaVu-Bold; font-size: 7px;fill: rgb(12%,37%,65%); stroke:none;\" transform=\"translate(0,86) scale(1,-1)\">Q0.3 BUZZER<\/text>\n\t\t\t<path d=\"M 450,32 L 460,32 Z\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1.4;\"/>\n\t\t<\/g>\n\t<\/g>\n<\/svg>\n<\/div>",
+"kak": "Coba ceritakan isi halaman ini ke pendampingmu dengan kata-katamu sendiri."
+},
+{
+"menit": 5,
+"judul": "Layar HMI Proyek",
+"isi": "<p>Layar menampilkan tangki dengan level (%), pompa berwarna hijau saat jalan, tombol START/STOP, selektor AUTO/MANUAL, dan kotak alarm. Semua ini sudah tersedia di tab 'HMI Tangki' pada Lab PLC & HMI. Tugasmu: mengujinya, memahami program ladder di atas, dan menjelaskannya.<\/p>",
+"kak": "Teknisi hebat selalu bertanya 'kenapa?'. Kamu juga boleh!"
+},
+{
+"menit": 2,
+"type": "quiz",
+"q": "Pada proyek, sensor level RENDAH terhubung ke input ...",
+"opsi": [
+"I0.3",
+"Q0.0",
+"I0.0",
+"Q0.3"
+],
+"benar": 0,
+"jelas": "Lihat tabel I/O: I0.3 = level rendah."
+},
+{
+"menit": 2,
+"type": "quiz",
+"q": "Kontaktor POMPA terhubung ke output ...",
+"opsi": [
+"Q0.0",
+"I0.4",
+"Q0.2",
+"I0.5"
+],
+"benar": 0,
+"jelas": "Q0.0 = kontaktor pompa."
+},
+{
+"type": "urut",
+"judul": "Siklus tangki otomatis (AUTO)",
+"isi": "<p>Ketuk langkah-langkah sesuai urutan yang benar.<\/p>",
+"langkah": [
+"Air turun, sensor RENDAH = 1",
+"PLC menyalakan pompa (Q0.0)",
+"Pengunci menahan pompa tetap jalan",
+"Air naik ke atas",
+"Sensor TINGGI = 1",
+"PLC mematikan pompa"
+],
+"jelas": "Inilah otomatisasi sungguhan yang dipakai di gedung dan pabrik. Kamu sudah menjadi insinyur!",
+"menit": 5
+},
+{
+"menit": 15,
+"type": "istirahat",
+"judul": "Istirahat 15 menit ☕",
+"isi": "<p>Kerja bagus, {nama}! Sesi 1 selesai.<\/p><ul><li>Minum air putih.<\/li><li>Berdiri dan regangkan badan.<\/li><li>Istirahatkan mata dari layar.<\/li><\/ul><p>Tekan tombol untuk menghitung mundur, lalu tekan <b>Lanjut<\/b>.<\/p>"
+},
+{
+"sesi": "SESI 2: Praktik (60 menit)",
+"menit": 5,
+"judul": "Praktik: Membangun, Menguji, dan Presentasi",
+"isi": "<p><b>Siapkan alat dan bahan bersama orang dewasa:<\/b><\/p><ul><li>Lab_PLC_HMI_Anak.html<\/li><li>Gelas/ember + pompa mini DC + sensor level buatan Hari 13 (opsional, model fisik)<\/li><li>Karton untuk poster presentasi<\/li><li>Jurnal<\/li><\/ul>",
+"kak": "Kumpulkan semua alat dulu sebelum mulai, supaya tidak bolak-balik."
+},
+{
+"menit": 35,
+"type": "janji",
+"judul": "Langkah kerja: Membangun, Menguji, dan Presentasi",
+"isi": "<p>Kerjakan satu per satu. Centang setiap langkah setelah selesai. Kalau ragu, tanya pendampingmu.<\/p>",
+"butir": [
+"Salin tabel I/O dan gambar ladder ke poster.",
+"Uji di simulator, isi lembar uji: (1) Manual START, (2) Manual STOP, (3) Manual saat tangki penuh, (4) Auto dari kosong sampai penuh, (5) E-STOP.",
+"Tulis hasil setiap uji: BERHASIL / TIDAK. Jika tidak, cari penyebabnya.",
+"Opsional: buat model fisik dengan pompa mini DC, 2 gelas, dan sensor level air garam.",
+"Siapkan presentasi 5 menit: masalah, solusi, tabel I/O, ladder, HMI, hasil uji."
+]
+},
+{
+"menit": 10,
+"type": "isian",
+"judul": "Catat hasil praktikmu",
+"minimal": 2,
+"isi": "<p>Tulis hasil pengamatanmu. Salin juga ke buku jurnal.<\/p>",
+"kolom": [
+"Apa yang terjadi saat praktik?",
+"Apa yang paling menarik atau mengejutkan?",
+"Apakah ada yang gagal? Bagaimana kamu memperbaikinya?"
+]
+},
+{
+"menit": 15,
+"type": "istirahat",
+"judul": "Istirahat 15 menit 🍎",
+"isi": "<p>Rapikan meja kerja dulu. Papan latih dimatikan orang dewasa. Lalu istirahat 15 menit.<\/p>"
+},
+{
+"sesi": "SESI 3: Latihan, Kuis & Laporan (60 menit)",
+"menit": 15,
+"type": "kartu",
+"judul": "Kartu latihan 🃏",
+"isi": "<p>Jawab setiap pertanyaan dengan suara keras atau di jurnal dulu, baru ketuk <b>Lihat jawaban<\/b> untuk mencocokkan.<\/p>",
+"kartu": [
+[
+"Pada proyek ini, sensor level TINGGI berfungsi untuk apa?",
+"Mematikan pompa saat tangki penuh."
+],
+[
+"Mengapa pompa di mode AUTO perlu pengunci?",
+"Agar pompa tetap hidup setelah level rendah tidak aktif lagi, sampai level tinggi tercapai."
+],
+[
+"Apa yang terjadi jika E-STOP ditekan?",
+"Pompa mati dan buzzer alarm berbunyi."
+],
+[
+"Output apa yang menyalakan pompa?",
+"Q0.0 (kontaktor pompa)."
+],
+[
+"Apa guna HMI pada proyek ini?",
+"Menampilkan level, status pompa, alarm, dan menerima perintah START/STOP/AUTO."
+]
+]
+},
+{
+"menit": 2,
+"judul": "Kuis akhir Hari 29 🏁",
+"isi": "<p>Ada 6 soal. Nilai minimal untuk lanjut ke hari berikutnya adalah 80. Kalau salah, baca penjelasannya.<\/p>",
+"kak": "Santai saja, ini untuk melihat apa yang sudah kamu pahami."
+},
+{
+"menit": 2,
+"type": "quiz",
+"hitung": true,
+"q": "1. Mode AUTO: pompa hidup saat level ... dan mati saat level ...",
+"opsi": [
+"RENDAH, TINGGI",
+"TINGGI, RENDAH",
+"TINGGI, TINGGI",
+"tidak pernah"
+],
+"benar": 0,
+"jelas": "Pompa mengisi dari rendah sampai penuh, dengan pengunci."
+},
+{
+"menit": 2,
+"type": "quiz",
+"hitung": true,
+"q": "2. Mode MANUAL: pompa tetap mati walau START ditekan jika ...",
+"opsi": [
+"tangki sudah penuh",
+"lampu hijau menyala",
+"siang hari",
+"selektor AUTO"
+],
+"benar": 0,
+"jelas": "Pengaman supaya tangki tidak meluap."
+},
+{
+"menit": 2,
+"type": "quiz",
+"hitung": true,
+"q": "3. Saat E-STOP ditekan, yang terjadi adalah ...",
+"opsi": [
+"semua mati dan buzzer berbunyi",
+"pompa makin cepat",
+"tidak ada",
+"lampu hijau menyala"
+],
+"benar": 0,
+"jelas": "E-STOP mematikan semuanya dan memberi alarm."
+},
+{
+"menit": 2,
+"type": "quiz",
+"hitung": true,
+"q": "4. Lampu merah Q0.2 menyala saat ...",
+"opsi": [
+"pompa berhenti",
+"pompa jalan",
+"tangki kosong saja",
+"tidak pernah"
+],
+"benar": 0,
+"jelas": "Hijau = jalan, merah = berhenti."
+},
+{
+"menit": 2,
+"type": "quiz",
+"hitung": true,
+"q": "5. Pengunci di mode AUTO dibutuhkan karena ...",
+"opsi": [
+"setelah air naik sedikit, sensor RENDAH jadi 0, tapi pompa harus tetap jalan sampai penuh",
+"supaya lebih mahal",
+"tidak dibutuhkan",
+"untuk lampu"
+],
+"benar": 0,
+"jelas": "Tanpa pengunci, pompa akan hidup-mati terus di sekitar level rendah."
+},
+{
+"menit": 2,
+"type": "quiz",
+"hitung": true,
+"q": "6. Saat presentasi proyek, yang paling penting dijelaskan adalah ...",
+"opsi": [
+"cara kerja dan keselamatannya",
+"warna kabel saja",
+"harga PLC",
+"merk laptop"
+],
+"benar": 0,
+"jelas": "Insinyur harus bisa menjelaskan cara kerja dan pengaman sistemnya."
+},
+{
+"menit": 5,
+"judul": "Buka Lab PLC & HMI 💻",
+"isi": "<p>Latihan hari ini memakai simulator. Buka <a href=\"lab-plc-hmi/\" target=\"_blank\"><b>Lab PLC &amp; HMI<\/b><\/a> di tab baru, lalu kerjakan sesuai langkah praktik.<\/p>"
+},
+{
+"menit": 10,
+"type": "isian",
+"judul": "Tantangan dan refleksi",
+"minimal": 2,
+"isi": "<p><b>Tantangan:<\/b> Tambahkan timer: pompa baru boleh hidup 3 detik setelah level rendah terdeteksi (menghindari pompa hidup-mati berkali-kali karena air beriak).<\/p>",
+"kolom": [
+"Jawaban atau hasil tantanganku:",
+"Hari ini aku belajar ...",
+"Yang masih membingungkan ..."
+]
+},
+{
+"menit": 5,
+"type": "skor",
+"judul": "Hari 29 selesai! 🎉",
+"isi": "<p>Luar biasa, {nama}! Kamu sudah menyelesaikan Hari 29: PROYEK AKHIR: Sistem Pengisian Tangki Air Otomatis.<\/p><p><b>Besok (Hari 30):<\/b> UJIAN AKHIR, Presentasi dan Wisuda Teknisi Cilik. Alat yang perlu disiapkan: Semua alat praktik yang sudah dipakai, Lab_PLC_HMI_Anak.html, Lembar penilaian (di bagian Ujian Akhir).<\/p><p><a class=\"opt\" href=\"hari-30.html\">Buka Hari 30 besok ▶<\/a> &nbsp; <a href=\"index.html\">Daftar semua hari<\/a><\/p><p>Tunjukkan laporan di bawah ini kepada pendampingmu untuk diparaf.<\/p>"
+}
+]
+};
+</script>
+<script>window.AUDIO={};</script>
+<script>// Mesin kelas interaktif - dipakai ulang untuk semua hari
+(function(){
+const D = window.HARI_DATA;
+const KEY = 'kelasTeknisiCilik_h' + D.hari;
+let S = JSON.parse(localStorage.getItem(KEY) || '{}');
+S.i = S.i || 0; S.ans = S.ans || {}; S.inp = S.inp || {}; S.nama = S.nama || localStorage.getItem('kelasTeknisiCilik_nama') || '';
+const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+const $ = s => document.querySelector(s);
+const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const slides = D.slides;
+const mh = location.hash.match(/s=(\d+)/); if (mh) S.i = Math.min(+mh[1], slides.length - 1);
+
+function perm(seed, n){ let a = [...Array(n).keys()], x = (seed * 9301 + 49297 + D.hari * 233) % 233280; for (let k = n - 1; k > 0; k--){ x = (x * 9301 + 49297) % 233280; const j = Math.floor(x / 233280 * (k + 1)); [a[k], a[j]] = [a[j], a[k]]; } return a; }
+function nm(t){ return t.replace(/\{nama\}/g, esc(S.nama || 'Teknisi Cilik')); }
+
+// ---------- suara ----------
+let voice = null;
+function pickVoice(){ const v = speechSynthesis.getVoices().filter(x => /^id/i.test(x.lang)); voice = v.find(x => /natural|online|gadis/i.test(x.name)) || v.find(x => /google/i.test(x.name)) || v[0] || null; }
+const AUD = window.AUDIO || {}; let player = null;
+function stopAll(){ if (player){ player.pause(); player = null; } if ('speechSynthesis' in window) speechSynthesis.cancel(); $('#btnSay').textContent = '🔊 Dengarkan'; }
+if ('speechSynthesis' in window){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function speak(){
+  if (AUD[S.i]){ if (player){ stopAll(); return; } player = new Audio(AUD[S.i]); player.onended = stopAll; player.play(); $('#btnSay').textContent = '⏹ Berhenti'; return; }
+  if (!('speechSynthesis' in window)) { alertBox('Perangkat ini belum bisa membacakan. Baca sendiri ya!'); return; }
+  if (speechSynthesis.speaking){ speechSynthesis.cancel(); $('#btnSay').textContent = '🔊 Dengarkan'; return; }
+  const el = $('#stage'); const t = [...el.querySelectorAll('.say, h2, p, li, .q, .opt, .box')].map(x => x.innerText).join('. ');
+  const u = new SpeechSynthesisUtterance(t); u.lang = 'id-ID'; if (voice) u.voice = voice; u.rate = 0.92;
+  u.onend = () => $('#btnSay').textContent = '🔊 Dengarkan';
+  $('#btnSay').textContent = '⏹ Berhenti'; speechSynthesis.speak(u);
+}
+function alertBox(t){ const b = $('#toast'); b.textContent = t; b.classList.add('show'); setTimeout(() => b.classList.remove('show'), 2600); }
+
+// ---------- render ----------
+function sesiOf(i){ let s = ''; for (let k = 0; k <= i; k++) if (slides[k].sesi) s = slides[k].sesi; return s; }
+function render(){
+  stopAll();
+  const sl = slides[S.i]; const st = $('#stage'); st.innerHTML = ''; st.className = 'stage ' + (sl.type || 'teach');
+  $('#bar i').style.width = (100 * (S.i + 1) / slides.length) + '%';
+  $('#pos').textContent = 'Langkah ' + (S.i + 1) + ' dari ' + slides.length;
+  $('#sesi').textContent = sesiOf(S.i); $('#waktu').textContent = sl.menit ? '± ' + sl.menit + ' menit' : '';
+  $('#prev').disabled = S.i === 0;
+  let h = '';
+  if (sl.judul) h += '<h2>' + nm(sl.judul) + '</h2>';
+  const f = TYPES[sl.type || 'teach']; h += f.html(sl);
+  if (AUD[S.i]) h = '<button class="play-big" id="playBig">🎧 Dengarkan Kak Volta bercerita</button>' + h;
+  st.innerHTML = h; if (f.init) f.init(sl, st);
+  if (AUD[S.i]) $('#playBig').onclick = speak;
+  gate(sl);
+  window.scrollTo(0, 0); save();
+}
+function gate(sl){ // tombol lanjut dikunci sampai aktivitas selesai
+  const need = TYPES[sl.type || 'teach'].done; const ok = !need || need(sl);
+  $('#next').disabled = !ok; $('#next').textContent = S.i === slides.length - 1 ? 'Selesai ✔' : (ok ? 'Lanjut ▶' : 'Selesaikan dulu ya');
+}
+window.__gate = () => gate(slides[S.i]);
+
+const TYPES = {
+ teach: { html: sl => '<div class="content">' + nm(sl.isi) + '</div>' + (sl.kak ? kak(sl.kak) : '') },
+ nama: {
+  html: sl => '<div class="content">' + nm(sl.isi) + '<p><label>Siapa namamu? <input id="inNama" maxlength="30" value="' + esc(S.nama) + '" placeholder="tulis namamu"></label></p></div>' + (sl.kak ? kak(sl.kak) : ''),
+  init: () => { $('#inNama').oninput = e => { S.nama = e.target.value.trim(); localStorage.setItem('kelasTeknisiCilik_nama', S.nama); save(); window.__gate(); }; },
+  done: () => S.nama.length > 0 },
+ quiz: {
+  html: sl => '<div class="q">' + nm(sl.q) + '</div><div class="opts">' + perm(S.i, sl.opsi.length).map((k, pos) => '<button class="opt" data-k="' + k + '" data-l="' + 'ABCD'[pos] + '">' + 'ABCD'[pos] + '. ' + sl.opsi[k] + '</button>').join('') + '</div><div class="fb" id="fb"></div>',
+  init: (sl, st) => {
+   const prev = S.ans[S.i];
+   const show = (k, first) => {
+    let hl = ''; st.querySelectorAll('.opt').forEach(b => { const j = +b.dataset.k; b.disabled = true; if (j === sl.benar){ b.classList.add('ok'); hl = b.dataset.l; } else if (j === k) b.classList.add('no'); });
+    const fb = $('#fb'); const benar = k === sl.benar;
+    fb.className = 'fb ' + (benar ? 'ok' : 'no');
+    fb.innerHTML = (benar ? '<b>🎉 Benar sekali!</b> ' : '<b>Belum tepat, tidak apa-apa.</b> Jawaban yang benar: <b>' + hl + '</b>. ') + nm(sl.jelas);
+    if (first && benar) confetti();
+   };
+   if (prev !== undefined) show(prev, false);
+   st.querySelectorAll('.opt').forEach(b => b.onclick = () => { const k = +b.dataset.k; if (S.ans[S.i] === undefined){ S.ans[S.i] = k; save(); } show(k, true); window.__gate(); });
+  },
+  done: sl => S.ans[S.i] !== undefined },
+ sort: {
+  html: sl => '<div class="content">' + nm(sl.isi || '') + '</div><div class="item-now" id="itemNow"></div><div class="bins">' + sl.kotak.map((b, k) => '<button class="bin" data-k="' + k + '">' + b + '</button>').join('') + '</div><div class="fb" id="fb"></div><div class="sorted" id="sorted"></div>',
+  init: (sl, st) => {
+   S.inp[S.i] = S.inp[S.i] || { n: 0, skor: 0, log: [] }; const r = S.inp[S.i];
+   const draw = () => {
+    const it = sl.benda[r.n];
+    $('#itemNow').innerHTML = it ? '<span class="big-emoji">' + it[0] + '</span><b>' + it[1] + '</b><small>Benda ' + (r.n + 1) + ' dari ' + sl.benda.length + '</small>' : '<b>Selesai! Skor kamu ' + r.skor + ' dari ' + sl.benda.length + '</b>';
+    $('#sorted').innerHTML = r.log.map(x => '<span class="chip ' + (x[2] ? 'ok' : 'no') + '">' + x[0] + ' ' + x[1] + '</span>').join('');
+    st.querySelectorAll('.bin').forEach(b => b.disabled = !it);
+   };
+   st.querySelectorAll('.bin').forEach(b => b.onclick = () => {
+    const it = sl.benda[r.n]; if (!it) return; const k = +b.dataset.k; const ok = k === it[2];
+    if (ok) r.skor++; r.log.push([it[0], it[1], ok]);
+    const fb = $('#fb'); fb.className = 'fb ' + (ok ? 'ok' : 'no');
+    fb.innerHTML = (ok ? '<b>Tepat!</b> ' : '<b>Hampir!</b> ' + it[1] + ' masuk <b>' + sl.kotak[it[2]] + '</b>. ') + it[3];
+    r.n++; save(); draw(); window.__gate(); if (r.n === sl.benda.length && r.skor >= sl.benda.length - 2) confetti();
+   });
+   draw();
+  },
+  done: sl => S.inp[S.i] && S.inp[S.i].n >= sl.benda.length },
+ urut: {
+  html: sl => '<div class="content">' + nm(sl.isi || '') + '</div><div class="urut-hasil" id="uh"></div><div class="opts" id="uo"></div><div class="fb" id="fb"></div>',
+  init: (sl, st) => {
+   S.inp[S.i] = S.inp[S.i] || { pilih: [], acak: sl.langkah.map((_, k) => k).sort(() => Math.random() - 0.5) }; const r = S.inp[S.i];
+   const draw = () => {
+    $('#uh').innerHTML = r.pilih.map((k, j) => '<span class="step">' + (j + 1) + '. ' + sl.langkah[k] + '</span>').join('<span class="arr">➜</span>') || '<i>Ketuk langkah pertama...</i>';
+    $('#uo').innerHTML = r.acak.filter(k => !r.pilih.includes(k)).map(k => '<button class="opt" data-k="' + k + '">' + sl.langkah[k] + '</button>').join('');
+    $('#uo').querySelectorAll('.opt').forEach(b => b.onclick = () => {
+     const k = +b.dataset.k; if (k === r.pilih.length){ r.pilih.push(k); $('#fb').className = 'fb ok'; $('#fb').innerHTML = r.pilih.length === sl.langkah.length ? '<b>Urutan benar semua!</b> ' + nm(sl.jelas) : 'Benar, lanjutkan!'; if (r.pilih.length === sl.langkah.length) confetti(); }
+     else { $('#fb').className = 'fb no'; $('#fb').innerHTML = r.pilih.length ? 'Hmm, bukan itu. Pikirkan: setelah "' + sl.langkah[r.pilih.length - 1] + '", apa yang terjadi berikutnya?' : 'Hmm, itu bukan langkah pertama. Apa yang paling awal terjadi?'; }
+     save(); draw(); window.__gate(); });
+   }; draw();
+  },
+  done: sl => S.inp[S.i] && S.inp[S.i].pilih.length === sl.langkah.length },
+ cocok: {
+  html: sl => '<div class="content">' + nm(sl.isi || '') + '</div><div class="cocok"><div id="ck"></div><div id="cn"></div></div><div class="fb" id="fb"></div>',
+  init: (sl, st) => {
+   S.inp[S.i] = S.inp[S.i] || { done: [], acak: sl.pasang.map((_, k) => k).sort(() => Math.random() - 0.5) }; const r = S.inp[S.i]; let sel = null;
+   const draw = () => {
+    $('#ck').innerHTML = sl.pasang.map((p, k) => '<button class="opt ' + (r.done.includes(k) ? 'ok' : '') + '" data-k="' + k + '" ' + (r.done.includes(k) ? 'disabled' : '') + '>' + p[0] + '</button>').join('');
+    $('#cn').innerHTML = r.acak.map(k => '<button class="opt ' + (r.done.includes(k) ? 'ok' : '') + '" data-r="' + k + '" ' + (r.done.includes(k) ? 'disabled' : '') + '>' + sl.pasang[k][1] + '</button>').join('');
+    $('#ck').querySelectorAll('.opt').forEach(b => b.onclick = () => { sel = +b.dataset.k; $('#ck').querySelectorAll('.opt').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); });
+    $('#cn').querySelectorAll('.opt').forEach(b => b.onclick = () => {
+     if (sel === null){ $('#fb').className = 'fb no'; $('#fb').textContent = 'Pilih dulu yang di kolom kiri.'; return; }
+     if (+b.dataset.r === sel){ r.done.push(sel); $('#fb').className = 'fb ok'; $('#fb').innerHTML = '<b>Cocok!</b> ' + sl.pasang[sel][2]; sel = null; if (r.done.length === sl.pasang.length) confetti(); }
+     else { $('#fb').className = 'fb no'; $('#fb').textContent = 'Belum cocok, coba lagi.'; }
+     save(); draw(); window.__gate(); });
+   }; draw();
+  },
+  done: sl => S.inp[S.i] && S.inp[S.i].done.length === sl.pasang.length },
+ janji: {
+  html: sl => '<div class="content">' + nm(sl.isi) + '</div><div class="janji">' + sl.butir.map((b, k) => '<label><input type="checkbox" data-k="' + k + '"> ' + b + '</label>').join('') + '</div>',
+  init: (sl, st) => { S.inp[S.i] = S.inp[S.i] || []; const r = S.inp[S.i];
+   st.querySelectorAll('input').forEach(c => { c.checked = r.includes(+c.dataset.k); c.onchange = () => { const k = +c.dataset.k; if (c.checked){ if (!r.includes(k)) r.push(k); } else r.splice(r.indexOf(k), 1); save(); window.__gate(); if (r.length === sl.butir.length) confetti(); }; }); },
+  done: sl => (S.inp[S.i] || []).length === sl.butir.length },
+ isian: {
+  html: sl => '<div class="content">' + nm(sl.isi || '') + '</div>' + sl.kolom.map((c, k) => '<label class="isi">' + c + '<textarea data-k="' + k + '" rows="2"></textarea></label>').join(''),
+  init: (sl, st) => { S.inp[S.i] = S.inp[S.i] || {}; const r = S.inp[S.i];
+   st.querySelectorAll('textarea').forEach(t => { t.value = r[t.dataset.k] || ''; t.oninput = () => { r[t.dataset.k] = t.value; save(); window.__gate(); }; }); },
+  done: sl => { const r = S.inp[S.i] || {}; return Object.values(r).filter(v => v.trim().length > 1).length >= (sl.minimal || sl.kolom.length); } },
+ tabel: {
+  html: sl => '<div class="content">' + nm(sl.isi || '') + '</div><table class="lk"><tr><th>No</th><th>Nama benda</th><th>Ruangan</th><th>Jenis</th></tr>' +
+   Array.from({ length: sl.baris }, (_, k) => '<tr><td>' + (k + 1) + '</td><td><input data-k="' + k + '" data-f="n"></td><td><input data-k="' + k + '" data-f="r"></td><td><select data-k="' + k + '" data-f="j"><option value="">pilih</option><option>Elektrikal</option><option>Mekanikal</option><option>Gabungan</option></select></td></tr>').join('') + '</table>',
+  init: (sl, st) => { S.inp[S.i] = S.inp[S.i] || {}; const r = S.inp[S.i];
+   st.querySelectorAll('input,select').forEach(t => { const id = t.dataset.k + t.dataset.f; t.value = r[id] || ''; t.oninput = t.onchange = () => { r[id] = t.value; save(); window.__gate(); }; }); },
+  done: sl => { const r = S.inp[S.i] || {}; let n = 0; for (let k = 0; k < sl.baris; k++) if ((r[k + 'n'] || '').trim() && r[k + 'j']) n++; return n >= sl.minimal; } },
+ kartu: {
+  html: sl => '<div class="content">' + nm(sl.isi || '') + '</div>' + sl.kartu.map((c, k) => '<div class="kartu"><div class="kq"><b>' + (k + 1) + '.</b> ' + c[0] + '</div><button class="opt kb" data-k="' + k + '">👀 Lihat jawaban</button><div class="ka" id="ka' + k + '" hidden>✅ ' + c[1] + '</div></div>').join(''),
+  init: (sl, st) => { S.inp[S.i] = S.inp[S.i] || []; const r = S.inp[S.i];
+   const show = k => { const a = document.getElementById('ka' + k); a.hidden = false; st.querySelector('.kb[data-k="' + k + '"]').hidden = true; };
+   r.forEach(show);
+   st.querySelectorAll('.kb').forEach(b => b.onclick = () => { const k = +b.dataset.k; if (!r.includes(k)) r.push(k); show(k); save(); window.__gate(); if (r.length === sl.kartu.length) confetti(); }); },
+  done: sl => (S.inp[S.i] || []).length === sl.kartu.length },
+ istirahat: {
+  html: sl => '<div class="content">' + nm(sl.isi) + '</div><div class="timer" id="tm">15:00</div><button class="opt" id="tmGo">▶ Mulai hitung mundur</button>',
+  init: () => { let t = 900, iv = null; $('#tmGo').onclick = () => { if (iv) return; iv = setInterval(() => { t--; $('#tm').textContent = String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); if (t <= 0){ clearInterval(iv); $('#tm').textContent = 'Waktunya belajar lagi!'; } }, 1000); }; } },
+ skor: {
+  html: sl => {
+   const qs = slides.map((x, k) => [x, k]).filter(([x]) => x.type === 'quiz' && x.hitung);
+   const b = qs.filter(([x, k]) => S.ans[k] === x.benar).length;
+   const nilai = qs.length ? Math.round(100 * b / qs.length) : 0;
+   const sortS = slides.map((x, k) => [x, k]).filter(([x]) => x.type === 'sort').map(([x, k]) => ((S.inp[k] || {}).skor || 0) + ' / ' + x.benda.length).join(', ');
+   const lk = slides.map((x, k) => [x, k]).filter(([x]) => x.type === 'tabel').map(([x, k]) => { const r = S.inp[k] || {}; let rows = ''; for (let j = 0; j < x.baris; j++) if (r[j + 'n']) rows += '<tr><td>' + esc(r[j + 'n']) + '</td><td>' + esc(r[j + 'r'] || '') + '</td><td>' + esc(r[j + 'j'] || '') + '</td></tr>'; return rows; }).join('');
+   const refl = slides.map((x, k) => [x, k]).filter(([x]) => x.type === 'isian').map(([x, k]) => x.kolom.map((c, j) => '<p><b>' + c + '</b><br>' + esc((S.inp[k] || {})[j] || '-') + '</p>').join('')).join('');
+   return '<div class="content">' + nm(sl.isi) + '</div><div class="rapor"><h3>Laporan Hari ' + D.hari + ': ' + esc(S.nama) + '</h3><p>Kuis akhir: <b>' + b + ' benar dari ' + qs.length + ' (nilai ' + nilai + ')</b></p>' + (sortS ? '<p>Permainan memilah benda: <b>' + sortS + '</b></p>' : '') +
+    (lk ? '<p><b>Hasil detektif:</b></p><table class="lk"><tr><th>Benda</th><th>Ruangan</th><th>Jenis</th></tr>' + lk + '</table>' : '') + refl +
+    '<p>' + (nilai >= 80 ? '🏅 <b>Lulus Hari ' + D.hari + '!</b> Lencana: ' + D.lencana : '📘 Nilai di bawah 80: ulangi langkah kuis yang salah besok pagi sebelum lanjut ke hari berikutnya.') + '</p><p class="ttd">Paraf pendamping: ____________ &nbsp; Tanggal: ____________</p></div><button class="opt" onclick="window.print()">🖨 Cetak / simpan laporan</button>';
+  },
+  init: () => { confetti(); } },
+};
+function kak(t){ return '<div class="kak"><div class="kak-face">🤖</div><div class="kak-say say">' + nm(t) + '</div></div>'; }
+
+// ---------- confetti ----------
+function confetti(){ const c = $('#cf'); for (let k = 0; k < 40; k++){ const s = document.createElement('i'); s.style.left = Math.random() * 100 + '%'; s.style.background = ['#1f5fa8', '#18a34a', '#e6a700', '#d33', '#6a3fb5'][k % 5]; s.style.animationDelay = Math.random() * 0.4 + 's'; c.appendChild(s); setTimeout(() => s.remove(), 1800); } }
+
+// ---------- nav ----------
+$('#next').onclick = () => { if (S.i < slides.length - 1){ S.i++; render(); } else { alertBox('Hebat! Hari ' + D.hari + ' selesai.'); } };
+$('#prev').onclick = () => { if (S.i > 0){ S.i--; render(); } };
+$('#btnSay').onclick = speak;
+$('#btnReset').onclick = () => { if (confirm('Ulang pelajaran Hari ' + D.hari + ' dari awal? Jawaban akan dihapus.')){ localStorage.removeItem(KEY); S = { i: 0, ans: {}, inp: {}, nama: S.nama }; render(); } };
+$('#btnPend').onclick = () => $('#pend').classList.toggle('show');
+document.title = 'Hari ' + D.hari + ': ' + D.judul;
+$('#judulHari').textContent = 'Hari ' + D.hari + ': ' + D.judul;
+$('#pendIsi').innerHTML = D.pendamping;
+render();
+})();
+</script>
+</body>
+</html>

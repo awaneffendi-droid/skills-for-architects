@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab PLC &amp; HMI Teknisi Cilik</title>
+<style>
+:root{--bg:#eef3f8;--card:#fff;--ink:#1d2b3a;--mut:#5b6b7c;--blue:#1f5fa8;--on:#18a34a;--off:#9aa6b2;--red:#d33;--yel:#e6a700;--line:#2b3b4b}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--blue);color:#fff;padding:14px 18px}
+header h1{margin:0;font-size:20px}
+header p{margin:4px 0 0;font-size:13px;opacity:.9}
+nav{display:flex;gap:6px;padding:10px 14px;flex-wrap:wrap}
+nav button{border:0;padding:10px 14px;border-radius:10px;background:#d7e2ee;font-size:15px;cursor:pointer;font-weight:600;color:var(--ink)}
+nav button.act{background:var(--blue);color:#fff}
+main{padding:0 14px 30px;max-width:1100px;margin:auto}
+.tab{display:none}.tab.act{display:block}
+.card{background:var(--card);border-radius:14px;padding:16px;margin:10px 0;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+h2{margin:0 0 8px;font-size:18px;color:var(--blue)}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
+.col{flex:1 1 300px}
+.btn{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:92px;height:70px;border-radius:12px;border:3px solid #7a8794;background:#e9eef3;font-weight:700;font-size:15px;cursor:pointer;user-select:none;touch-action:none;margin:4px}
+.btn small{font-weight:500;font-size:11px;color:var(--mut)}
+.btn.pressed{background:#c9f2d6;border-color:var(--on)}
+.btn.g{border-color:#138a3e}.btn.r{border-color:#b22}
+.lamp{display:inline-flex;flex-direction:column;align-items:center;margin:6px 10px;font-size:12px;font-weight:600}
+.lamp i{width:46px;height:46px;border-radius:50%;background:#cfd6dd;border:3px solid #8893a0;display:block;margin-bottom:4px;transition:.15s}
+.lamp.on i{background:radial-gradient(circle at 35% 35%,#c8ffd8,#18a34a);border-color:#0d7a35;box-shadow:0 0 16px #18a34a}
+.lamp.red.on i{background:radial-gradient(circle at 35% 35%,#ffd0d0,#d33);border-color:#a11;box-shadow:0 0 16px #d33}
+.lamp.yel.on i{background:radial-gradient(circle at 35% 35%,#fff2b8,#e6a700);border-color:#a87a00;box-shadow:0 0 16px #e6a700}
+select,input[type=number]{font-size:15px;padding:6px 8px;border-radius:8px;border:1px solid #b8c4d0}
+.hint{font-size:14px;color:var(--mut);line-height:1.5}
+table.tt{border-collapse:collapse;font-size:14px}
+table.tt td,table.tt th{border:1px solid #c5d0db;padding:4px 10px;text-align:center}
+svg text{font-family:inherit}
+.big{font-size:30px;font-weight:800}
+.io{font-family:Consolas,monospace;font-size:13px}
+.io span{display:inline-block;padding:2px 7px;margin:2px;border-radius:6px;background:#dde4ea}
+.io span.on{background:var(--on);color:#fff}
+.alarm{background:#fff1f1;border:1px solid #f2b8b8;border-radius:8px;padding:8px;min-height:40px;font-size:14px;color:#a11}
+.hmi{background:#263238;border-radius:16px;padding:12px;color:#eceff1}
+.hmi h3{margin:0 0 6px;font-size:16px;letter-spacing:1px}
+.hmi .btn{background:#37474f;color:#fff;border-color:#607d8b}
+.hmi .btn small{color:#cfd8dc}
+.hmi .btn.pressed{background:#2e7d32}
+.sel{display:inline-flex;border-radius:10px;overflow:hidden;border:2px solid #607d8b;margin:4px}
+.sel button{border:0;padding:12px 16px;font-weight:700;background:#37474f;color:#cfd8dc;font-size:14px;cursor:pointer}
+.sel button.act{background:#1f5fa8;color:#fff}
+.estop{width:96px;height:96px;font-size:12px!important;border-radius:50%;border:6px solid #e6a700;background:radial-gradient(circle at 40% 35%,#ff7676,#c00);color:#fff;font-weight:800;cursor:pointer;font-size:13px}
+.estop.act{box-shadow:0 0 0 6px #ff000055;filter:brightness(.8)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Lab PLC &amp; HMI Teknisi Cilik</h1>
+  <p>Simulator latihan untuk Modul Belajar Elektrikal-Mekanikal 30 Hari (Hari 26 sampai 29). Bisa dipakai tanpa internet.</p>
+</header>
+<nav>
+  <button class="act" data-t="t1">1. Latihan Ladder</button>
+  <button data-t="t2">2. Rakit Sendiri</button>
+  <button data-t="t3">3. Timer &amp; Counter</button>
+  <button data-t="t4">4. HMI Tangki (Proyek Akhir)</button>
+</nav>
+<main>
+
+<!-- TAB 1 -->
+<section id="t1" class="tab act">
+ <div class="card">
+  <h2>Pilih Latihan</h2>
+  <select id="lat">
+   <option value="0">Latihan 1: Lampu langsung (kontak NO)</option>
+   <option value="1">Latihan 2: Logika AND (seri)</option>
+   <option value="2">Latihan 3: Logika OR (paralel)</option>
+   <option value="3">Latihan 4: Logika NOT (kontak NC)</option>
+   <option value="4">Latihan 5: Start-Stop dengan pengunci</option>
+   <option value="5">Latihan 6: Start-Stop + lampu merah berhenti</option>
+  </select>
+  <p class="hint" id="latHint"></p>
+ </div>
+ <div class="row">
+  <div class="col card">
+   <h2>Diagram Ladder</h2>
+   <svg id="lad1" width="100%" viewBox="0 0 520 260"></svg>
+   <p class="hint">Warna hijau = kontak tersambung / coil menyala. Listrik "mengalir" dari rel kiri ke rel kanan.</p>
+  </div>
+  <div class="col card">
+   <h2>Panel Tombol (Input)</h2>
+   <div id="in1"></div>
+   <h2 style="margin-top:12px">Lampu (Output)</h2>
+   <div id="out1"></div>
+   <h2 style="margin-top:12px">Tabel Kebenaran</h2>
+   <div id="tt1"></div>
+  </div>
+ </div>
+</section>
+
+<!-- TAB 2 -->
+<section id="t2" class="tab">
+ <div class="card">
+  <h2>Rakit Program Sendiri</h2>
+  <p class="hint">Pilih jenis kontak untuk tombol A (I0.0) dan B (I0.1), pilih cara menyambung (seri = AND, paralel = OR), lalu coba tombolnya. Centang "Pengunci" untuk membuat kontak Q0.0 paralel dengan A.</p>
+  <div class="row">
+   <label>Kontak A: <select id="bA"><option value="no">NO --| |--</option><option value="nc">NC --|/|--</option></select></label>
+   <label>Sambungan: <select id="bM"><option value="S">Seri (AND)</option><option value="P">Paralel (OR)</option><option value="A">A saja</option></select></label>
+   <label>Kontak B: <select id="bB"><option value="no">NO --| |--</option><option value="nc">NC --|/|--</option></select></label>
+   <label><input type="checkbox" id="bL"> Pengunci (Q0.0 paralel A)</label>
+  </div>
+ </div>
+ <div class="row">
+  <div class="col card"><h2>Diagram Ladder</h2><svg id="lad2" width="100%" viewBox="0 0 520 260"></svg></div>
+  <div class="col card"><h2>Input</h2><div id="in2"></div><h2>Output</h2><div id="out2"></div></div>
+ </div>
+</section>
+
+<!-- TAB 3 -->
+<section id="t3" class="tab">
+ <div class="row">
+  <div class="col card">
+   <h2>Timer TON (Tunda Nyala)</h2>
+   <p class="hint">Tekan dan TAHAN tombol I0.0. Setelah waktu preset tercapai, lampu Q0.0 menyala. Lepas tombol: timer kembali ke nol.</p>
+   <svg id="ladT" width="100%" viewBox="0 0 520 120"></svg>
+   <label>Preset: <input type="number" id="tPre" value="5" min="1" max="60"> detik</label>
+   <div><span class="btn g" id="tBtn">I0.0<small>tahan</small></span>
+   <span class="lamp" id="tLamp"><i></i>Q0.0</span></div>
+   <div>Waktu berjalan: <span class="big" id="tAcc">0,0</span> detik</div>
+  </div>
+  <div class="col card">
+   <h2>Counter CTU (Hitung Naik)</h2>
+   <p class="hint">Klik "Sensor Botol" setiap ada 1 botol lewat. Jika hitungan mencapai preset, lampu "Kardus Penuh" menyala dan konveyor berhenti.</p>
+   <svg id="ladC" width="100%" viewBox="0 0 520 120"></svg>
+   <label>Preset: <input type="number" id="cPre" value="12" min="1" max="99"> botol</label>
+   <div><span class="btn g" id="cBtn">I0.2<small>Sensor Botol</small></span>
+   <span class="btn r" id="cRst">I0.3<small>Reset</small></span>
+   <span class="lamp yel" id="cLamp"><i></i>Q0.1 Kardus Penuh</span>
+   <span class="lamp" id="cConv"><i></i>Q0.0 Konveyor</span></div>
+   <div>Jumlah botol: <span class="big" id="cAcc">0</span></div>
+   <svg id="bottles" width="100%" viewBox="0 0 520 60"></svg>
+  </div>
+ </div>
+ <div class="card">
+  <h2>Bonus: Lampu Lalu Lintas Otomatis (3 Timer)</h2>
+  <p class="hint">Merah 6 detik, hijau 5 detik, kuning 2 detik, berulang. Di PLC ini dibuat dengan 3 timer TON yang saling menyambung.</p>
+  <span class="btn g" id="llBtn">RUN<small>mulai/berhenti</small></span>
+  <span class="lamp red" id="llR"><i></i>Merah</span><span class="lamp yel" id="llY"><i></i>Kuning</span><span class="lamp" id="llG"><i></i>Hijau</span>
+  <span class="hint" id="llT"></span>
+ </div>
+</section>
+
+<!-- TAB 4 -->
+<section id="t4" class="tab">
+ <div class="row">
+  <div class="col hmi" style="flex:2 1 520px">
+   <h3>POMPA TANGKI SEKOLAH &nbsp;|&nbsp; LAYAR UTAMA</h3>
+   <svg id="plant" width="100%" viewBox="0 0 560 330"></svg>
+   <div class="row" style="align-items:center">
+    <div class="sel"><button id="mMan" class="act">MANUAL</button><button id="mAut">AUTO</button></div>
+    <span class="btn g" id="hStart">START<small>I0.0</small></span>
+    <span class="btn r" id="hStop">STOP<small>I0.1</small></span>
+    <button class="estop" id="hE">E-STOP</button>
+   </div>
+   <div style="margin-top:8px">Keran pemakaian air: <input type="range" id="tap" min="0" max="100" value="30" style="width:220px;vertical-align:middle"> <span id="tapV">30%</span></div>
+  </div>
+  <div class="col card">
+   <h2>Status I/O PLC</h2>
+   <div class="io" id="ioList"></div>
+   <h2 style="margin-top:10px">Alarm</h2>
+   <div class="alarm" id="alm">Tidak ada alarm</div>
+   <h2 style="margin-top:10px">Lembar Uji</h2>
+   <ol class="hint" style="padding-left:18px;margin:0">
+    <li>MANUAL: tekan START, pompa jalan?</li>
+    <li>MANUAL: tekan STOP, pompa berhenti?</li>
+    <li>MANUAL: tangki penuh, START tidak bisa?</li>
+    <li>AUTO: kosongkan tangki, pompa hidup sendiri dan mati saat penuh?</li>
+    <li>E-STOP: pompa mati dan alarm berbunyi?</li>
+   </ol>
+  </div>
+ </div>
+ <div class="card">
+  <h2>Program Ladder Proyek (hidup, ikut berwarna)</h2>
+  <svg id="ladP" width="100%" viewBox="0 0 760 430"></svg>
+  <p class="hint">M0 = memori pompa mode AUTO, M1 = memori pompa mode MANUAL. I0.2 = selektor AUTO, I0.3 = level RENDAH (di bawah 20%), I0.4 = level TINGGI (90% ke atas), I0.5 = E-STOP.</p>
+ </div>
+</section>
+</main>
+
+<script>
+// ---------- util tab ----------
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.remove('act'));
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('act'));
+  b.classList.add('act');document.getElementById(b.dataset.t).classList.add('act');});
+
+const NS='http://www.w3.org/2000/svg';
+function el(p,tag,a,txt){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(txt!==undefined)e.textContent=txt;p.appendChild(e);return e;}
+
+// ---------- ladder engine ----------
+// node: {c:'I0.0',nc:bool,label} | {S:[...]} | {P:[...]} ; rung {x:node, coil:'Q0.0', label}
+const W=90; // width of one contact
+function size(n){ if(n.c) return {w:1,h:1};
+  if(n.S){let w=0,h=1;n.S.forEach(k=>{const s=size(k);w+=s.w;h=Math.max(h,s.h)});return {w,h};}
+  let w=1,h=0;n.P.forEach(k=>{const s=size(k);w=Math.max(w,s.w);h+=s.h});return {w,h};}
+function val(n,st){ if(n.c){const v=!!st[n.c];return n.nc?!v:v;}
+  if(n.S) return n.S.every(k=>val(k,st)); return n.P.some(k=>val(k,st)); }
+function drawNode(g,n,x,y,wU,st,RH){ // draws from x to x+wU*W at row y
+  const s=size(n);
+  if(n.c){const on=val(n,st),col=on?'#18a34a':'#2b3b4b',xm=x+W/2;
+    el(g,'line',{x1:x,y1:y,x2:xm-12,y2:y,stroke:col,'stroke-width':3});
+    el(g,'line',{x1:xm+12,y1:y,x2:x+wU*W,y2:y,stroke:col,'stroke-width':3});
+    el(g,'line',{x1:xm-12,y1:y-16,x2:xm-12,y2:y+16,stroke:col,'stroke-width':4});
+    el(g,'line',{x1:xm+12,y1:y-16,x2:xm+12,y2:y+16,stroke:col,'stroke-width':4});
+    if(n.nc) el(g,'line',{x1:xm-16,y1:y+16,x2:xm+16,y2:y-16,stroke:col,'stroke-width':3});
+    if(on) el(g,'rect',{x:xm-10,y:y-14,width:20,height:28,fill:'#18a34a33'});
+    el(g,'text',{x:xm,y:y-22,'text-anchor':'middle','font-size':13,'font-weight':700,fill:'#1f5fa8'},n.c);
+    if(n.label) el(g,'text',{x:xm,y:y+30,'text-anchor':'middle','font-size':11,fill:'#5b6b7c'},n.label);
+    return;}
+  if(n.S){let cx=x;n.S.forEach((k,i)=>{const sk=size(k);const ww=(i==n.S.length-1)?wU-(cx-x)/W:sk.w;drawNode(g,k,cx,y,ww,st,RH);cx+=ww*W;});return;}
+  // parallel
+  let cy=y;const x2=x+wU*W;
+  n.P.forEach((k,i)=>{const sk=size(k);drawNode(g,k,x,cy,wU,st,RH);
+    if(i>0){el(g,'line',{x1:x,y1:y,x2:x,y2:cy,stroke:'#2b3b4b','stroke-width':3});el(g,'line',{x1:x2,y1:y,x2:x2,y2:cy,stroke:'#2b3b4b','stroke-width':3});}
+    cy+=sk.h*RH;});
+}
+function drawLadder(svg,rungs,st,opt){opt=opt||{};svg.innerHTML='';const RH=opt.rh||86,L=30,R=opt.R||490;let y=50;
+  const totalH=rungs.reduce((a,r)=>a+size(r.x).h*RH+20,20);
+  el(svg,'line',{x1:L,y1:10,x2:L,y2:totalH,stroke:'#18a34a','stroke-width':5});
+  el(svg,'line',{x1:R,y1:10,x2:R,y2:totalH,stroke:'#2b3b4b','stroke-width':5});
+  rungs.forEach(r=>{const s=size(r.x);const on=val(r.x,st);
+    drawNode(svg,r.x,L,y,s.w,st,RH);const xe=L+s.w*W;
+    const col=on?'#18a34a':'#2b3b4b';
+    el(svg,'line',{x1:xe,y1:y,x2:R-60,y2:y,stroke:col,'stroke-width':3});
+    el(svg,'circle',{cx:R-42,cy:y,r:17,fill:on?'#18a34a':'#fff',stroke:col,'stroke-width':3});
+    el(svg,'text',{x:R-42,y:y+5,'text-anchor':'middle','font-size':12,'font-weight':700,fill:on?'#fff':'#2b3b4b'},'( )');
+    el(svg,'line',{x1:R-25,y1:y,x2:R,y2:y,stroke:'#2b3b4b','stroke-width':3});
+    el(svg,'text',{x:R-42,y:y-24,'text-anchor':'middle','font-size':13,'font-weight':700,fill:'#1f5fa8'},r.coil);
+    if(r.label) el(svg,'text',{x:R-42,y:y+34,'text-anchor':'middle','font-size':11,fill:'#5b6b7c'},r.label);
+    y+=s.h*RH+20;});
+  svg.setAttribute('viewBox','0 0 '+(R+10)+' '+(totalH+10));
+}
+// scan: evaluate rungs top to bottom, coils write to st
+function scan(rungs,st){rungs.forEach(r=>{st[r.coil]=val(r.x,st);});}
+
+function mkBtn(parent,name,label,cls,st,onch){const b=document.createElement('span');b.className='btn '+(cls||'');b.innerHTML=name+'<small>'+label+'</small>';
+  const dn=e=>{e.preventDefault();st[name]=true;b.classList.add('pressed');onch();};
+  const up=e=>{if(!st[name])return;st[name]=false;b.classList.remove('pressed');onch();};
+  b.addEventListener('pointerdown',dn);b.addEventListener('pointerup',up);b.addEventListener('pointerleave',up);b.addEventListener('pointercancel',up);
+  parent.appendChild(b);return b;}
+function mkLamp(parent,name,label,cls){const d=document.createElement('span');d.className='lamp '+(cls||'');d.innerHTML='<i></i>'+name+(label?' '+label:'');parent.appendChild(d);return d;}
+
+// ---------- TAB 1 ----------
+const C=(c,nc,label)=>({c,nc:!!nc,label});
+const LAT=[
+ {hint:'Tekan tombol I0.0. Lampu Q0.0 menyala selama tombol ditekan. Kontak NO tersambung saat input = 1.',
+  ins:[['I0.0','tombol']],outs:[['Q0.0','Lampu']],rungs:[{x:{S:[C('I0.0',0,'tombol')]},coil:'Q0.0',label:'lampu'}],tt:['I0.0']},
+ {hint:'AND: lampu menyala hanya jika I0.0 DAN I0.1 ditekan bersamaan. Pakai 2 jari!',
+  ins:[['I0.0','tombol A'],['I0.1','tombol B']],outs:[['Q0.0','Lampu']],rungs:[{x:{S:[C('I0.0',0,'A'),C('I0.1',0,'B')]},coil:'Q0.0',label:'lampu'}],tt:['I0.0','I0.1']},
+ {hint:'OR: lampu menyala jika I0.0 ATAU I0.1 (atau keduanya) ditekan.',
+  ins:[['I0.0','tombol A'],['I0.1','tombol B']],outs:[['Q0.0','Lampu']],rungs:[{x:{P:[C('I0.0',0,'A'),C('I0.1',0,'B')]},coil:'Q0.0',label:'lampu'}],tt:['I0.0','I0.1']},
+ {hint:'NOT: lampu menyala saat tombol TIDAK ditekan. Tekan tombol, lampu padam. Seperti lampu kulkas!',
+  ins:[['I0.0','pintu']],outs:[['Q0.0','Lampu']],rungs:[{x:{S:[C('I0.0',1,'pintu')]},coil:'Q0.0',label:'lampu'}],tt:['I0.0']},
+ {hint:'Tekan START sebentar lalu lepas: motor tetap jalan karena kontak Q0.0 mengunci. Tekan STOP untuk mematikan.',
+  ins:[['I0.0','START','g'],['I0.1','STOP','r']],outs:[['Q0.0','Motor']],rungs:[{x:{S:[{P:[C('I0.0',0,'START'),C('Q0.0',0,'pengunci')]},C('I0.1',1,'STOP')]},coil:'Q0.0',label:'motor'}]},
+ {hint:'Sama dengan Latihan 5, ditambah rung ke-2: lampu merah Q0.2 menyala saat motor TIDAK jalan (kontak NC dari Q0.0).',
+  ins:[['I0.0','START','g'],['I0.1','STOP','r']],outs:[['Q0.0','Motor'],['Q0.2','Lampu merah','red']],rungs:[{x:{S:[{P:[C('I0.0',0,'START'),C('Q0.0',0,'pengunci')]},C('I0.1',1,'STOP')]},coil:'Q0.0',label:'motor'},{x:{S:[C('Q0.0',1,'motor jalan?')]},coil:'Q0.2',label:'lampu merah'}]},
+];
+let st1={},cur=LAT[0],lamps1={};
+function ref1(){scan(cur.rungs,st1);drawLadder(document.getElementById('lad1'),cur.rungs,st1);
+  for(const k in lamps1) lamps1[k].classList.toggle('on',!!st1[k]);}
+function load1(i){cur=LAT[i];st1={};lamps1={};document.getElementById('latHint').textContent=cur.hint;
+  const a=document.getElementById('in1'),b=document.getElementById('out1'),t=document.getElementById('tt1');a.innerHTML='';b.innerHTML='';t.innerHTML='';
+  cur.ins.forEach(x=>mkBtn(a,x[0],x[1],x[2],st1,ref1));cur.outs.forEach(x=>lamps1[x[0]]=mkLamp(b,x[0],x[1],x[2]));
+  if(cur.tt){let h='<table class="tt"><tr>'+cur.tt.map(x=>'<th>'+x+'</th>').join('')+'<th>Q0.0</th></tr>';
+    const n=cur.tt.length;for(let m=0;m<(1<<n);m++){const s={};cur.tt.forEach((x,j)=>s[x]=!!(m>>(n-1-j)&1));scan(cur.rungs,s);
+      h+='<tr>'+cur.tt.map(x=>'<td>'+(s[x]?1:0)+'</td>').join('')+'<td><b>'+(s['Q0.0']?1:0)+'</b></td></tr>';}
+    t.innerHTML=h+'</table>';} else t.innerHTML='<p class="hint">Rangkaian pengunci punya "ingatan", jadi hasilnya tergantung urutan tombol ditekan.</p>';
+  ref1();}
+document.getElementById('lat').onchange=e=>load1(+e.target.value);load1(0);
+
+// ---------- TAB 2 ----------
+let st2={},l2={};
+function rung2(){const A=C('I0.0',bA.value=='nc','A'),B=C('I0.1',bB.value=='nc','B');
+  let a=bL.checked?{P:[A,C('Q0.0',0,'pengunci')]}:A;let x;
+  if(bM.value=='S')x={S:[a,B]};else if(bM.value=='P')x={P:[{S:[a]},B]};else x={S:[a]};
+  return [{x,coil:'Q0.0',label:'lampu'}];}
+function ref2(){const r=rung2();scan(r,st2);drawLadder(document.getElementById('lad2'),r,st2);l2.q.classList.toggle('on',!!st2['Q0.0']);}
+['bA','bM','bB','bL'].forEach(id=>document.getElementById(id).onchange=()=>{st2['Q0.0']=false;ref2();});
+mkBtn(document.getElementById('in2'),'I0.0','tombol A','',st2,ref2);mkBtn(document.getElementById('in2'),'I0.1','tombol B','',st2,ref2);
+l2.q=mkLamp(document.getElementById('out2'),'Q0.0','Lampu');ref2();
+
+// ---------- TAB 3 ----------
+const stT={},stC={};let tAcc=0,cAcc=0,cPrev=false;
+const tLamp=document.getElementById('tLamp'),cLamp=document.getElementById('cLamp'),cConv=document.getElementById('cConv');
+(function(){const b=document.getElementById('tBtn');const dn=e=>{e.preventDefault();stT.in=true;b.classList.add('pressed')};const up=()=>{stT.in=false;b.classList.remove('pressed')};
+ b.addEventListener('pointerdown',dn);['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,up));
+ const c=document.getElementById('cBtn');c.addEventListener('pointerdown',e=>{e.preventDefault();stC.in=true;c.classList.add('pressed')});['pointerup','pointerleave','pointercancel'].forEach(ev=>c.addEventListener(ev,()=>{stC.in=false;c.classList.remove('pressed')}));
+ const r=document.getElementById('cRst');r.addEventListener('pointerdown',e=>{e.preventDefault();stC.rst=true;r.classList.add('pressed')});['pointerup','pointerleave','pointercancel'].forEach(ev=>r.addEventListener(ev,()=>{stC.rst=false;r.classList.remove('pressed')}));})();
+function drawBox(svg,inName,inLbl,on,box,boxTxt,outName,outOn){svg.innerHTML='';
+  el(svg,'line',{x1:20,y1:5,x2:20,y2:115,stroke:'#18a34a','stroke-width':5});el(svg,'line',{x1:500,y1:5,x2:500,y2:115,stroke:'#2b3b4b','stroke-width':5});
+  const col=on?'#18a34a':'#2b3b4b';el(svg,'line',{x1:20,y1:60,x2:80,y2:60,stroke:col,'stroke-width':3});
+  el(svg,'line',{x1:80,y1:44,x2:80,y2:76,stroke:col,'stroke-width':4});el(svg,'line',{x1:104,y1:44,x2:104,y2:76,stroke:col,'stroke-width':4});
+  el(svg,'text',{x:92,y:36,'text-anchor':'middle','font-size':13,'font-weight':700,fill:'#1f5fa8'},inName);el(svg,'text',{x:92,y:94,'text-anchor':'middle','font-size':11,fill:'#5b6b7c'},inLbl);
+  el(svg,'line',{x1:104,y1:60,x2:180,y2:60,stroke:col,'stroke-width':3});
+  el(svg,'rect',{x:180,y:22,width:150,height:76,rx:8,fill:'#f3f7fb',stroke:'#1f5fa8','stroke-width':3});
+  el(svg,'text',{x:255,y:46,'text-anchor':'middle','font-size':15,'font-weight':800,fill:'#1f5fa8'},box);el(svg,'text',{x:255,y:72,'text-anchor':'middle','font-size':13,fill:'#2b3b4b'},boxTxt);
+  const c2=outOn?'#18a34a':'#2b3b4b';el(svg,'line',{x1:330,y1:60,x2:440,y2:60,stroke:c2,'stroke-width':3});
+  el(svg,'circle',{cx:458,cy:60,r:17,fill:outOn?'#18a34a':'#fff',stroke:c2,'stroke-width':3});el(svg,'text',{x:458,y:65,'text-anchor':'middle','font-size':12,'font-weight':700,fill:outOn?'#fff':'#2b3b4b'},'( )');
+  el(svg,'line',{x1:475,y1:60,x2:500,y2:60,stroke:'#2b3b4b','stroke-width':3});el(svg,'text',{x:458,y:34,'text-anchor':'middle','font-size':13,'font-weight':700,fill:'#1f5fa8'},outName);}
+let ll={run:false,t:0};
+document.getElementById('llBtn').onclick=()=>{ll.run=!ll.run;ll.t=0;};
+function tick3(dt){const pre=Math.max(1,+document.getElementById('tPre').value||5);
+  if(stT.in){tAcc=Math.min(pre,tAcc+dt);}else tAcc=0;const tq=stT.in&&tAcc>=pre;
+  tLamp.classList.toggle('on',tq);document.getElementById('tAcc').textContent=tAcc.toFixed(1).replace('.',',');
+  drawBox(document.getElementById('ladT'),'I0.0','tombol',!!stT.in,'TON  %TM0','PT='+pre+' s  ET='+tAcc.toFixed(1).replace('.',','),'Q0.0',tq);
+  const cp=Math.max(1,+document.getElementById('cPre').value||12);
+  if(stC.in&&!cPrev&&cAcc<999)cAcc++;cPrev=!!stC.in;if(stC.rst)cAcc=0;const cq=cAcc>=cp;
+  cLamp.classList.toggle('on',cq);cConv.classList.toggle('on',!cq);document.getElementById('cAcc').textContent=cAcc;
+  drawBox(document.getElementById('ladC'),'I0.2','sensor botol',!!stC.in,'CTU  %C0','PV='+cp+'  CV='+cAcc,'Q0.1',cq);
+  const bs=document.getElementById('bottles');bs.innerHTML='';for(let i=0;i<cp&&i<24;i++){const f=i<cAcc;el(bs,'rect',{x:6+i*21,y:14,width:14,height:38,rx:4,fill:f?'#3aa0e8':'#e3e9ef',stroke:'#7a8794'});el(bs,'rect',{x:10+i*21,y:6,width:6,height:9,fill:f?'#1f5fa8':'#cfd6dd'});}
+  // traffic light
+  if(ll.run){ll.t=(ll.t+dt)%13;}const p=ll.t;const r=ll.run&&p<6,g=ll.run&&p>=6&&p<11,y=ll.run&&p>=11;
+  document.getElementById('llR').classList.toggle('on',r);document.getElementById('llG').classList.toggle('on',g);document.getElementById('llY').classList.toggle('on',y);
+  document.getElementById('llT').textContent=ll.run?('t = '+p.toFixed(1).replace('.',',')+' s  ('+(r?'TM1 merah':g?'TM2 hijau':'TM3 kuning')+')'):'';}
+
+// ---------- TAB 4 : proyek tangki ----------
+const P={level:15,auto:false,estop:false,M0:false,M1:false,start:false,stop:false,buzz:0};
+const hs=document.getElementById('hStart'),hp=document.getElementById('hStop');
+[[hs,'start'],[hp,'stop']].forEach(([b,k])=>{b.addEventListener('pointerdown',e=>{e.preventDefault();P[k]=true;b.classList.add('pressed')});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>{P[k]=false;b.classList.remove('pressed')}));});
+document.getElementById('mMan').onclick=()=>{P.auto=false;mMan.classList.add('act');mAut.classList.remove('act');};
+document.getElementById('mAut').onclick=()=>{P.auto=true;mAut.classList.add('act');mMan.classList.remove('act');};
+const hE=document.getElementById('hE');hE.onclick=()=>{P.estop=!P.estop;hE.classList.toggle('act',P.estop);hE.textContent=P.estop?'AKTIF (klik = lepas)':'E-STOP';};
+const tap=document.getElementById('tap');tap.oninput=()=>document.getElementById('tapV').textContent=tap.value+'%';
+const RP=[
+ {x:{S:[C('I0.2',0,'AUTO'),{P:[C('I0.3',0,'level RENDAH'),C('M0',0,'pengunci')]},C('I0.4',1,'level TINGGI'),C('I0.5',1,'E-STOP')]},coil:'M0',label:'pompa auto'},
+ {x:{S:[C('I0.2',1,'MANUAL'),{P:[C('I0.0',0,'START'),C('M1',0,'pengunci')]},C('I0.1',1,'STOP'),C('I0.4',1,'level TINGGI'),C('I0.5',1,'E-STOP')]},coil:'M1',label:'pompa manual'},
+ {x:{P:[C('M0',0,'auto'),C('M1',0,'manual')]},coil:'Q0.0',label:'POMPA'},
+ {x:{S:[C('Q0.0',0,'pompa')]},coil:'Q0.1',label:'lampu hijau'},
+ {x:{S:[C('Q0.0',1,'pompa')]},coil:'Q0.2',label:'lampu merah'},
+ {x:{S:[C('I0.5',0,'E-STOP')]},coil:'Q0.3',label:'buzzer'},
+];
+function drawPlant(st){const s=document.getElementById('plant');s.innerHTML='';const lv=P.level;
+  // ground tank
+  el(s,'rect',{x:20,y:230,width:150,height:80,rx:6,fill:'#37474f',stroke:'#90a4ae','stroke-width':2});
+  el(s,'rect',{x:23,y:250,width:144,height:57,fill:'#4fc3f7',opacity:.8});el(s,'text',{x:95,y:224,'text-anchor':'middle','font-size':13,fill:'#cfd8dc'},'TANDON BAWAH');
+  // pump
+  const on=st['Q0.0'];el(s,'line',{x1:140,y1:280,x2:220,y2:280,stroke:on?'#4fc3f7':'#78909c','stroke-width':10});
+  const pg=el(s,'g',{});el(pg,'circle',{cx:250,cy:280,r:30,fill:on?'#2e7d32':'#b71c1c',stroke:'#eceff1','stroke-width':3});
+  const im=el(pg,'g',{transform:'rotate('+(on?(Date.now()/4)%360:0)+' 250 280)'});for(let i=0;i<4;i++)el(im,'line',{x1:250,y1:280,x2:250+22*Math.cos(i*Math.PI/2),y2:280+22*Math.sin(i*Math.PI/2),stroke:'#fff','stroke-width':4});
+  el(s,'text',{x:250,y:326,'text-anchor':'middle','font-size':13,fill:'#eceff1','font-weight':700},on?'POMPA JALAN':'POMPA BERHENTI');
+  // pipe up
+  const pc=on?'#4fc3f7':'#78909c';el(s,'polyline',{points:'280,280 330,280 330,40 400,40 400,60',fill:'none',stroke:pc,'stroke-width':10});
+  // roof tank
+  el(s,'rect',{x:360,y:60,width:130,height:200,rx:8,fill:'#263238',stroke:'#cfd8dc','stroke-width':3});
+  const h=196*lv/100;el(s,'rect',{x:362,y:258-h,width:126,height:h,fill:'#29b6f6'});
+  // level lines
+  [[90,'TINGGI'],[20,'RENDAH']].forEach(([p,t])=>{const yy=258-196*p/100;el(s,'line',{x1:350,y1:yy,x2:500,y2:yy,stroke:'#ffca28','stroke-width':2,'stroke-dasharray':'6 4'});el(s,'text',{x:505,y:yy+4,'font-size':11,fill:'#ffca28'},t);});
+  el(s,'text',{x:425,y:160,'text-anchor':'middle','font-size':30,'font-weight':800,fill:'#fff'},Math.round(lv)+'%');
+  el(s,'text',{x:425,y:280,'text-anchor':'middle','font-size':13,fill:'#cfd8dc'},'TANGKI ATAP');
+  // tap outlet
+  el(s,'polyline',{points:'490,240 540,240 540,270',fill:'none',stroke:+tap.value>0&&lv>0?'#4fc3f7':'#78909c','stroke-width':8});
+  if(+tap.value>0&&lv>0)for(let i=0;i<3;i++)el(s,'circle',{cx:540,cy:282+((Date.now()/8+i*15)%40),r:3,fill:'#4fc3f7'});
+  el(s,'text',{x:540,y:330,'text-anchor':'middle','font-size':11,fill:'#cfd8dc'},'KERAN');
+  // lamps
+  [[40,'Q0.1','#43a047','JALAN'],[90,'Q0.2','#e53935','BERHENTI'],[140,'Q0.3','#ffb300','ALARM']].forEach(([x,k,c,t])=>{const o=st[k]&&(k!='Q0.3'||Math.floor(Date.now()/300)%2);
+    el(s,'circle',{cx:x,cy:40,r:16,fill:o?c:'#455a64',stroke:'#cfd8dc','stroke-width':2});el(s,'text',{x:x,y:72,'text-anchor':'middle','font-size':10,fill:'#cfd8dc'},t);});
+  el(s,'text',{x:20,y:110,'font-size':13,fill:'#cfd8dc'},'MODE: '+(P.auto?'AUTO':'MANUAL'));
+}
+function tick4(dt){const st={};
+  st['I0.0']=P.start;st['I0.1']=P.stop;st['I0.2']=P.auto;st['I0.3']=P.level<20;st['I0.4']=P.level>=90;st['I0.5']=P.estop;st['M0']=P.M0;st['M1']=P.M1;
+  scan(RP,st);P.M0=st['M0'];P.M1=st['M1'];
+  // proses fisik
+  if(st['Q0.0'])P.level+=7*dt;P.level-=(+tap.value/100)*3*dt;P.level=Math.max(0,Math.min(100,P.level));
+  drawPlant(st);
+  if(document.getElementById('t4').classList.contains('act'))drawLadder(document.getElementById('ladP'),RP,st,{rh:86,R:750});
+  const names={'I0.0':'START','I0.1':'STOP','I0.2':'AUTO','I0.3':'LV RENDAH','I0.4':'LV TINGGI','I0.5':'E-STOP','M0':'mem auto','M1':'mem manual','Q0.0':'POMPA','Q0.1':'lampu hijau','Q0.2':'lampu merah','Q0.3':'buzzer'};
+  document.getElementById('ioList').innerHTML=Object.keys(names).map(k=>'<span class="'+(st[k]?'on':'')+'">'+k+' '+names[k]+'</span>').join('');
+  const a=[];if(P.estop)a.push('EMERGENCY STOP DITEKAN: semua pompa dimatikan');if(P.level<5)a.push('TANGKI HAMPIR KOSONG');if(P.level>=99&&st['Q0.0'])a.push('TANGKI MELUAP');
+  if(!P.auto&&P.start&&st['I0.4'])a.push('Tangki sudah penuh: pompa tidak boleh jalan');
+  document.getElementById('alm').textContent=a.length?a.join(' | '):'Tidak ada alarm';}
+
+let last=performance.now();
+function loop(now){const dt=Math.min(0.2,(now-last)/1000);last=now;tick3(dt);tick4(dt);requestAnimationFrame(loop);}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

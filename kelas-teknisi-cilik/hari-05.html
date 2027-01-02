@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kelas Teknisi Cilik</title>
+<style>
+:root{--blue:#1f5fa8;--ink:#1d2b3a;--mut:#5b6b7c;--ok:#18a34a;--no:#d33;--bg:#eef3f8}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:18px;line-height:1.55}
+header{background:var(--blue);color:#fff;padding:10px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+header h1{font-size:17px;margin:0;flex:1 1 200px}
+header button{border:0;border-radius:9px;padding:7px 11px;font-size:14px;font-weight:600;cursor:pointer;background:#ffffff25;color:#fff}
+#bar{height:7px;background:#cfdbe8}#bar i{display:block;height:100%;background:#e6a700;transition:.3s;width:0}
+.meta{display:flex;gap:10px;justify-content:space-between;max-width:860px;margin:8px auto 0;padding:0 14px;font-size:13px;color:var(--mut);flex-wrap:wrap}
+#sesi{font-weight:700;color:var(--blue)}
+.stage{max-width:860px;margin:8px auto;background:#fff;border-radius:16px;padding:18px 20px 22px;box-shadow:0 2px 8px rgba(0,0,0,.07);min-height:360px}
+.stage h2{margin:0 0 10px;color:var(--blue);font-size:24px;line-height:1.25}
+.content p{margin:8px 0}.content ul{padding-left:22px;margin:6px 0}.content li{margin:5px 0}
+.box{border-radius:12px;padding:10px 14px;margin:10px 0}
+.box.tip{background:#fff6d6;border:2px solid #e6c34a}.box.awas{background:#ffecec;border:2px solid #e08080}.box.info{background:#e8f1fb;border:2px solid #9fc0e6}
+.kak{display:flex;gap:10px;align-items:flex-start;margin-top:14px;background:#f2f7ee;border-radius:14px;padding:10px 12px;border:2px solid #b8d8a8}
+.kak-face{font-size:38px;line-height:1}.kak-say{font-size:16px}
+nav.foot{max-width:860px;margin:0 auto 30px;display:flex;justify-content:space-between;padding:0 14px;gap:10px}
+nav.foot button{font-size:18px;font-weight:700;border:0;border-radius:12px;padding:14px 22px;cursor:pointer}
+#prev{background:#d7e2ee;color:var(--ink)}#next{background:var(--ok);color:#fff;flex:1;max-width:340px}
+nav.foot button:disabled{opacity:.45;cursor:not-allowed}
+.q{font-size:20px;font-weight:700;margin:6px 0 12px}
+.opts{display:flex;flex-direction:column;gap:9px}
+.opt{font-size:17px;text-align:left;padding:12px 14px;border-radius:12px;border:2px solid #b8c6d4;background:#f7fafc;cursor:pointer;color:var(--ink)}
+.opt:hover:not(:disabled){border-color:var(--blue)}.opt.ok{background:#dff5e6;border-color:var(--ok)}.opt.no{background:#fde4e4;border-color:var(--no)}.opt.sel{border-color:var(--blue);background:#e3edf8}
+.fb{margin-top:12px;padding:0;font-size:16px}.fb.ok,.fb.no{padding:10px 14px;border-radius:12px}.fb.ok{background:#e6f7ec;border:2px solid #8fd1a5}.fb.no{background:#fff0f0;border:2px solid #eba4a4}
+.item-now{display:flex;flex-direction:column;align-items:center;gap:2px;margin:10px 0;padding:12px;border:3px dashed #b8c6d4;border-radius:14px;font-size:20px}
+.item-now small{color:var(--mut);font-size:13px}.big-emoji{font-size:54px}
+.bins{display:flex;gap:10px;flex-wrap:wrap}.bin{flex:1 1 150px;font-size:17px;font-weight:700;padding:16px 8px;border-radius:14px;border:0;cursor:pointer;color:#fff}
+.bin:nth-child(1){background:#1f5fa8}.bin:nth-child(2){background:#1b8a5a}.bin:nth-child(3){background:#c0561b}.bin:disabled{opacity:.4}
+.sorted{margin-top:10px}.chip{display:inline-block;margin:3px;padding:3px 9px;border-radius:20px;font-size:14px}.chip.ok{background:#dff5e6}.chip.no{background:#fde4e4}
+.urut-hasil{min-height:40px;margin:10px 0;padding:10px;background:#f3f7fb;border-radius:12px;font-size:16px}
+.step{display:inline-block;background:#dff5e6;border-radius:8px;padding:3px 8px;margin:2px}.arr{color:var(--mut);margin:0 2px}
+.cocok{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cocok>div{display:flex;flex-direction:column;gap:8px}
+.janji label{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border-radius:10px;background:#fff7f7;margin:6px 0;border:1px solid #f0c8c8;font-size:17px}
+.janji input{width:24px;height:24px;flex:none;margin-top:2px}
+label.isi{display:block;font-weight:600;margin:10px 0}textarea,.lk input,.lk select,#inNama{width:100%;font-size:17px;padding:8px;border-radius:9px;border:2px solid #b8c6d4;font-family:inherit}
+#inNama{max-width:320px;display:block;margin-top:6px}
+table.lk{border-collapse:collapse;width:100%;font-size:15px;margin-top:8px}table.lk td,table.lk th{border:1px solid #c8d3de;padding:4px}table.lk th{background:#e3edf8}
+.lk input,.lk select{font-size:15px;padding:5px;border-width:1px}
+.timer{font-size:64px;font-weight:800;text-align:center;color:var(--blue);margin:16px 0}
+.rapor{border:3px solid var(--blue);border-radius:14px;padding:12px 16px;margin:12px 0}.rapor h3{margin:0 0 6px;color:var(--blue)}.ttd{margin-top:18px}
+svg{max-width:100%;height:auto;display:block;margin:8px auto}
+.anim-wrap{background:#f3f7fb;border-radius:14px;padding:8px;margin:10px 0;text-align:center}
+.anim-wrap button{font-size:16px;padding:9px 16px;border-radius:10px;border:2px solid var(--blue);background:#fff;font-weight:700;cursor:pointer;margin:4px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spin{animation:spin 1s linear infinite;transform-box:fill-box;transform-origin:center}
+.spin-slow{animation:spin 2.2s linear infinite;transform-box:fill-box;transform-origin:center}
+.paused{animation-play-state:paused}
+.play-big{display:block;width:100%;font-size:18px;font-weight:800;padding:12px;border-radius:14px;border:0;background:linear-gradient(90deg,#ff9f1c,#ffbf46);color:#3b2500;cursor:pointer;margin-bottom:12px}
+.kartu{border:2px solid #c8d3de;border-radius:12px;padding:10px 12px;margin:10px 0;background:#fbfdff}.kq{margin-bottom:6px}.ka{background:#eafaf0;border-radius:8px;padding:8px;margin-top:6px}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1d2b3a;color:#fff;padding:10px 16px;border-radius:12px;opacity:0;transition:.3s;pointer-events:none;z-index:9}#toast.show{opacity:1}
+#cf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:8}#cf i{position:absolute;top:-10px;width:9px;height:14px;border-radius:2px;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
+#pend{display:none;max-width:860px;margin:10px auto 0;background:#fffbe8;border:2px solid #e6c34a;border-radius:14px;padding:10px 16px;font-size:15px}#pend.show{display:block}
+@media print{header,nav.foot,.meta,#bar,button{display:none!important}.stage{box-shadow:none}}
+@media (max-width:560px){body{font-size:17px}.stage{padding:14px}.stage h2{font-size:21px}.cocok{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+ <h1 id="judulHari">Kelas Teknisi Cilik</h1>
+ <button id="btnSay">🔊 Dengarkan</button>
+ <button id="btnPend">👪 Untuk Pendamping</button>
+ <button id="btnReset">↺ Ulang</button>
+</header>
+<div id="bar"><i></i></div>
+<div id="pend"><b>Catatan untuk Pendamping</b><div id="pendIsi"></div></div>
+<div class="meta"><span id="sesi"></span><span id="waktu"></span><span id="pos"></span></div>
+<main id="stage" class="stage"></main>
+<nav class="foot"><button id="prev">◀ Kembali</button><button id="next">Lanjut ▶</button></nav>
+<div id="toast"></div><div id="cf"></div>
+<script>window.HARI_DATA = {
+"hari": 5,
+"judul": "Tegangan, Arus, Hambatan dan Multimeter",
+"lencana": "📏 Teknisi Pengukur",
+"pendamping": "<p>Bapak/Ibu <b>tidak perlu menjelaskan materi<\/b>. Semua penjelasan ada di layar, dan tombol <b>🔊 Dengarkan<\/b> bisa membacakannya.<\/p><ol><li>Temani anak di Sesi 1 dan 3, jawab kalau anak bertanya \"boleh tidak\".<\/li><li><b>Sesi 2 (praktik):<\/b> siapkan alat: Multimeter digital, Papan latih: terminal +5 V, +24 V, dan 0 V, Resistor 100, 220, 1000 ohm. Colokkan dan nyalakan papan latih hanya setelah memeriksa rangkaian anak. Anak hanya menyentuh terminal 24 V / 5 V.<\/li><li>Di akhir, lihat laporan dan beri paraf. Nilai minimal untuk lanjut adalah 80.<\/li><\/ol><p>Jadwal: Sesi 1 materi (60 menit), istirahat 15 menit, Sesi 2 praktik (60 menit), istirahat 15 menit, Sesi 3 latihan, kuis, dan laporan (60 menit).<\/p>",
+"slides": [
+{
+"sesi": "SESI 1: Materi (60 menit)",
+"menit": 3,
+"judul": "Hari 5: Tegangan, Arus, Hambatan dan Multimeter",
+"isi": "<p>Halo, {nama}! Selamat datang di Hari 5. 👋<\/p><p>Setelah belajar hari ini, kamu akan bisa:<\/p><ul><li>Menjelaskan tegangan, arus, dan hambatan dengan analogi air.<\/li><li>Mengenal satuan volt, ampere, ohm, dan hukum Ohm sederhana.<\/li><li>Menggunakan multimeter untuk mengukur tegangan baterai.<\/li><\/ul>",
+"kak": "Hari ini kamu memegang alat ukur teknisi sungguhan: multimeter!"
+},
+{
+"menit": 5,
+"judul": "Analogi Tangki Air",
+"isi": "<p>Bayangkan tangki air di atas rumah yang dihubungkan dengan selang ke bawah.<\/p><ul><li>Tegangan (V, volt) = tinggi air di tangki / kuatnya dorongan. Makin tinggi tangki, makin kuat air keluar.<\/li><li>Arus (I, ampere) = banyaknya air yang mengalir di selang setiap detik.<\/li><li>Hambatan (R, ohm) = selang yang sempit atau terjepit, menghambat aliran air.<\/li><\/ul><div class=\"anim-wrap\"><svg width=\"100%\"  viewBox=\"0 0 460 120\" style=\"max-width:690.0px\" preserveAspectRatio=\"xMinYMin meet\" viewBox=\"0 0 460 120\" xmlns=\"http://www.w3.org/2000/svg\" version=\"1.0\" fill-rule=\"evenodd\" xmlns:xlink=\"http://www.w3.org/1999/xlink\">\n\t<title>...<\/title>\n\t<desc>...<\/desc>\n\t<clipPath id=\"clip\">\n\t\t<rect x=\"0\" y=\"0\" width=\"460\" height=\"120\"/>\n\t<\/clipPath>\n\t<g id=\"group\" transform=\"scale(1,-1) translate(0,-120)\" style=\"clip-path: url(#clip)\">\n\t\t<g transform=\"\">\n\t\t\t<rect x=\"30\" y=\"50\" width=\"50\" height=\"60\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;\"/>\n\t\t\t<rect x=\"31\" y=\"51\" width=\"48\" height=\"45\" style=\"stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(30%,70%,90%); fill-rule: evenodd;\"/>\n\t\t\t<text x=\"36.20458984375\" y=\"38\" style=\"font-family: DejaVu-Bold; font-size: 7px;fill: rgb(11%,16%,22%); stroke:none;\" transform=\"translate(0,76) scale(1,-1)\">Tinggi air<\/text>\n\t\t\t<text x=\"24.91845703125\" y=\"28\" style=\"font-family: DejaVu; font-size: 7px;fill: rgb(12%,37%,65%); stroke:none;\" transform=\"translate(0,56) scale(1,-1)\">= TEGANGAN (V)<\/text>\n\t\t\t<path d=\"M 80,56 L 130,56 Z\" style=\"stroke: rgb(30%,70%,90%); stroke-linecap: butt; stroke-width: 6;\"/>\n\t\t\t<path d=\"M 130,56 L 130,60 Z\" style=\"stroke: rgb(30%,70%,90%); stroke-linecap: butt; stroke-width: 6;\"/>\n\t\t\t<path d=\"M 130,58 L 220,58 Z\" style=\"stroke: rgb(30%,70%,90%); stroke-linecap: butt; stroke-width: 8;\"/>\n\t\t\t<rect x=\"220\" y=\"54\" width=\"50\" height=\"8\" style=\"stroke: rgb(11%,16%,22%); stroke-linecap: butt; stroke-width: 1; fill: rgb(30%,70%,90%); fill-rule: evenodd;\"/>\n\t\t\t<path d=\"M 270,58 L 360,58 Z\" style=\"stroke: rgb(30%,70%,90%); stroke-linecap: butt; stroke-width: 8;\"/>\n\t\t\t<text x=\"156.80615234375\" y=\"38\" style=\"font-family: DejaVu-Bold; font-size: 7px;fill: rgb(11%,16%,22%); stroke:none;\" transform=\"translate(0,76) scale(1,-1)\">Aliran air<\/text>\n\t\t\t<text x=\"156.469482421875\" y=\"28\" style=\"font-family: DejaVu; font-size: 7px;fill: rgb(12%,37%,65%); stroke:none;\" transform=\"translate(0,56) scale(1,-1)\">= ARUS (I)<\/text>\n\t\t\t<text x=\"216.84619140625\" y=\"74\" style=\"font-family: DejaVu-Bold; font-size: 7px;fill: rgb(11%,16%,22%); stroke:none;\" transform=\"translate(0,148) scale(1,-1)\">Selang sempit<\/text>\n\t\t\t<text x=\"214.687744140625\" y=\"44\" style=\"font-family: DejaVu; font-size: 7px;fill: rgb(12%,37%,65%); stroke:none;\" transform=\"translate(0,88) scale(1,-1)\">= HAMBATAN (R)<\/text>\n\t\t\t<path d=\"M 300,70 L 315,70 Z\" style=\"stroke: rgb(9%,63%,29%); stroke-linecap: butt; stroke-width: 1;\"/>\n\t\t\t<polygon points=\"315 70, 309.4736 72.33651, 309.4736 67.66349\" style=\"stroke: rgb(9%,63%,29%); stroke-linecap: butt; stroke-width: 1; fill: rgb(9%,63%,29%); fill-rule: evenodd;\"/>\n\t\t\t<path d=\"M 320,70 L 335,70 Z\" style=\"stroke: rgb(9%,63%,29%); stroke-linecap: butt; stroke-width: 1;\"/>\n\t\t\t<polygon points=\"335 70, 329.4736 72.33651, 329.4736 67.66349\" style=\"stroke: rgb(9%,63%,29%); stroke-linecap: butt; stroke-width: 1; fill: rgb(9%,63%,29%); fill-rule: evenodd;\"/>\n\t\t\t<path d=\"M 340,70 L 355,70 Z\" style=\"stroke: rgb(9%,63%,29%); stroke-linecap: butt; stroke-width: 1;\"/>\n\t\t\t<polygon points=\"355 70, 349.4736 72.33651, 349.4736 67.66349\" style=\"stroke: rgb(9%,63%,29%); stroke-linecap: butt; stroke-width: 1; fill: rgb(9%,63%,29%); fill-rule: evenodd;\"/>\n\t\t\t<text x=\"381.2509765625\" y=\"60\" style=\"font-family: DejaVu-Bold; font-size: 12px;fill: rgb(82%,20%,20%); stroke:none;\" transform=\"translate(0,120) scale(1,-1)\">V = I x R<\/text>\n\t\t<\/g>\n\t<\/g>\n<\/svg>\n<\/div>",
+"kak": "Catat kata-kata penting di buku jurnalmu, ya."
+},
+{
+"menit": 5,
+"judul": "Hukum Ohm",
+"isi": "<p>Ilmuwan Georg Ohm menemukan hubungan: Tegangan = Arus x Hambatan, ditulis V = I x R. Artinya: jika hambatan tetap dan tegangan dinaikkan, arus ikut naik. Jika tegangan tetap dan hambatan dinaikkan, arus turun.<\/p><div class=\"box tip\"><b>Tahukah kamu?<\/b> Segitiga ajaib: tulis V di atas, I dan R di bawah. Tutup yang dicari. V = I x R, I = V : R, R = V : I.<\/div><p>Contoh: baterai 9 V dan hambatan 3 ohm. Arus I = 9 : 3 = 3 ampere.<\/p>",
+"kak": "Pelan-pelan saja. Kalau ada kata yang belum paham, baca sekali lagi."
+},
+{
+"menit": 5,
+"judul": "Daya Listrik (Watt)",
+"isi": "<p>Daya = Tegangan x Arus (P = V x I), satuannya watt (W). Lampu 10 W lebih hemat dari lampu 100 W. Tagihan listrik dihitung dari daya dikali lama pemakaian (kWh).<\/p>",
+"kak": "Coba ceritakan isi halaman ini ke pendampingmu dengan kata-katamu sendiri."
+},
+{
+"menit": 5,
+"judul": "Multimeter",
+"isi": "<p>Multimeter adalah alat ukur utama teknisi listrik. Bisa mengukur tegangan (V), arus (A), dan hambatan (ohm). Kabel merah = +, kabel hitam = - (COM). Untuk listrik DC papan latih, putar ke posisi V dengan tanda garis lurus (DC), pilih 200 V atau 20 V lalu 200 V untuk 24 V.<\/p><div class=\"box awas\"><b>⚠️ Awas, keselamatan:<\/b> Multimeter hanya ditempel ke terminal 5 V dan 24 V papan latih. Tidak boleh dicolok ke stop kontak.<\/div>",
+"kak": "Teknisi hebat selalu bertanya 'kenapa?'. Kamu juga boleh!"
+},
+{
+"menit": 2,
+"type": "quiz",
+"q": "Dalam analogi air, tegangan diibaratkan ...",
+"opsi": [
+"lebar selang",
+"tinggi air di tangki / kuatnya dorongan",
+"warna air",
+"panjang selang"
+],
+"benar": 1,
+"jelas": "Makin tinggi tangki, makin kuat dorongan air. Begitu juga tegangan mendorong listrik."
+},
+{
+"menit": 2,
+"type": "quiz",
+"q": "Satuan arus listrik adalah ...",
+"opsi": [
+"volt",
+"ampere",
+"ohm",
+"watt"
+],
+"benar": 1,
+"jelas": "Arus diukur dalam ampere (A), dari nama André-Marie Ampère."
+},
+{
+"type": "cocok",
+"judul": "Besaran dan satuannya",
+"isi": "<p>Ketuk satu di kolom kiri, lalu pasangannya di kolom kanan.<\/p>",
+"pasang": [
+[
+"⚡ Tegangan",
+"Volt (V)",
+"Tegangan = dorongan listrik."
+],
+[
+"🌊 Arus",
+"Ampere (A)",
+"Arus = banyaknya listrik yang mengalir."
+],
+[
+"🚧 Hambatan",
+"Ohm (Ω)",
+"Hambatan menghambat arus."
+],
+[
+"💡 Daya",
+"Watt (W)",
+"Daya = V x I."
+]
+],
+"menit": 5
+},
+{
+"menit": 15,
+"type": "istirahat",
+"judul": "Istirahat 15 menit ☕",
+"isi": "<p>Kerja bagus, {nama}! Sesi 1 selesai.<\/p><ul><li>Minum air putih.<\/li><li>Berdiri dan regangkan badan.<\/li><li>Istirahatkan mata dari layar.<\/li><\/ul><p>Tekan tombol untuk menghitung mundur, lalu tekan <b>Lanjut<\/b>.<\/p>"
+},
+{
+"sesi": "SESI 2: Praktik (60 menit)",
+"menit": 5,
+"judul": "Praktik: Menjadi Teknisi Pengukur",
+"isi": "<p><b>Siapkan alat dan bahan bersama orang dewasa:<\/b><\/p><ul><li>Multimeter digital<\/li><li>Papan latih: terminal +5 V, +24 V, dan 0 V<\/li><li>Resistor 100, 220, 1000 ohm<\/li><\/ul><div class=\"box awas\"><b>Ingat aturan papan latih:<\/b> merangkai saat papan <b>OFF<\/b>. Kamu hanya menyentuh terminal <b>+24 V<\/b> (merah), <b>+5 V<\/b> (kuning), dan <b>0 V<\/b> (biru). Minta orang dewasa memeriksa rangkaian sebelum menyalakan. Ada bau gosong atau panas? Tekan tombol <b>DARURAT<\/b>.<\/div>",
+"kak": "Kumpulkan semua alat dulu sebelum mulai, supaya tidak bolak-balik."
+},
+{
+"menit": 35,
+"type": "janji",
+"judul": "Langkah kerja: Menjadi Teknisi Pengukur",
+"isi": "<p>Kerjakan satu per satu. Centang setiap langkah setelah selesai. Kalau ragu, tanya pendampingmu.<\/p>",
+"butir": [
+"Bersama orang tua, pasang kabel merah di lubang V, kabel hitam di COM.",
+"Papan latih ON. Putar ke V DC 20. Tempel merah ke +5 V, hitam ke 0 V. Catat angkanya (sekitar 5 V).",
+"Putar ke V DC 200. Tempel merah ke +24 V, hitam ke 0 V. Catat angkanya (sekitar 24 V).",
+"Tukar kabel merah dan hitam. Angkanya jadi minus! Artinya DC punya arah.",
+"Putar ke posisi ohm (simbol omega), ukur 3 resistor. Bandingkan dengan tulisan/warna di resistor.",
+"Buat tabel hasil pengukuran di jurnal."
+]
+},
+{
+"menit": 10,
+"type": "isian",
+"judul": "Catat hasil praktikmu",
+"minimal": 2,
+"isi": "<p>Tulis hasil pengamatanmu. Salin juga ke buku jurnal.<\/p>",
+"kolom": [
+"Apa yang terjadi saat praktik?",
+"Apa yang paling menarik atau mengejutkan?",
+"Apakah ada yang gagal? Bagaimana kamu memperbaikinya?"
+]
+},
+{
+"menit": 15,
+"type": "istirahat",
+"judul": "Istirahat 15 menit 🍎",
+"isi": "<p>Rapikan meja kerja dulu. Papan latih dimatikan orang dewasa. Lalu istirahat 15 menit.<\/p>"
+},
+{
+"sesi": "SESI 3: Latihan, Kuis & Laporan (60 menit)",
+"menit": 15,
+"type": "kartu",
+"judul": "Kartu latihan 🃏",
+"isi": "<p>Jawab setiap pertanyaan dengan suara keras atau di jurnal dulu, baru ketuk <b>Lihat jawaban<\/b> untuk mencocokkan.<\/p>",
+"kartu": [
+[
+"Dalam analogi air, tegangan diibaratkan apa?",
+"Tinggi air / kuatnya dorongan air dari tangki."
+],
+[
+"Apa satuan arus listrik?",
+"Ampere (A)."
+],
+[
+"Tuliskan hukum Ohm!",
+"V = I x R."
+],
+[
+"Tegangan 12 V, hambatan 4 ohm. Berapa arusnya?",
+"I = 12 : 4 = 3 A."
+],
+[
+"Lampu 220 V dengan arus 0,5 A. Berapa dayanya?",
+"P = 220 x 0,5 = 110 W."
+]
+]
+},
+{
+"menit": 2,
+"judul": "Kuis akhir Hari 5 🏁",
+"isi": "<p>Ada 6 soal. Nilai minimal untuk lanjut ke hari berikutnya adalah 80. Kalau salah, baca penjelasannya.<\/p>",
+"kak": "Santai saja, ini untuk melihat apa yang sudah kamu pahami."
+},
+{
+"menit": 2,
+"type": "quiz",
+"hitung": true,
+"q": "1. Hukum Ohm ditulis ...",
+"opsi": [
+"V = I x R",
+"V = I + R",
+"I = V x R",
+"R = V + I"
+],
+"benar": 0,
+"jelas": "Tegangan = arus x hambatan."
+},
+{
+"menit": 2,
+"type": "quiz",
+"hitung": true,
+"q": "2. Tegangan 24 V, hambatan 12 ohm. Arusnya ...",
+"opsi": [
+"2 A",
+"12 A",
+"36 A",
+"288 A"
+],
+"benar": 0,
+"jelas": "I = V : R = 24 : 12 = 2 ampere."
+},
+{
+"menit": 2,
+"type": "quiz",
+"hitung": true,
+"q": "3. Hambatan dalam analogi air diibaratkan ...",
+"opsi": [
+"selang yang sempit/terjepit",
+"tangki besar",
+"air yang banyak",
+"keran terbuka lebar"
+],
+"benar": 0,
+"jelas": "Selang sempit menghambat aliran, seperti resistor menghambat arus."
+},
+{
+"menit": 2,
+"type": "quiz",
+"hitung": true,
+"q": "4. Daya listrik dihitung dengan ...",
+"opsi": [
+"P = V x I",
+"P = V : I",
+"P = V + I",
+"P = I - V"
+],
+"benar": 0,
+"jelas": "Daya (watt) = tegangan x arus."
+},
+{
+"menit": 2,
+"type": "quiz",
+"hitung": true,
+"q": "5. Untuk mengukur tegangan DC di papan latih, multimeter diputar ke ...",
+"opsi": [
+"ohm",
+"V DC (garis lurus)",
+"V AC (gelombang)",
+"A"
+],
+"benar": 1,
+"jelas": "Listrik papan latih adalah DC, jadi pilih V dengan tanda garis lurus."
+},
+{
+"menit": 2,
+"type": "quiz",
+"hitung": true,
+"q": "6. Saat kabel merah dan hitam multimeter ditukar, angkanya menjadi minus. Artinya ...",
+"opsi": [
+"multimeter rusak",
+"listrik DC punya arah",
+"tegangannya hilang",
+"harus ganti baterai"
+],
+"benar": 1,
+"jelas": "Tanda minus menunjukkan arah terbalik. Listrik DC selalu punya kutub + dan -."
+},
+{
+"menit": 10,
+"type": "isian",
+"judul": "Tantangan dan refleksi",
+"minimal": 2,
+"isi": "<p><b>Tantangan:<\/b> Lihat stiker di kulkas, TV, atau kipas di rumah. Cari tulisan watt (W). Alat mana yang dayanya paling besar?<\/p>",
+"kolom": [
+"Jawaban atau hasil tantanganku:",
+"Hari ini aku belajar ...",
+"Yang masih membingungkan ..."
+]
+},
+{
+"menit": 5,
+"type": "skor",
+"judul": "Hari 5 selesai! 🎉",
+"isi": "<p>Luar biasa, {nama}! Kamu sudah menyelesaikan Hari 5: Tegangan, Arus, Hambatan dan Multimeter.<\/p><p><b>Besok (Hari 6):<\/b> Rangkaian Seri dan Paralel. Alat yang perlu disiapkan: Papan latih: terminal +5 V dan 0 V, 2-3 lampu bohlam kecil 6 V dengan fitting, Kabel jepit buaya 6 buah.<\/p><p><a class=\"opt\" href=\"hari-06.html\">Buka Hari 6 besok ▶<\/a> &nbsp; <a href=\"index.html\">Daftar semua hari<\/a><\/p><p>Tunjukkan laporan di bawah ini kepada pendampingmu untuk diparaf.<\/p>"
+}
+]
+};
+</script>
+<script>window.AUDIO={};</script>
+<script>// Mesin kelas interaktif - dipakai ulang untuk semua hari
+(function(){
+const D = window.HARI_DATA;
+const KEY = 'kelasTeknisiCilik_h' + D.hari;
+let S = JSON.parse(localStorage.getItem(KEY) || '{}');
+S.i = S.i || 0; S.ans = S.ans || {}; S.inp = S.inp || {}; S.nama = S.nama || localStorage.getItem('kelasTeknisiCilik_nama') || '';
+const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+const $ = s => document.querySelector(s);
+const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const slides = D.slides;
+const mh = location.hash.match(/s=(\d+)/); if (mh) S.i = Math.min(+mh[1], slides.length - 1);
+
+function perm(seed, n){ let a = [...Array(n).keys()], x = (seed * 9301 + 49297 + D.hari * 233) % 233280; for (let k = n - 1; k > 0; k--){ x = (x * 9301 + 49297) % 233280; const j = Math.floor(x / 233280 * (k + 1)); [a[k], a[j]] = [a[j], a[k]]; } return a; }
+function nm(t){ return t.replace(/\{nama\}/g, esc(S.nama || 'Teknisi Cilik')); }
+
+// ---------- suara ----------
+let voice = null;
+function pickVoice(){ const v = speechSynthesis.getVoices().filter(x => /^id/i.test(x.lang)); voice = v.find(x => /natural|online|gadis/i.test(x.name)) || v.find(x => /google/i.test(x.name)) || v[0] || null; }
+const AUD = window.AUDIO || {}; let player = null;
+function stopAll(){ if (player){ player.pause(); player = null; } if ('speechSynthesis' in window) speechSynthesis.cancel(); $('#btnSay').textContent = '🔊 Dengarkan'; }
+if ('speechSynthesis' in window){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function speak(){
+  if (AUD[S.i]){ if (player){ stopAll(); return; } player = new Audio(AUD[S.i]); player.onended = stopAll; player.play(); $('#btnSay').textContent = '⏹ Berhenti'; return; }
+  if (!('speechSynthesis' in window)) { alertBox('Perangkat ini belum bisa membacakan. Baca sendiri ya!'); return; }
+  if (speechSynthesis.speaking){ speechSynthesis.cancel(); $('#btnSay').textContent = '🔊 Dengarkan'; return; }
+  const el = $('#stage'); const t = [...el.querySelectorAll('.say, h2, p, li, .q, .opt, .box')].map(x => x.innerText).join('. ');
+  const u = new SpeechSynthesisUtterance(t); u.lang = 'id-ID'; if (voice) u.voice = voice; u.rate = 0.92;
+  u.onend = () => $('#btnSay').textContent = '🔊 Dengarkan';
+  $('#btnSay').textContent = '⏹ Berhenti'; speechSynthesis.speak(u);
+}
+function alertBox(t){ const b = $('#toast'); b.textContent = t; b.classList.add('show'); setTimeout(() => b.classList.remove('show'), 2600); }
+
+// ---------- render ----------
+function sesiOf(i){ let s = ''; for (let k = 0; k <= i; k++) if (slides[k].sesi) s = slides[k].sesi; return s; }
+function render(){
+  stopAll();
+  const sl = slides[S.i]; const st = $('#stage'); st.innerHTML = ''; st.className = 'stage ' + (sl.type || 'teach');
+  $('#bar i').style.width = (100 * (S.i + 1) / slides.length) + '%';
+  $('#pos').textContent = 'Langkah ' + (S.i + 1) + ' dari ' + slides.length;
+  $('#sesi').textContent = sesiOf(S.i); $('#waktu').textContent = sl.menit ? '± ' + sl.menit + ' menit' : '';
+  $('#prev').disabled = S.i === 0;
+  let h = '';
+  if (sl.judul) h += '<h2>' + nm(sl.judul) + '</h2>';
+  const f = TYPES[sl.type || 'teach']; h += f.html(sl);
+  if (AUD[S.i]) h = '<button class="play-big" id="playBig">🎧 Dengarkan Kak Volta bercerita</button>' + h;
+  st.innerHTML = h; if (f.init) f.init(sl, st);
+  if (AUD[S.i]) $('#playBig').onclick = speak;
+  gate(sl);
+  window.scrollTo(0, 0); save();
+}
+function gate(sl){ // tombol lanjut dikunci sampai aktivitas selesai
+  const need = TYPES[sl.type || 'teach'].done; const ok = !need || need(sl);
+  $('#next').disabled = !ok; $('#next').textContent = S.i === slides.length - 1 ? 'Selesai ✔' : (ok ? 'Lanjut ▶' : 'Selesaikan dulu ya');
+}
+window.__gate = () => gate(slides[S.i]);
+
+const TYPES = {
+ teach: { html: sl => '<div class="content">' + nm(sl.isi) + '</div>' + (sl.kak ? kak(sl.kak) : '') },
+ nama: {
+  html: sl => '<div class="content">' + nm(sl.isi) + '<p><label>Siapa namamu? <input id="inNama" maxlength="30" value="' + esc(S.nama) + '" placeholder="tulis namamu"></label></p></div>' + (sl.kak ? kak(sl.kak) : ''),
+  init: () => { $('#inNama').oninput = e => { S.nama = e.target.value.trim(); localStorage.setItem('kelasTeknisiCilik_nama', S.nama); save(); window.__gate(); }; },
+  done: () => S.nama.length > 0 },
+ quiz: {
+  html: sl => '<div class="q">' + nm(sl.q) + '</div><div class="opts">' + perm(S.i, sl.opsi.length).map((k, pos) => '<button class="opt" data-k="' + k + '" data-l="' + 'ABCD'[pos] + '">' + 'ABCD'[pos] + '. ' + sl.opsi[k] + '</button>').join('') + '</div><div class="fb" id="fb"></div>',
+  init: (sl, st) => {
+   const prev = S.ans[S.i];
+   const show = (k, first) => {
+    let hl = ''; st.querySelectorAll('.opt').forEach(b => { const j = +b.dataset.k; b.disabled = true; if (j === sl.benar){ b.classList.add('ok'); hl = b.dataset.l; } else if (j === k) b.classList.add('no'); });
+    const fb = $('#fb'); const benar = k === sl.benar;
+    fb.className = 'fb ' + (benar ? 'ok' : 'no');
+    fb.innerHTML = (benar ? '<b>🎉 Benar sekali!</b> ' : '<b>Belum tepat, tidak apa-apa.</b> Jawaban yang benar: <b>' + hl + '</b>. ') + nm(sl.jelas);
+    if (first && benar) confetti();
+   };
+   if (prev !== undefined) show(prev, false);
+   st.querySelectorAll('.opt').forEach(b => b.onclick = () => { const k = +b.dataset.k; if (S.ans[S.i] === undefined){ S.ans[S.i] = k; save(); } show(k, true); window.__gate(); });
+  },
+  done: sl => S.ans[S.i] !== undefined },
+ sort: {
+  html: sl => '<div class="content">' + nm(sl.isi || '') + '</div><div class="item-now" id="itemNow"></div><div class="bins">' + sl.kotak.map((b, k) => '<button class="bin" data-k="' + k + '">' + b + '</button>').join('') + '</div><div class="fb" id="fb"></div><div class="sorted" id="sorted"></div>',
+  init: (sl, st) => {
+   S.inp[S.i] = S.inp[S.i] || { n: 0, skor: 0, log: [] }; const r = S.inp[S.i];
+   const draw = () => {
+    const it = sl.benda[r.n];
+    $('#itemNow').innerHTML = it ? '<span class="big-emoji">' + it[0] + '</span><b>' + it[1] + '</b><small>Benda ' + (r.n + 1) + ' dari ' + sl.benda.length + '</small>' : '<b>Selesai! Skor kamu ' + r.skor + ' dari ' + sl.benda.length + '</b>';
+    $('#sorted').innerHTML = r.log.map(x => '<span class="chip ' + (x[2] ? 'ok' : 'no') + '">' + x[0] + ' ' + x[1] + '</span>').join('');
+    st.querySelectorAll('.bin').forEach(b => b.disabled = !it);
+   };
+   st.querySelectorAll('.bin').forEach(b => b.onclick = () => {
+    const it = sl.benda[r.n]; if (!it) return; const k = +b.dataset.k; const ok = k === it[2];
+    if (ok) r.skor++; r.log.push([it[0], it[1], ok]);
+    const fb = $('#fb'); fb.className = 'fb ' + (ok ? 'ok' : 'no');
+    fb.innerHTML = (ok ? '<b>Tepat!</b> ' : '<b>Hampir!</b> ' + it[1] + ' masuk <b>' + sl.kotak[it[2]] + '</b>. ') + it[3];
+    r.n++; save(); draw(); window.__gate(); if (r.n === sl.benda.length && r.skor >= sl.benda.length - 2) confetti();
+   });
+   draw();
+  },
+  done: sl => S.inp[S.i] && S.inp[S.i].n >= sl.benda.length },
+ urut: {
+  html: sl => '<div class="content">' + nm(sl.isi || '') + '</div><div class="urut-hasil" id="uh"></div><div class="opts" id="uo"></div><div class="fb" id="fb"></div>',
+  init: (sl, st) => {
+   S.inp[S.i] = S.inp[S.i] || { pilih: [], acak: sl.langkah.map((_, k) => k).sort(() => Math.random() - 0.5) }; const r = S.inp[S.i];
+   const draw = () => {
+    $('#uh').innerHTML = r.pilih.map((k, j) => '<span class="step">' + (j + 1) + '. ' + sl.langkah[k] + '</span>').join('<span class="arr">➜</span>') || '<i>Ketuk langkah pertama...</i>';
+    $('#uo').innerHTML = r.acak.filter(k => !r.pilih.includes(k)).map(k => '<button class="opt" data-k="' + k + '">' + sl.langkah[k] + '</button>').join('');
+    $('#uo').querySelectorAll('.opt').forEach(b => b.onclick = () => {
+     const k = +b.dataset.k; if (k === r.pilih.length){ r.pilih.push(k); $('#fb').className = 'fb ok'; $('#fb').innerHTML = r.pilih.length === sl.langkah.length ? '<b>Urutan benar semua!</b> ' + nm(sl.jelas) : 'Benar, lanjutkan!'; if (r.pilih.length === sl.langkah.length) confetti(); }
+     else { $('#fb').className = 'fb no'; $('#fb').innerHTML = r.pilih.length ? 'Hmm, bukan itu. Pikirkan: setelah "' + sl.langkah[r.pilih.length - 1] + '", apa yang terjadi berikutnya?' : 'Hmm, itu bukan langkah pertama. Apa yang paling awal terjadi?'; }
+     save(); draw(); window.__gate(); });
+   }; draw();
+  },
+  done: sl => S.inp[S.i] && S.inp[S.i].pilih.length === sl.langkah.length },
+ cocok: {
+  html: sl => '<div class="content">' + nm(sl.isi || '') + '</div><div class="cocok"><div id="ck"></div><div id="cn"></div></div><div class="fb" id="fb"></div>',
+  init: (sl, st) => {
+   S.inp[S.i] = S.inp[S.i] || { done: [], acak: sl.pasang.map((_, k) => k).sort(() => Math.random() - 0.5) }; const r = S.inp[S.i]; let sel = null;
+   const draw = () => {
+    $('#ck').innerHTML = sl.pasang.map((p, k) => '<button class="opt ' + (r.done.includes(k) ? 'ok' : '') + '" data-k="' + k + '" ' + (r.done.includes(k) ? 'disabled' : '') + '>' + p[0] + '</button>').join('');
+    $('#cn').innerHTML = r.acak.map(k => '<button class="opt ' + (r.done.includes(k) ? 'ok' : '') + '" data-r="' + k + '" ' + (r.done.includes(k) ? 'disabled' : '') + '>' + sl.pasang[k][1] + '</button>').join('');
+    $('#ck').querySelectorAll('.opt').forEach(b => b.onclick = () => { sel = +b.dataset.k; $('#ck').querySelectorAll('.opt').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); });
+    $('#cn').querySelectorAll('.opt').forEach(b => b.onclick = () => {
+     if (sel === null){ $('#fb').className = 'fb no'; $('#fb').textContent = 'Pilih dulu yang di kolom kiri.'; return; }
+     if (+b.dataset.r === sel){ r.done.push(sel); $('#fb').className = 'fb ok'; $('#fb').innerHTML = '<b>Cocok!</b> ' + sl.pasang[sel][2]; sel = null; if (r.done.length === sl.pasang.length) confetti(); }
+     else { $('#fb').className = 'fb no'; $('#fb').textContent = 'Belum cocok, coba lagi.'; }
+     save(); draw(); window.__gate(); });
+   }; draw();
+  },
+  done: sl => S.inp[S.i] && S.inp[S.i].done.length === sl.pasang.length },
+ janji: {
+  html: sl => '<div class="content">' + nm(sl.isi) + '</div><div class="janji">' + sl.butir.map((b, k) => '<label><input type="checkbox" data-k="' + k + '"> ' + b + '</label>').join('') + '</div>',
+  init: (sl, st) => { S.inp[S.i] = S.inp[S.i] || []; const r = S.inp[S.i];
+   st.querySelectorAll('input').forEach(c => { c.checked = r.includes(+c.dataset.k); c.onchange = () => { const k = +c.dataset.k; if (c.checked){ if (!r.includes(k)) r.push(k); } else r.splice(r.indexOf(k), 1); save(); window.__gate(); if (r.length === sl.butir.length) confetti(); }; }); },
+  done: sl => (S.inp[S.i] || []).length === sl.butir.length },
+ isian: {
+  html: sl => '<div class="content">' + nm(sl.isi || '') + '</div>' + sl.kolom.map((c, k) => '<label class="isi">' + c + '<textarea data-k="' + k + '" rows="2"></textarea></label>').join(''),
+  init: (sl, st) => { S.inp[S.i] = S.inp[S.i] || {}; const r = S.inp[S.i];
+   st.querySelectorAll('textarea').forEach(t => { t.value = r[t.dataset.k] || ''; t.oninput = () => { r[t.dataset.k] = t.value; save(); window.__gate(); }; }); },
+  done: sl => { const r = S.inp[S.i] || {}; return Object.values(r).filter(v => v.trim().length > 1).length >= (sl.minimal || sl.kolom.length); } },
+ tabel: {
+  html: sl => '<div class="content">' + nm(sl.isi || '') + '</div><table class="lk"><tr><th>No</th><th>Nama benda</th><th>Ruangan</th><th>Jenis</th></tr>' +
+   Array.from({ length: sl.baris }, (_, k) => '<tr><td>' + (k + 1) + '</td><td><input data-k="' + k + '" data-f="n"></td><td><input data-k="' + k + '" data-f="r"></td><td><select data-k="' + k + '" data-f="j"><option value="">pilih</option><option>Elektrikal</option><option>Mekanikal</option><option>Gabungan</option></select></td></tr>').join('') + '</table>',
+  init: (sl, st) => { S.inp[S.i] = S.inp[S.i] || {}; const r = S.inp[S.i];
+   st.querySelectorAll('input,select').forEach(t => { const id = t.dataset.k + t.dataset.f; t.value = r[id] || ''; t.oninput = t.onchange = () => { r[id] = t.value; save(); window.__gate(); }; }); },
+  done: sl => { const r = S.inp[S.i] || {}; let n = 0; for (let k = 0; k < sl.baris; k++) if ((r[k + 'n'] || '').trim() && r[k + 'j']) n++; return n >= sl.minimal; } },
+ kartu: {
+  html: sl => '<div class="content">' + nm(sl.isi || '') + '</div>' + sl.kartu.map((c, k) => '<div class="kartu"><div class="kq"><b>' + (k + 1) + '.</b> ' + c[0] + '</div><button class="opt kb" data-k="' + k + '">👀 Lihat jawaban</button><div class="ka" id="ka' + k + '" hidden>✅ ' + c[1] + '</div></div>').join(''),
+  init: (sl, st) => { S.inp[S.i] = S.inp[S.i] || []; const r = S.inp[S.i];
+   const show = k => { const a = document.getElementById('ka' + k); a.hidden = false; st.querySelector('.kb[data-k="' + k + '"]').hidden = true; };
+   r.forEach(show);
+   st.querySelectorAll('.kb').forEach(b => b.onclick = () => { const k = +b.dataset.k; if (!r.includes(k)) r.push(k); show(k); save(); window.__gate(); if (r.length === sl.kartu.length) confetti(); }); },
+  done: sl => (S.inp[S.i] || []).length === sl.kartu.length },
+ istirahat: {
+  html: sl => '<div class="content">' + nm(sl.isi) + '</div><div class="timer" id="tm">15:00</div><button class="opt" id="tmGo">▶ Mulai hitung mundur</button>',
+  init: () => { let t = 900, iv = null; $('#tmGo').onclick = () => { if (iv) return; iv = setInterval(() => { t--; $('#tm').textContent = String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); if (t <= 0){ clearInterval(iv); $('#tm').textContent = 'Waktunya belajar lagi!'; } }, 1000); }; } },
+ skor: {
+  html: sl => {
+   const qs = slides.map((x, k) => [x, k]).filter(([x]) => x.type === 'quiz' && x.hitung);
+   const b = qs.filter(([x, k]) => S.ans[k] === x.benar).length;
+   const nilai = qs.length ? Math.round(100 * b / qs.length) : 0;
+   const sortS = slides.map((x, k) => [x, k]).filter(([x]) => x.type === 'sort').map(([x, k]) => ((S.inp[k] || {}).skor || 0) + ' / ' + x.benda.length).join(', ');
+   const lk = slides.map((x, k) => [x, k]).filter(([x]) => x.type === 'tabel').map(([x, k]) => { const r = S.inp[k] || {}; let rows = ''; for (let j = 0; j < x.baris; j++) if (r[j + 'n']) rows += '<tr><td>' + esc(r[j + 'n']) + '</td><td>' + esc(r[j + 'r'] || '') + '</td><td>' + esc(r[j + 'j'] || '') + '</td></tr>'; return rows; }).join('');
+   const refl = slides.map((x, k) => [x, k]).filter(([x]) => x.type === 'isian').map(([x, k]) => x.kolom.map((c, j) => '<p><b>' + c + '</b><br>' + esc((S.inp[k] || {})[j] || '-') + '</p>').join('')).join('');
+   return '<div class="content">' + nm(sl.isi) + '</div><div class="rapor"><h3>Laporan Hari ' + D.hari + ': ' + esc(S.nama) + '</h3><p>Kuis akhir: <b>' + b + ' benar dari ' + qs.length + ' (nilai ' + nilai + ')</b></p>' + (sortS ? '<p>Permainan memilah benda: <b>' + sortS + '</b></p>' : '') +
+    (lk ? '<p><b>Hasil detektif:</b></p><table class="lk"><tr><th>Benda</th><th>Ruangan</th><th>Jenis</th></tr>' + lk + '</table>' : '') + refl +
+    '<p>' + (nilai >= 80 ? '🏅 <b>Lulus Hari ' + D.hari + '!</b> Lencana: ' + D.lencana : '📘 Nilai di bawah 80: ulangi langkah kuis yang salah besok pagi sebelum lanjut ke hari berikutnya.') + '</p><p class="ttd">Paraf pendamping: ____________ &nbsp; Tanggal: ____________</p></div><button class="opt" onclick="window.print()">🖨 Cetak / simpan laporan</button>';
+  },
+  init: () => { confetti(); } },
+};
+function kak(t){ return '<div class="kak"><div class="kak-face">🤖</div><div class="kak-say say">' + nm(t) + '</div></div>'; }
+
+// ---------- confetti ----------
+function confetti(){ const c = $('#cf'); for (let k = 0; k < 40; k++){ const s = document.createElement('i'); s.style.left = Math.random() * 100 + '%'; s.style.background = ['#1f5fa8', '#18a34a', '#e6a700', '#d33', '#6a3fb5'][k % 5]; s.style.animationDelay = Math.random() * 0.4 + 's'; c.appendChild(s); setTimeout(() => s.remove(), 1800); } }
+
+// ---------- nav ----------
+$('#next').onclick = () => { if (S.i < slides.length - 1){ S.i++; render(); } else { alertBox('Hebat! Hari ' + D.hari + ' selesai.'); } };
+$('#prev').onclick = () => { if (S.i > 0){ S.i--; render(); } };
+$('#btnSay').onclick = speak;
+$('#btnReset').onclick = () => { if (confirm('Ulang pelajaran Hari ' + D.hari + ' dari awal? Jawaban akan dihapus.')){ localStorage.removeItem(KEY); S = { i: 0, ans: {}, inp: {}, nama: S.nama }; render(); } };
+$('#btnPend').onclick = () => $('#pend').classList.toggle('show');
+document.title = 'Hari ' + D.hari + ': ' + D.judul;
+$('#judulHari').textContent = 'Hari ' + D.hari + ': ' + D.judul;
+$('#pendIsi').innerHTML = D.pendamping;
+render();
+})();
+</script>
+</body>
+</html>
